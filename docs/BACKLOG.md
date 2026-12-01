@@ -10,7 +10,7 @@ count or release changes.
 [v0.84.0](https://github.com/fsclavo/filter-desk/releases/tag/v0.84.0) ·
 **Next:** v0.86.0 planning.
 
-**Verification:** local suite **1386 passed**, 4 skipped (ngspice unavailable);
+**Verification:** local suite **1398 passed**, 4 skipped (ngspice unavailable);
 also green on Python 3.13/3.14. CI matrix: Linux/Windows 3.12 + Linux 3.13.
 Main CI: https://github.com/fsclavo/filter-desk/actions/workflows/test.yml
 Release workflow: https://github.com/fsclavo/filter-desk/actions/workflows/release.yml
@@ -1181,11 +1181,10 @@ Legend: **P0** blocks release/correctness · **P1** completes a shipped feature 
 
 ### P0 — release quality
 
-- [ ] **Mutation-testing baseline:** `mutmut` covers five modules; latest
-      scheduled run (2026-11-30) **1603/1682 killed (95.3 %)**, 79 survivors,
-      0 without tests. Weekly report-only workflow uploads stats; no gate yet.
-      The 2026-11-05 survivors were triaged as equivalent dtype/strict-zip/
-      boundary variants; the current 79 need re-triage. (M)
+- [x] **Mutation-testing baseline:** `mutmut` covers five modules; latest full
+      run (2026-12-01) **1621/1682 killed (96.4 %)**, 61 survivors, 0 without
+      tests, all triaged as equivalent. Weekly report-only workflow uploads
+      stats; no gate by design. (M)
 
 - [x] **Clean-machine package acceptance:** AppImage and Windows installer run a
       headless `--self-test` on clean CI runners (GUI construction, synthesize,
@@ -1380,8 +1379,8 @@ Legend: **P0** blocks release/correctness · **P1** completes a shipped feature 
 - [x] **QA hardening:** SciPy independent LP/HP/BP/BS oracle, semantic
       diagram/SVG checks, Smith image baseline, `docs/qa-matrix.md`, local
       Markdown link/anchor, ADR-index and release-version consistency checks,
-      plus `spec_update` (94 %), `system_compare` (100 %) and `nanovna` (100 %)
-      branch coverage.
+      plus `spec_update` (94 %), `system_compare` (100 %), `nanovna` (100 %) and
+      manufacturer CSV error/header/line-message coverage.
 - [x] **Microstrip dispersion:** Kirschning-Jansen `eeff(f)`/`Z0(f)` for line and
       stub analysis.
 - [x] **Open-end fringing:** Hammerstad open-stub length correction.

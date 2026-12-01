@@ -62,16 +62,27 @@ triaged as equivalent variants (explicit vs. implicit NumPy dtypes,
 `zip(strict=True)` on equal-length sequences, and unreachable numeric-boundary
 cases). This is a report-only baseline; no threshold is enforced.
 
-Latest scheduled run (2026-11-30):
+Latest full configured-scope run (2026-12-01, after the CSV error-path tests):
 
 - 1682 mutants generated.
-- 1603 killed.
-- 79 survived.
+- 1621 killed.
+- 61 survived.
 - 0 without associated tests.
-- Mutation score: **95.3 %**.
+- Mutation score: **96.4 %**.
 
-The total grew from 1573 to 1682 since the November 5 baseline. Re-triage the 79
-survivors before treating the score change as a regression.
+The 2026-11-30 scheduled run had 1603/1682 killed (95.3 %) and 79 survivors;
+the 18 additional kills came from targeted `read_curve_csv` message, header and
+line-number tests. The remaining 61 survivors have been triaged as equivalent:
+
+- NumPy `dtype=None`/omitted variants where `SParameters` casts to
+  `complex128` downstream (multiport, coupled-line, circulator).
+- `zip(strict=True)` variants where both sequences are equal by construction.
+- Redundant CSV header tokens (`freq` is always accompanied by the `q` token).
+- `_interp_log` endpoint/interior boundary variants that return the same value.
+- Unreachable `# pragma: no cover` fallbacks.
+- UTF-8 encoding spelling variants (`utf-8` vs `UTF-8` vs platform default).
+
+Re-triage the survivors only if the mutation scope or these modules change.
 
 ## Weekly report-only workflow
 
@@ -85,10 +96,9 @@ started manually. It:
 
 ## Next targets
 
-The current five-module scope is effectively saturated: the 2026-11-05
-survivors were triaged as equivalent mutants. The latest run has 79 survivors
-that still need the same triage; further score gains also require expanding the
-scope to new modules one at a time.
+The current five-module scope is effectively saturated: all 61 survivors have
+been triaged as equivalent mutants, so further score gains require expanding the
+scope to new modules one at a time or deciding on a report-only gate.
 
 Do not mutate GUI/Qt/plotting modules in the batch runner; their native
 lifecycle is covered by the GUI-stability job.

@@ -426,3 +426,79 @@ def test_read_curve_csv_rejects_bad_documents(tmp_path: Path) -> None:
 
     with pytest.raises(ManufacturerModelError, match="curve must be"):
         model_from_curve_csv(empty, model_id="x", curve="other")
+
+
+def test_read_curve_csv_uses_exact_error_messages(tmp_path: Path) -> None:
+    empty = tmp_path / "empty.csv"
+    empty.write_text("# only comments\n", encoding="utf-8")
+    with pytest.raises(ManufacturerModelError) as info:
+        read_curve_csv(empty)
+    assert str(info.value) == "curve CSV has no data rows"
+
+    duplicate = tmp_path / "duplicate.csv"
+    duplicate.write_text("1M,100\n1M,90\n", encoding="utf-8")
+    with pytest.raises(ManufacturerModelError) as info:
+        read_curve_csv(duplicate)
+    assert str(info.value) == "curve CSV has duplicate frequencies"
+
+
+@pytest.mark.parametrize(
+    "header",
+    [
+        "freq,gain",
+        "hz,value",
+        "hz,q",
+        "hz,esr",
+        "FREQ,GAIN",
+        "HZ,VALUE",
+        "HZ,Q",
+        "HZ,ESR",
+    ],
+)
+def test_read_curve_csv_recognizes_single_header_tokens(
+    tmp_path: Path, header: str
+) -> None:
+    path = tmp_path / "curve.csv"
+    path.write_text(
+        f"! comment\n{header}\n1M,100\n10M,50\n",
+        encoding="utf-8",
+    )
+    points = read_curve_csv(path)
+    assert [point.frequency_hz for point in points] == pytest.approx(
+        [1e6, 10e6]
+    )
+    assert [point.value for point in points] == pytest.approx([100.0, 50.0])
+
+
+def test_read_curve_csv_reports_line_numbers(tmp_path: Path) -> None:
+    short = tmp_path / "short.csv"
+    short.write_text("1M\n", encoding="utf-8")
+    with pytest.raises(ManufacturerModelError) as info:
+        read_curve_csv(short)
+    assert str(info.value) == "line 1: expected frequency,value"
+
+    bad_value = tmp_path / "bad_value.csv"
+    bad_value.write_text("1M,100\nbad,200\n", encoding="utf-8")
+    with pytest.raises(ManufacturerModelError) as info:
+        read_curve_csv(bad_value)
+    assert str(info.value).startswith("line 2: ")
+
+
+def test_read_curve_csv_reports_unreadable_file(tmp_path: Path) -> None:
+    missing = tmp_path / "missing.csv"
+    with pytest.raises(ManufacturerModelError) as info:
+        read_curve_csv(missing)
+    assert str(info.value).startswith(f"cannot read {missing}:")
+
+
+def test_model_from_curve_csv_defaults_and_exact_curve_error(
+    tmp_path: Path,
+) -> None:
+    path = tmp_path / "curve.csv"
+    path.write_text("1M,100\n10M,50\n", encoding="utf-8")
+    model = model_from_curve_csv(path, model_id="x", curve="q")
+    assert model.notes == ""
+
+    with pytest.raises(ManufacturerModelError) as info:
+        model_from_curve_csv(path, model_id="x", curve="other")
+    assert str(info.value) == "curve must be 'q' or 'esr'"
