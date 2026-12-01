@@ -173,7 +173,7 @@ low/high edges satisfy `f_low · f_high = f_center²`.
 **Impedances.** Source and load impedances may differ. The ladder is designed
 for `Zs` and an **ideal output transformer** `T1` (`n = √(Zs/Zl)`) matches the
 load, so the response is the exact equal-termination prototype response. See
-[Known limitations](#15-known-limitations) for exports and even-order elliptic.
+[Known limitations](#16-known-limitations) for exports and even-order elliptic.
 
 **Non-ideal parts.** Ideal inductors/capacitors can be converted to *non-ideal*
 models that carry DCR/Q, parasitic parallel capacitance, ESR, and ESL.
@@ -391,7 +391,7 @@ specification edits require an explicit **Synthesize**.
 | **Coil calculator** | **Tools → Coil calculator…** | tabs: **Toroid** (turns, wire gauge, flux/saturation) and **Air-core** solenoid (turns, length, R_DC, enamelled wire by default) |
 | **Transformer / balun / unun** | **Tools → Transformer / balun / unun…** | topology and winding options, core/turns/wire, leakage/core loss, TLT models, output-boundary insertion and BOM |
 | **Microstrip line** | **Tools → Microstrip line…** | Hammerstad-Jensen synthesis: width, effective er, guided wavelength, quarter-wave length and first-order conductor/dielectric loss |
-| **Coupled-line BPF** | **Design → Coupled-line BPF…** | narrowband J-inverter BPF; Butterworth or odd-order Chebyshev-I, even/odd impedance and width/gap table, conceptual edge/hairpin/interdigital SVG sketch, `.s2p` export |
+| **Coupled-line BPF** | **Design → Coupled-line BPF…** | narrowband J-inverter BPF; Butterworth or odd-order Chebyshev-I, even/odd impedance and width/gap table, edge-coupled sketch or routed hairpin/interdigital with DRC + Gerber/drill, `.s2p` export |
 | **Coaxial stub notch** | **Tools → Coaxial stub notch…** | cable presets, λ/4/λ/2 stub, response plot and CSV export, notch depth/bandwidth/Q |
 | **4-port mixed-mode** | **Tools → 4-port mixed-mode…** | imports an `.s4p`, shows Sdd/Sdc/Scd/Scc in a table and plot, and exports CSV/JSON; ports paired as (1,2)/(3,4) |
 | **Diplexer / multiplexer designer** | **Tools → Diplexer / multiplexer designer…** | LPF+HPF, BPF+BPF, TX/RX duplexer or N-band multiplexer; combined metrics, plots, schematics, BOM and `.sNp` exports |
@@ -551,14 +551,16 @@ GitHub repository and this manual.
 
 ## 10. Command-line reference
 
-Run `filterdesk` with no command for help, or `filterdesk <command> --help` for a
-command's options.
+Run `filterdesk --help` for help, or `filterdesk <command> --help` for a
+command's options. Running `filterdesk` with no arguments opens the GUI.
 
 ```
-filterdesk {synthesize,analyze,gui,bands,attenuator,match,snap,montecarlo,
-            optimize,to-csv,estimate-order,touchstone-info,network,diplexer,
-            band-diplexer,duplexer,triplexer,multiplexer,components,
-            mixed-mode,compare} ...
+filterdesk {synthesize,analyze,gui,bands,attenuator,match,toroid,air-coil,
+            transformer,microstrip,qwt,stub,coax-stub,distributed,snap,
+            montecarlo,optimize,sensitivity,sweep,to-csv,estimate-order,
+            components,component-curve,component-compare,touchstone-info,
+            network,circulator,isolator,coupled-line,diplexer,band-diplexer,
+            duplexer,triplexer,multiplexer,mixed-mode,compare,tune-vna} ...
 ```
 
 Global options: `-h/--help`, `--version`.
@@ -590,7 +592,8 @@ Most commands accept `--json` for machine-readable output.
 ### Commands
 
 - **`gui`** — launch the desktop application.
-- **`synthesize`** — synthesize and print the components (or JSON).
+- **`synthesize`** — synthesize and print the components (or JSON). `--check`
+  analyzes the result and reports compliance with the requested specification.
   ```bash
   filterdesk synthesize --family chebyshev_type_i --response high_pass \
     --order 7 --cutoff 140M --ripple 0.01
@@ -601,11 +604,12 @@ Most commands accept `--json` for machine-readable output.
   `--inductor-dcr`, `--inductor-cpar`, `--inductor-srf`,
   `--inductor-loss-model {constant,dc_skin}`, `--inductor-dc-current`,
   `--inductor-i-sat`, `--capacitor-esr`, `--capacitor-esl`),
-  power stress (`--power W`), the harmonic readout (`--harmonics`,
-  `--harmonics-f0 F`), and exporters `--export-s2p`, `--export-smith`,
-  `--export-csv`, `--export-spice`, `--export-asc`, `--export-qucs`,
-  `--export-build-sheet`. Build-sheet options: `--bom-series {E6,E12,E24,E48,E96}`,
-  `--bom-group`, and `--bom-columns` (comma-separated CSV columns).
+  `--check` for spec compliance, power stress (`--power W`), the harmonic
+  readout (`--harmonics`, `--harmonics-f0 F`), and exporters `--export-s2p`,
+  `--export-smith`, `--export-csv`, `--export-spice`, `--export-asc`,
+  `--export-qucs`, `--export-build-sheet`. Build-sheet options:
+  `--bom-series {E6,E12,E24,E48,E96}`, `--bom-group`, and `--bom-columns`
+  (comma-separated CSV columns).
   ```bash
   filterdesk analyze --spec my.spec.json --backend skrf \
     --export-s2p out.s2p --export-csv out.csv
@@ -815,7 +819,8 @@ Most commands accept `--json` for machine-readable output.
   filterdesk coax-stub --frequency 146M --cable RG-58 --kind open_quarter
   ```
 - **`distributed`** — experimental microstrip stepped-impedance low-pass
-  realization (Butterworth/Chebyshev-I, order ≤ 3):
+  realization (Butterworth/Chebyshev-I, order 1–5; orders 4–5 use a gated
+  numerical fit):
   `filterdesk distributed --family butterworth --response low_pass --order 3
   --cutoff 100M --substrate FR4 --export-s2p out.s2p --export-build-sheet bom.csv`.
   Use `--angle`, `--z0-min` and `--z0-max` to control the line geometry.
@@ -1412,8 +1417,8 @@ It supports **Butterworth** (order 1–9) and **Chebyshev-I** (odd order, equal
 - a layout in edge-coupled, **hairpin (routed)** or **interdigital (vias)** style;
 - the ideal 2-port S11/S21 response from cascaded J-inverters and shunt
   resonators;
-- Touchstone `.s2p`, SVG/DXF sketches and, for hairpin, **DRC + Gerber/drill**
-  fabrication files.
+- Touchstone `.s2p`, SVG/DXF sketches and, for hairpin/interdigital,
+  **DRC + Gerber/drill** fabrication files.
 
 Example:
 
@@ -1441,14 +1446,13 @@ zero-length/width segments before writing Gerber. Non-routed modes are rejected.
 The DXF/Gerber output is a **geometry handoff**, not an EM-validated board:
 width/gap use a zero-thickness quasi-static Hammerstad-Jensen fit; finite copper
 thickness, coupled-line dispersion, bends, discontinuities, open-end effects,
-shorting vias and EM coupling are not included. Use a 2-D/3-D field solver or
-VNA before building the board.
+the electrical effect of shorting vias and EM coupling are not modeled. Use a
+2-D/3-D field solver or VNA before building the board.
 
 Manual line and stub elements are also part of the canonical netlist and both
 ABCD/skrf backends. Stubs are not produced by the v1 low-pass synthesis; series
-stubs, Kuroda transforms, hairpin/interdigital layout and higher-order
-all-response synthesis remain future
-work.
+stubs, Kuroda transforms, hairpin/interdigital layout for distributed synthesis
+and higher-order all-response synthesis remain future work.
 
 ### VNA-guided tuning
 
@@ -1625,10 +1629,11 @@ detailed test cases and tolerances are in
   independent magnitudes, not a ferrite-junction simulation. Cavity filters are
   not implemented.
 - **Coupled-line BPF geometry is quasi-static**: width/gap use a zero-thickness
-  Hammerstad-Jensen fit. The hairpin/interdigital views are conceptual sketches,
-  not routed layouts; finite thickness, dispersion, bends, discontinuities,
-  shorting vias and EM coupling are not included. DXF is a geometry handoff, not
-  a fabrication/EM-validated output.
+  Hammerstad-Jensen fit. Edge-coupled remains a sketch; hairpin and interdigital
+  are routed with DRC, RS-274X Gerber and Excellon drill output. The electrical
+  model does not include finite thickness, dispersion, bends/discontinuities,
+  via parasitics or EM coupling, so the artwork is a geometry handoff and not an
+  EM-validated board.
 - **Markers** are limited to 8 and **limits** to 10.
 - The GUI analyzes with the `abcd` backend; use the CLI `--backend skrf` for a
   cross-check.

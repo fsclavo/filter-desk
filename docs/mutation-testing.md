@@ -48,7 +48,7 @@ First expanded baseline (three modules):
 After targeted `coupled_line`/`circulator` validation, those three modules reached
 **568/705 killed (80.6 %)**.
 
-Latest full configured-scope run (2026-11-05):
+Full configured-scope run (2026-11-05, before the routed-layout work):
 
 - 1573 mutants generated.
 - 1516 killed.
@@ -56,11 +56,22 @@ Latest full configured-scope run (2026-11-05):
 - 0 without associated tests.
 - Mutation score: **96.4 %**.
 
-Survivor groups: `multiport` 33, `manufacturer_model` 9, `coupled_line` 8,
-`circulator` 4, `part_application` 3. The remaining mutants are equivalent
-variants (explicit vs. implicit NumPy dtypes, `zip(strict=True)` on equal-length
-sequences, and unreachable numeric-boundary cases). This is a report-only
-baseline; no threshold is enforced.
+Survivor groups at that time: `multiport` 33, `manufacturer_model` 9,
+`coupled_line` 8, `circulator` 4, `part_application` 3. Those mutants were
+triaged as equivalent variants (explicit vs. implicit NumPy dtypes,
+`zip(strict=True)` on equal-length sequences, and unreachable numeric-boundary
+cases). This is a report-only baseline; no threshold is enforced.
+
+Latest scheduled run (2026-11-30):
+
+- 1682 mutants generated.
+- 1603 killed.
+- 79 survived.
+- 0 without associated tests.
+- Mutation score: **95.3 %**.
+
+The total grew from 1573 to 1682 since the November 5 baseline. Re-triage the 79
+survivors before treating the score change as a regression.
 
 ## Weekly report-only workflow
 
@@ -74,9 +85,10 @@ started manually. It:
 
 ## Next targets
 
-The current five-module scope is effectively saturated: the 57 survivors are
-equivalent mutants, so further score gains require either documenting/excluding
-them or expanding the scope to new modules one at a time.
+The current five-module scope is effectively saturated: the 2026-11-05
+survivors were triaged as equivalent mutants. The latest run has 79 survivors
+that still need the same triage; further score gains also require expanding the
+scope to new modules one at a time.
 
 Do not mutate GUI/Qt/plotting modules in the batch runner; their native
 lifecycle is covered by the GUI-stability job.

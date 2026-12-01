@@ -1,4 +1,4 @@
-# ADR-049: Routed hairpin geometry, DRC and Gerber handoff
+# ADR-049: Routed hairpin/interdigital geometry, DRC and Gerber handoff
 
 - **Status:** Accepted
 - **Date:** 2026-11-06
@@ -6,11 +6,11 @@
 
 ## Context
 
-The coupled-line BPF dialog already produces to-scale sketches. The edge and
-interdigital modes remain conceptual: edge sections are drawn separately and
-interdigital lines would need shorting vias. The hairpin mode is different:
-each resonator is a continuous U-shaped trace with an idealized bend, so it can
-serve as a first routed geometry handoff.
+The coupled-line BPF dialog already produces to-scale sketches. The edge-coupled
+mode remains conceptual: its sections are drawn separately. Hairpin resonators
+are continuous U-shaped traces with idealized bends, and interdigital resonators
+require alternating shorting vias. Both can serve as routed geometry handoffs,
+while edge-coupled remains a sketch.
 
 FilterDesk still has no field solver. Geometry can be checked for manufacturing
 rules and exported, but the electrical response of the routed board is not
@@ -39,7 +39,7 @@ validated by the internal narrowband model.
 
 ## Consequences
 
-- Users get a manufacturable starting geometry for a hairpin filter, with
-  explicit DRC failures instead of silent bad geometry.
+- Users get a manufacturable starting geometry for a hairpin or interdigital
+  filter, with explicit DRC failures instead of silent bad geometry.
 - The electrical design still requires a field solver or VNA validation.
 - Edge-coupled remains a sketch until a real routing topology is implemented.

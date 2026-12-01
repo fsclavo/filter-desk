@@ -4,15 +4,15 @@
 decisions. It is the first document to update when a feature, menu path, test
 count or release changes.  
 **Status:** living document.  
-**Last verified:** 2026-11-06 · **App version:** 0.85.0 · **Released:**
+**Last verified:** 2026-12-01 · **App version:** 0.85.0 · **Released:**
 [v0.85.0](https://github.com/fsclavo/filter-desk/releases/tag/v0.85.0) ·
 **Previous:**
 [v0.84.0](https://github.com/fsclavo/filter-desk/releases/tag/v0.84.0) ·
 **Next:** v0.86.0 planning.
 
-**Verification:** local suite **1351 passed**, 4 skipped (ngspice unavailable).
-Main CI: https://github.com/fsclavo/filter-desk/actions/runs/42280620488
-Release workflow: https://github.com/fsclavo/filter-desk/actions/runs/42282020409
+**Verification:** local suite **1355 passed**, 4 skipped (ngspice unavailable).
+Main CI: https://github.com/fsclavo/filter-desk/actions/workflows/test.yml
+Release workflow: https://github.com/fsclavo/filter-desk/actions/workflows/release.yml
 
 Legend: **P0** blocks release/correctness · **P1** completes a shipped feature ·
 **P2** future/optional. Effort: **S** ≤ ½ day · **M** 1–3 days · **L** > 3 days.
@@ -87,7 +87,8 @@ Legend: **P0** blocks release/correctness · **P1** completes a shipped feature 
 - [x] Measured-overlay legends are hidden until a Touchstone file is loaded;
       Smith chart and response plots no longer advertise empty `meas` traces.
 - [x] Distributed microstrip v1: line/stub domain elements, ABCD/skrf, project
-      v2, BOM geometry, schematic, experimental LP synthesis (order ≤ 3) and CLI.
+      v2, BOM geometry, schematic, experimental LP synthesis (order 1–3 at v1;
+      4–5 added later) and CLI.
 - [x] **File → Recent projects** (up to ten files, persisted, missing-entry
       cleanup and clear action).
 - [x] **Band Preset → Band Pass** uses order 5 so 50 Ω ports stay equal and no
@@ -1179,10 +1180,11 @@ Legend: **P0** blocks release/correctness · **P1** completes a shipped feature 
 
 ### P0 — release quality
 
-- [ ] **Mutation-testing baseline:** `mutmut` covers five modules; baseline
-      **1516/1573 killed (96.4 %)**, 0 without tests. Weekly report-only
-      workflow uploads stats; no gate yet. Remaining survivors are equivalent
-      dtype/strict-zip/boundary variants. (M)
+- [ ] **Mutation-testing baseline:** `mutmut` covers five modules; latest
+      scheduled run (2026-11-30) **1603/1682 killed (95.3 %)**, 79 survivors,
+      0 without tests. Weekly report-only workflow uploads stats; no gate yet.
+      The 2026-11-05 survivors were triaged as equivalent dtype/strict-zip/
+      boundary variants; the current 79 need re-triage. (M)
 
 - [x] **Clean-machine package acceptance:** AppImage and Windows installer run a
       headless `--self-test` on clean CI runners (GUI construction, synthesize,
@@ -1375,7 +1377,8 @@ Legend: **P0** blocks release/correctness · **P1** completes a shipped feature 
 - [x] **Winding realism:** DCR low/high, leakage and the selected option are
       persisted and shown in GUI/CLI/BOM.
 - [x] **QA hardening:** SciPy independent LP/HP/BP/BS oracle, semantic
-      diagram/SVG checks, Smith image baseline and `docs/qa-matrix.md`.
+      diagram/SVG checks, Smith image baseline, `docs/qa-matrix.md`, and local
+      Markdown link/anchor, ADR-index and release-version consistency checks.
 - [x] **Microstrip dispersion:** Kirschning-Jansen `eeff(f)`/`Z0(f)` for line and
       stub analysis.
 - [x] **Open-end fringing:** Hammerstad open-stub length correction.
