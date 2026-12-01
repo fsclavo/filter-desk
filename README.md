@@ -255,6 +255,8 @@ calculator**, **HF band-pass filter designer**, **LC low-pass filter calculator*
   workflows, the full CLI reference, and file formats. Start here.
 - [Development blueprint](docs/DEVELOPMENT_BLUEPRINT.md) and
   [backlog](docs/BACKLOG.md) — architecture and roadmap (for contributors).
+- [CLI architecture](docs/cli-architecture.md) — parser, command handlers and
+  how to add a command.
 - [packaging.md](docs/packaging.md) — how the release bundles are built.
 - [`docs/adr/`](docs/adr/) — architecture decision records and
   [`docs/math/`](docs/math/) — the synthesis math.
