@@ -10,7 +10,7 @@ count or release changes.
 [v0.84.0](https://github.com/fsclavo/filter-desk/releases/tag/v0.84.0) ·
 **Next:** v0.86.0 planning.
 
-**Verification:** local suite **1365 passed**, 4 skipped (ngspice unavailable);
+**Verification:** local suite **1386 passed**, 4 skipped (ngspice unavailable);
 also green on Python 3.13/3.14. CI matrix: Linux/Windows 3.12 + Linux 3.13.
 Main CI: https://github.com/fsclavo/filter-desk/actions/workflows/test.yml
 Release workflow: https://github.com/fsclavo/filter-desk/actions/workflows/release.yml
@@ -1380,7 +1380,8 @@ Legend: **P0** blocks release/correctness · **P1** completes a shipped feature 
 - [x] **QA hardening:** SciPy independent LP/HP/BP/BS oracle, semantic
       diagram/SVG checks, Smith image baseline, `docs/qa-matrix.md`, local
       Markdown link/anchor, ADR-index and release-version consistency checks,
-      and `spec_update` BP/BS plus error paths covered (94 %).
+      plus `spec_update` (94 %), `system_compare` (100 %) and `nanovna` (100 %)
+      branch coverage.
 - [x] **Microstrip dispersion:** Kirschning-Jansen `eeff(f)`/`Z0(f)` for line and
       stub analysis.
 - [x] **Open-end fringing:** Hammerstad open-stub length correction.
