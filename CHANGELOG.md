@@ -16,6 +16,10 @@ scheme while the public CLI/GUI stabilizes.
 - Expanded the `mutmut` scope to `domain/units.py` and the Touchstone
   reader/writer; the new group scores **500/551 killed (90.7 %)** with all
   survivors triaged as equivalent/low-risk.
+- Extended the `mutmut` scope to project persistence and the analysis helpers
+  (`project_io`, `derived`, `metrics`, `limits_eval`); that group scores
+  **292/334 killed (87.4 %)**. Added directed tests for derived metrics, band
+  metrics, limit evaluation and project formatting.
 
 ### Fixed
 

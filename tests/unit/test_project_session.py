@@ -58,6 +58,20 @@ def test_project_roundtrip(tmp_path: Path) -> None:
     assert session2.circuit.elements[0].id == session.circuit.elements[0].id
 
 
+def test_save_project_writes_indented_json_with_trailing_newline(
+    tmp_path: Path,
+) -> None:
+    session = DesignSession()
+    session.synthesize()
+    path = tmp_path / "format.filterdesk.json"
+    save_project(session.to_project(), path)
+
+    text = path.read_text(encoding="utf-8")
+    assert text.startswith('{\n  "format_version": 2,')
+    assert text.endswith("\n")
+    assert load_project(path).specification is not None
+
+
 def test_project_roundtrip_preserves_analysis_attributes(tmp_path: Path) -> None:
     session = DesignSession()
     session.synthesize()

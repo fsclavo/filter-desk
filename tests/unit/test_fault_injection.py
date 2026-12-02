@@ -129,8 +129,9 @@ def test_project_load_rejects_truncated_json(tmp_path: Path) -> None:
 def test_project_load_rejects_non_object_root(tmp_path: Path) -> None:
     path = tmp_path / "array.filterdesk.json"
     path.write_text("[]", encoding="utf-8")
-    with pytest.raises(ValueError, match="project root must be a JSON object"):
+    with pytest.raises(ValueError) as exc:
         load_project(path)
+    assert str(exc.value) == "project root must be a JSON object"
 
 
 def test_project_save_write_fault_propagates(tmp_path: Path) -> None:

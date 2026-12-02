@@ -10,7 +10,7 @@ count or release changes.
 [v0.87.0](https://github.com/fsclavo/filter-desk/releases/tag/v0.87.0) ·
 **Next:** v0.88.0 planning.
 
-**Verification:** local suite **1473 passed**, 4 skipped (ngspice unavailable);
+**Verification:** local suite **1496 passed**, 4 skipped (ngspice unavailable);
 also green on Python 3.13/3.14. CI matrix: Linux/Windows 3.12 + Linux 3.13.
 Main CI: https://github.com/fsclavo/filter-desk/actions/workflows/test.yml
 Release workflow: https://github.com/fsclavo/filter-desk/actions/runs/46923911955
@@ -1233,9 +1233,9 @@ Legend: **P0** blocks release/correctness · **P1** completes a shipped feature 
         in the covered module makes at least one property fail; the suite stays
         within the current CI time budget.
       - 2026-12-02: added `tests/unit/test_properties_io.py` (5 properties,
-        100 examples each; project round-trip at 30). Full suite 1473 passed.
+        100 examples each; project round-trip at 30). Full suite 1496 passed.
 
-- [ ] **Expand mutation-testing scope:** add I/O/parsing and numerical modules
+- [x] **Expand mutation-testing scope:** add I/O/parsing and numerical modules
       to `[tool.mutmut]` one group at a time (`domain/units.py`,
       `io/touchstone/reader.py`, `io/touchstone/writer.py`,
       `io/native/project_io.py`, `analysis/derived.py`, `analysis/metrics.py`,
@@ -1248,8 +1248,13 @@ Legend: **P0** blocks release/correctness · **P1** completes a shipped feature 
       - 2026-12-02: first group landed (`units`, Touchstone reader/writer) with
         `test_units.py`, `test_touchstone_reader.py` and
         `test_fault_injection.py`: **500/551 killed (90.7 %)**, 0 without tests;
-        all 51 survivors triaged as equivalent/low-risk. Remaining candidates:
-        `io/native/project_io.py` and the analysis helpers.
+        all 51 survivors triaged as equivalent/low-risk.
+      - 2026-12-02: second group landed (`project_io`, `derived`, `metrics`,
+        `limits_eval`) with `test_project_session.py`, `test_derived.py`,
+        `test_metrics.py`, `test_limits_eval.py`, `test_phase3_ux.py` and
+        `test_design_sweep.py`: **292/334 killed (87.4 %)**, 0 without tests;
+        all 42 survivors triaged as equivalent/low-risk. Combined new groups:
+        **792/885 killed (89.5 %)**.
 
 - [x] **Add targeted fault-injection tests:** inject faults at real boundaries
       (filesystem, Touchstone/project parsing, NanoVNA serial, worker threads

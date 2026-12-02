@@ -16,6 +16,10 @@ The baseline targets:
 - `src/filterdesk/domain/units.py`
 - `src/filterdesk/io/touchstone/reader.py`
 - `src/filterdesk/io/touchstone/writer.py`
+- `src/filterdesk/io/native/project_io.py`
+- `src/filterdesk/analysis/derived.py`
+- `src/filterdesk/analysis/metrics.py`
+- `src/filterdesk/analysis/limits_eval.py`
 
 and runs the matching unit-test files.
 
@@ -119,6 +123,37 @@ The configured scope now contains eight modules. The next scheduled run reports
 the combined score; the original five-module baseline above remains the
 reference for that group.
 
+## Analysis group (2026-12-02)
+
+The second expansion adds project persistence and the analysis helpers:
+
+- `src/filterdesk/io/native/project_io.py`
+- `src/filterdesk/analysis/derived.py`
+- `src/filterdesk/analysis/metrics.py`
+- `src/filterdesk/analysis/limits_eval.py`
+
+It runs `test_project_session.py`, `test_derived.py`, `test_metrics.py`,
+`test_limits_eval.py`, `test_phase3_ux.py`, `test_design_sweep.py` and
+`test_fault_injection.py`.
+
+- 334 mutants generated.
+- 292 killed.
+- 42 survived.
+- 0 without associated tests.
+- Mutation score: **87.4 %**.
+
+All 42 survivors were triaged as equivalent or low-risk:
+
+- `encoding=None`/`UTF-8` spelling variants on ASCII text.
+- `dtype=None`/omitted NumPy variants where the input or a helper already
+  produces `float64` and the result is consumed as a float array.
+- `np.angle(..., deg=None)`/omitted variants, equivalent to `deg=False`.
+- `np.errstate(divide=None)` where the logarithm operand is floored first.
+
+The configured scope now contains twelve modules. The two new groups total
+**792/885 killed (89.5 %)**; the original five-module baseline remains at
+96.4 %. The weekly workflow reports the combined score.
+
 ## Weekly report-only workflow
 
 `.github/workflows/mutation.yml` runs every Monday at 04:00 UTC and can also be
@@ -131,11 +166,11 @@ started manually. It:
 
 ## Next targets
 
-The original five-module scope is effectively saturated: all survivors have
-been triaged as equivalent mutants. The I/O group is the first expansion; the
-next candidate group is the analysis helpers (`analysis/derived.py`,
-`analysis/metrics.py`, `analysis/limits_eval.py`) with `test_metrics.py`,
-`test_analysis.py` and the property tests.
+The original five-module scope is effectively saturated, and the I/O and
+analysis expansion groups are now in place; their survivors are triaged as
+equivalent. A further expansion needs a new scope decision: the CSV/SPICE export
+adapters, catalog/persistence modules or the numerical solvers are candidates,
+but each adds a larger survivor-triage cost.
 
 Do not mutate GUI/Qt/plotting modules in the batch runner; their native
 lifecycle is covered by the GUI-stability job.

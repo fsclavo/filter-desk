@@ -124,8 +124,8 @@ def test_default_bands_lowpass_and_highpass() -> None:
 
     high = _spec(response=FilterResponse.HIGH_PASS)
     passband, stopband = default_bands(high)
-    assert passband[0] == high.cutoff_hz
-    assert stopband[1] == high.cutoff_hz / 2.0
+    assert passband == (high.cutoff_hz, high.cutoff_hz * 20.0)
+    assert stopband == (high.cutoff_hz / 20.0, high.cutoff_hz / 2.0)
 
 
 def test_default_sweep_spans_the_band() -> None:

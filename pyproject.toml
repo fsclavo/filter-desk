@@ -42,6 +42,10 @@ only_mutate = [
     "src/filterdesk/domain/units.py",
     "src/filterdesk/io/touchstone/reader.py",
     "src/filterdesk/io/touchstone/writer.py",
+    "src/filterdesk/io/native/project_io.py",
+    "src/filterdesk/analysis/derived.py",
+    "src/filterdesk/analysis/metrics.py",
+    "src/filterdesk/analysis/limits_eval.py",
 ]
 pytest_add_cli_args = ["-q", "-x"]
 pytest_add_cli_args_test_selection = [
@@ -53,6 +57,12 @@ pytest_add_cli_args_test_selection = [
     "tests/unit/test_units.py",
     "tests/unit/test_touchstone_reader.py",
     "tests/unit/test_fault_injection.py",
+    "tests/unit/test_derived.py",
+    "tests/unit/test_metrics.py",
+    "tests/unit/test_limits_eval.py",
+    "tests/unit/test_project_session.py",
+    "tests/unit/test_phase3_ux.py",
+    "tests/unit/test_design_sweep.py",
 ]
 
 [tool.ruff]
