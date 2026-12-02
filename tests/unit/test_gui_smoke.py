@@ -425,7 +425,7 @@ def test_measured_overlay_toggles() -> None:
 )
 def test_measurements_panel_can_shrink(language: str, mode: str) -> None:
     from PySide6.QtGui import QFont
-    from PySide6.QtWidgets import QApplication
+    from PySide6.QtWidgets import QApplication, QPushButton
 
     from filterdesk.gui.fonts import (
         FontSize,
@@ -442,8 +442,13 @@ def test_measurements_panel_can_shrink(language: str, mode: str) -> None:
     set_language(Language(language))
     panel = MeasurementsPanel()
     try:
-        # The old seven-button row needed ~600 px because of Qt's style minimum.
-        assert panel.minimumSizeHint().width() < 500
+        buttons = panel.findChildren(QPushButton)
+        assert len(buttons) == 7
+        # One row would need at least the sum of every button minimum; the
+        # two-row layout only needs the wider of its two rows.
+        assert panel.minimumSizeHint().width() < sum(
+            button.minimumSizeHint().width() for button in buttons
+        )
     finally:
         panel.close()
         app.setFont(original_font)
