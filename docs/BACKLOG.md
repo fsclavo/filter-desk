@@ -5,15 +5,15 @@ decisions. It is the first document to update when a feature, menu path, test
 count or release changes.  
 **Status:** living document.  
 **Last verified:** 2026-12-02 · **App version:** 0.87.0 · **Released:**
-[v0.86.0](https://github.com/fsclavo/filter-desk/releases/tag/v0.86.0) ·
+[v0.87.0](https://github.com/fsclavo/filter-desk/releases/tag/v0.87.0) ·
 **Previous:**
-[v0.85.0](https://github.com/fsclavo/filter-desk/releases/tag/v0.85.0) ·
-**Next:** v0.87.0 release.
+[v0.86.0](https://github.com/fsclavo/filter-desk/releases/tag/v0.86.0) ·
+**Next:** v0.88.0 planning.
 
 **Verification:** local suite **1415 passed**, 4 skipped (ngspice unavailable);
 also green on Python 3.13/3.14. CI matrix: Linux/Windows 3.12 + Linux 3.13.
 Main CI: https://github.com/fsclavo/filter-desk/actions/workflows/test.yml
-Release workflow: https://github.com/fsclavo/filter-desk/actions/runs/46786311820
+Release workflow: https://github.com/fsclavo/filter-desk/actions/runs/46895774181
 
 Legend: **P0** blocks release/correctness · **P1** completes a shipped feature ·
 **P2** future/optional. Effort: **S** ≤ ½ day · **M** 1–3 days · **L** > 3 days.
@@ -105,6 +105,9 @@ Legend: **P0** blocks release/correctness · **P1** completes a shipped feature 
       low-flux μ'' to a thermal rise; mix 61 remains estimated.
 - [x] Measured-vs-simulated cursor readout with complex interpolation and
       `ΔS21`/`ΔS11`/`ΔVSWR`/`Δ∠S21`, hidden unless the measured overlay is shown.
+- [x] Context-sensitive single-line cursor readout with a stable plot height,
+      compact Smith details and copy actions.
+- [x] Two-row Measurements controls, allowing the dock to shrink to ~360 px.
 
 ---
 
