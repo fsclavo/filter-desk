@@ -3,7 +3,9 @@
 All notable changes to FilterDesk. The project follows a `0.x` versioning
 scheme while the public CLI/GUI stabilizes.
 
-## Unreleased
+## v0.87.1 — 2026-12-02
+
+Patch release with QA, packaging and documentation maintenance.
 
 ### Fixed
 
