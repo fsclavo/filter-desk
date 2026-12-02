@@ -160,7 +160,7 @@ def check_layout_drc(
         violations.append(
             DrcViolation(
                 "not-routed",
-                "layout is not routed; select Hairpin for a connected geometry",
+                "layout is not routed; select a routed layout",
             )
         )
     for trace in layout.traces:

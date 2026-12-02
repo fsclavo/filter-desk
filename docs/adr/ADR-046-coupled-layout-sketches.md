@@ -1,6 +1,6 @@
 # ADR-046: Conceptual coupled-line layout sketches
 
-- **Status:** Superseded by ADR-049 for routed hairpin/interdigital; edge-coupled remains conceptual
+- **Status:** Superseded by ADR-049/ADR-050 for routed layouts; sketch path retained for CAD handoff
 - **Date:** 2026-11-01
 - **Relates to:** ADR-044, ADR-045
 

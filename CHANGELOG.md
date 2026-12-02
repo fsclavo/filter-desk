@@ -3,6 +3,15 @@
 All notable changes to FilterDesk. The project follows a `0.x` versioning
 scheme while the public CLI/GUI stabilizes.
 
+## Unreleased
+
+### Added
+
+- **Edge-coupled (routed)** layout: staggered parallel half-wave lines with
+  per-section coupling gaps, DRC, RS-274X copper/outline Gerbers and an Excellon
+  drill file, exposed in the GUI and `filterdesk coupled-line --layout edge`
+  (ADR-050).
+
 ## v0.85.0 — 2026-11-06
 
 ### Added

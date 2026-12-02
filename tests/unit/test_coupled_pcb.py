@@ -55,11 +55,14 @@ def test_hairpin_layout_passes_default_drc() -> None:
     assert report.summary() == "DRC: no violations"
 
 
-def test_edge_mode_is_rejected_but_interdigital_is_routed() -> None:
+def test_edge_and_interdigital_are_routed() -> None:
     design = _design()
-    edge = check_layout_drc(build_coupled_layout(design, LayoutMode.EDGE))
-    assert not edge.ok
-    assert any(v.code == "not-routed" for v in edge.errors)
+    edge = build_coupled_layout(design, LayoutMode.EDGE)
+    assert edge.routed
+    assert not edge.vias
+    edge_report = check_layout_drc(edge)
+    assert edge_report.ok
+
     interdigital = build_coupled_layout(design, LayoutMode.INTERDIGITAL)
     assert interdigital.routed
     assert interdigital.vias
@@ -154,10 +157,11 @@ def test_cli_writes_gerber_and_reports_drc(
         assert Path(path).is_file()
 
 
-def test_cli_rejects_gerber_for_unrouted_mode(
+def test_cli_edge_gerber(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     output = tmp_path / "coupled.s2p"
+    gerber_dir = tmp_path / "gerber"
     assert (
         main(
             [
@@ -168,19 +172,36 @@ def test_cli_rejects_gerber_for_unrouted_mode(
                 "10M",
                 "--order",
                 "3",
-                "--output",
-                str(output),
+                "--substrate",
+                "FR4",
                 "--layout",
                 "edge",
-                "--layout-output",
-                str(tmp_path / "edge.svg"),
                 "--gerber-dir",
-                str(tmp_path / "gerber"),
+                str(gerber_dir),
+                "--output",
+                str(output),
+                "--json",
             ]
         )
-        == 2
+        == 0
     )
-    assert "not-routed" in capsys.readouterr().err
+    payload = json.loads(capsys.readouterr().out)
+    assert payload["routed"] is True
+    assert payload["drc"] == "DRC: no violations"
+    assert len(payload["gerber"]) == 3
+    for path in payload["gerber"]:
+        assert Path(path).is_file()
+
+
+def test_edge_gerber_has_traces_and_no_vias() -> None:
+    layout = build_coupled_layout(_design(), LayoutMode.EDGE)
+    gerber = render_layout_gerber(layout)
+    assert not layout.vias
+    assert gerber.copper.count("D01*") == len(layout.traces)
+    assert "D03*" not in gerber.copper
+    assert "T1C" not in gerber.drill
+    assert gerber.drill.startswith("M48")
+    assert gerber.drill.rstrip().endswith("M30")
 
 
 def test_interdigital_gerber_flashes_vias_and_drills_holes() -> None:

@@ -50,6 +50,35 @@ def test_layout_modes_have_traces_and_lengths() -> None:
         assert mode.value in layout.summary()
 
 
+def test_edge_layout_is_routed_staggered() -> None:
+    design = _design()
+    layout = build_coupled_layout(design, LayoutMode.EDGE)
+    assert layout.routed
+    assert not layout.vias
+    assert len(layout.traces) == len(design.sections) + 1
+    assert [trace.label for trace in layout.traces] == [
+        "IN",
+        "R1",
+        "R2",
+        "R3",
+        "OUT",
+    ]
+    overlap = float(layout.meta["overlap_mm"])
+    average_width = float(layout.meta["average_width_mm"])
+    assert overlap > 0.0
+    assert layout.traces[0].x0_mm == pytest.approx(0.0)
+    assert layout.traces[-1].x1_mm == pytest.approx(layout.width_mm)
+    for index, trace in enumerate(layout.traces):
+        assert trace.x0_mm == pytest.approx(index * overlap)
+        assert trace.x1_mm - trace.x0_mm == pytest.approx(2.0 * overlap)
+        assert trace.width_mm == pytest.approx(average_width)
+    for first, second, section in zip(
+        layout.traces[:-1], layout.traces[1:], design.sections, strict=True
+    ):
+        gap = abs(second.y0_mm - first.y0_mm) - first.width_mm
+        assert gap == pytest.approx(section.gap_mm or 0.0)
+
+
 def test_layout_svg_contains_traces() -> None:
     layout = build_coupled_layout(_design(), LayoutMode.HAIRPIN)
     svg = render_coupled_layout_svg(layout)

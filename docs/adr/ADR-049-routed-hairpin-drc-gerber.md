@@ -6,11 +6,10 @@
 
 ## Context
 
-The coupled-line BPF dialog already produces to-scale sketches. The edge-coupled
-mode remains conceptual: its sections are drawn separately. Hairpin resonators
-are continuous U-shaped traces with idealized bends, and interdigital resonators
-require alternating shorting vias. Both can serve as routed geometry handoffs,
-while edge-coupled remains a sketch.
+The coupled-line BPF dialog already produces to-scale sketches. Hairpin
+resonators are continuous U-shaped traces with idealized bends, and interdigital
+resonators require alternating shorting vias. Both can serve as routed geometry
+handoffs; the edge-coupled topology is defined in ADR-050.
 
 FilterDesk still has no field solver. Geometry can be checked for manufacturing
 rules and exported, but the electrical response of the routed board is not
@@ -21,8 +20,8 @@ validated by the internal narrowband model.
 - Treat **Hairpin** as a routed mode. Its resonators are connected traces; the
   UI label is **Hairpin (routed)**.
 - Treat **Interdigital** as a via-routed mode: alternating resonators receive
-  shorting vias; the UI label is **Interdigital (vias)**. Edge-coupled remains a
-  sketch until a physical routing topology is defined.
+  shorting vias; the UI label is **Interdigital (vias)**. Edge-coupled routing is
+  covered by ADR-050.
 - Add a DRC pass before Gerber export:
   - minimum trace width;
   - minimum gap between different nets, including parallel and crossing traces;
@@ -42,4 +41,4 @@ validated by the internal narrowband model.
 - Users get a manufacturable starting geometry for a hairpin or interdigital
   filter, with explicit DRC failures instead of silent bad geometry.
 - The electrical design still requires a field solver or VNA validation.
-- Edge-coupled remains a sketch until a real routing topology is implemented.
+- Edge-coupled routing is defined separately in ADR-050.

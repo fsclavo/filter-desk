@@ -981,7 +981,7 @@ def build_parser() -> argparse.ArgumentParser:
         "--layout",
         choices=["edge", "hairpin", "interdigital"],
         default=None,
-        help="Write a conceptual layout SVG (requires --layout-output)",
+        help="Write a routed or sketch layout SVG/DXF (requires --layout-output)",
     )
     coupled.add_argument("--layout-output", type=Path, default=None)
     coupled.add_argument(

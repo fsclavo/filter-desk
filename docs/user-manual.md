@@ -391,7 +391,7 @@ specification edits require an explicit **Synthesize**.
 | **Coil calculator** | **Tools → Coil calculator…** | tabs: **Toroid** (turns, wire gauge, flux/saturation) and **Air-core** solenoid (turns, length, R_DC, enamelled wire by default) |
 | **Transformer / balun / unun** | **Tools → Transformer / balun / unun…** | topology and winding options, core/turns/wire, leakage/core loss, TLT models, output-boundary insertion and BOM |
 | **Microstrip line** | **Tools → Microstrip line…** | Hammerstad-Jensen synthesis: width, effective er, guided wavelength, quarter-wave length and first-order conductor/dielectric loss |
-| **Coupled-line BPF** | **Design → Coupled-line BPF…** | narrowband J-inverter BPF; Butterworth or odd-order Chebyshev-I, even/odd impedance and width/gap table, edge-coupled sketch or routed hairpin/interdigital with DRC + Gerber/drill, `.s2p` export |
+| **Coupled-line BPF** | **Design → Coupled-line BPF…** | narrowband J-inverter BPF; Butterworth or odd-order Chebyshev-I, even/odd impedance and width/gap table, routed edge-coupled/hairpin/interdigital with DRC + Gerber/drill, `.s2p` export |
 | **Coaxial stub notch** | **Tools → Coaxial stub notch…** | cable presets, λ/4/λ/2 stub, response plot and CSV export, notch depth/bandwidth/Q |
 | **4-port mixed-mode** | **Tools → 4-port mixed-mode…** | imports an `.s4p`, shows Sdd/Sdc/Scd/Scc in a table and plot, and exports CSV/JSON; ports paired as (1,2)/(3,4) |
 | **Diplexer / multiplexer designer** | **Tools → Diplexer / multiplexer designer…** | LPF+HPF, BPF+BPF, TX/RX duplexer or N-band multiplexer; combined metrics, plots, schematics, BOM and `.sNp` exports |
@@ -1414,11 +1414,12 @@ It supports **Butterworth** (order 1–9) and **Chebyshev-I** (odd order, equal
   coupled section;
 - first-pass **width and gap** for the selected substrate, plus even/odd
   effective permittivity;
-- a layout in edge-coupled, **hairpin (routed)** or **interdigital (vias)** style;
+- a routed layout in **edge-coupled**, **hairpin** or **interdigital (vias)**
+  style;
 - the ideal 2-port S11/S21 response from cascaded J-inverters and shunt
   resonators;
-- Touchstone `.s2p`, SVG/DXF sketches and, for hairpin/interdigital,
-  **DRC + Gerber/drill** fabrication files.
+- Touchstone `.s2p`, SVG/DXF sketches and **DRC + Gerber/drill** fabrication
+  files for all routed modes.
 
 Example:
 
@@ -1430,19 +1431,24 @@ filterdesk coupled-line --center 100M --bandwidth 10M --order 3 \
 ```
 
 `--substrate NAME` selects the PCB stackup; `--layout {edge,hairpin,interdigital}`
-with `--layout-output FILE.svg` or `FILE.dxf` writes the sketch. Add
+with `--layout-output FILE.svg` or `FILE.dxf` writes the layout. Add
 `--gerber-dir DIR` to write routed copper/outline Gerbers and an Excellon drill
-file. Gerber export is available for **Hairpin (routed)** and **Interdigital
-(vias)**; edge-coupled stays a sketch until its physical routing topology is
-implemented. Interdigital vias are included in the DRC, copper Gerber and drill
-file.
+file. Gerber export is available for **Edge-coupled (routed)**,
+**Hairpin (routed)** and **Interdigital (vias)**. Interdigital vias are included
+in the DRC, copper Gerber and drill file.
+
+Edge-coupled uses the classic staggered parallel-coupled-line topology:
+`sections + 1` half-wave lines, consecutive lines overlapping by one
+quarter-wave section. The first line carries the input, the last the output and
+the intermediate lines are open-ended resonators. The layout uses a uniform
+average trace width and the per-section synthesized gaps.
 
 ```bash
 filterdesk coupled-line --center 100M --bandwidth 10M --order 3   --substrate FR4 --layout hairpin --gerber-dir ./gerber   --output coupled.s2p
 ```
 
 The DRC checks minimum width, gap between different nets, board-edge margin and
-zero-length/width segments before writing Gerber. Non-routed modes are rejected.
+zero-length/width segments before writing Gerber. Unrouted layouts are rejected.
 The DXF/Gerber output is a **geometry handoff**, not an EM-validated board:
 width/gap use a zero-thickness quasi-static Hammerstad-Jensen fit; finite copper
 thickness, coupled-line dispersion, bends, discontinuities, open-end effects,
@@ -1629,11 +1635,12 @@ detailed test cases and tolerances are in
   independent magnitudes, not a ferrite-junction simulation. Cavity filters are
   not implemented.
 - **Coupled-line BPF geometry is quasi-static**: width/gap use a zero-thickness
-  Hammerstad-Jensen fit. Edge-coupled remains a sketch; hairpin and interdigital
-  are routed with DRC, RS-274X Gerber and Excellon drill output. The electrical
-  model does not include finite thickness, dispersion, bends/discontinuities,
-  via parasitics or EM coupling, so the artwork is a geometry handoff and not an
-  EM-validated board.
+  Hammerstad-Jensen fit. Edge-coupled, hairpin and interdigital are routed with
+  DRC, RS-274X Gerber and Excellon drill output; edge-coupled uses a uniform
+  average trace width and per-section gaps. The electrical model does not
+  include finite thickness, dispersion, bends/discontinuities, via parasitics or
+  EM coupling, so the artwork is a geometry handoff and not an EM-validated
+  board.
 - **Markers** are limited to 8 and **limits** to 10.
 - The GUI analyzes with the `abcd` backend; use the CLI `--backend skrf` for a
   cross-check.

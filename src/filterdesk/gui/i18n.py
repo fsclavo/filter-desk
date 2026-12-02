@@ -834,7 +834,7 @@ _ES.update(
         "Width (mm)": "Ancho (mm)",
         "Gap (mm)": "Separación (mm)",
         "Layout sketch": "Esquema de layout",
-        "Edge-coupled": "Líneas acopladas rectas",
+        "Edge-coupled (routed)": "Líneas acopladas rectas (ruteado)",
         "Hairpin": "Hairpin",
         "Hairpin (routed)": "Hairpin (ruteado)",
         "Interdigital": "Interdigital",
@@ -845,8 +845,8 @@ _ES.update(
         "Export Gerber": "Exportar Gerber",
         "DRC failed": "DRC falló",
         "Gerber files written to {path}": "Archivos Gerber escritos en {path}",
-        "Gerber export requires the routed Hairpin layout.": (
-            "La exportación Gerber requiere el layout Hairpin ruteado."
+        "Gerber export requires a routed layout.": (
+            "La exportación Gerber requiere un layout ruteado."
         ),
         "Export coupled-line filter": "Exportar filtro de líneas acopladas",
         "Synthesize an ideal coupled-line bandpass filter.": (

@@ -10,7 +10,7 @@ count or release changes.
 [v0.84.0](https://github.com/fsclavo/filter-desk/releases/tag/v0.84.0) ·
 **Next:** v0.86.0 planning.
 
-**Verification:** local suite **1403 passed**, 4 skipped (ngspice unavailable);
+**Verification:** local suite **1405 passed**, 4 skipped (ngspice unavailable);
 also green on Python 3.13/3.14. CI matrix: Linux/Windows 3.12 + Linux 3.13.
 Main CI: https://github.com/fsclavo/filter-desk/actions/workflows/test.yml
 Release workflow: https://github.com/fsclavo/filter-desk/actions/workflows/release.yml
@@ -1399,8 +1399,10 @@ Legend: **P0** blocks release/correctness · **P1** completes a shipped feature 
       board-margin DRC, RS-274X copper/outline Gerbers and Excellon drill
       export (ADR-049).
 - [x] **Interdigital via routing:** alternating shorting vias, via annular/
-      clearance DRC, copper flashes and drill holes. Edge-coupled routing and
-      EM validation remain pending.
+      clearance DRC, copper flashes and drill holes. EM validation remains
+      pending.
+- [x] **Routed edge-coupled layout:** staggered parallel half-wave lines with
+      per-section gaps, DRC/Gerber/drill export, GUI/CLI and ADR-050.
 - [ ] **Distributed synthesis depth:** all-response distributed design,
       stub-only/Kuroda topologies, hairpin/interdigital layout, step
       discontinuities and hardware validation. (L)

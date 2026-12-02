@@ -1,8 +1,9 @@
-"""Conceptual layout sketches for coupled-line bandpass filters.
+"""Layout geometry for coupled-line bandpass filters.
 
-These are to-scale trace sketches built from the synthesized section width,
-gap and quarter-wave length. They are not routed fabrication layouts: bends,
-discontinuities, open-end effects, dispersion and EM coupling are not modeled.
+Edge-coupled, hairpin and interdigital layouts are to-scale geometry handoffs
+built from the synthesized section width, gap and quarter-wave length. They are
+not EM-validated boards: bends, discontinuities, open-end effects, dispersion,
+via parasitics and EM coupling are not modeled.
 """
 
 from __future__ import annotations
@@ -61,8 +62,9 @@ class CoupledLayout:
     meta: dict[str, object] = field(default_factory=dict)
 
     def summary(self) -> str:
+        kind = "routed layout" if self.routed else "layout sketch"
         return (
-            f"{self.mode.value} layout sketch: "
+            f"{self.mode.value} {kind}: "
             f"{self.width_mm:.2f} x {self.height_mm:.2f} mm, "
             f"{len(self.traces)} traces"
         )
@@ -87,45 +89,67 @@ def _section_lengths(design: CoupledLineBpfDesign) -> tuple[float, ...]:
 def _edge_layout(
     design: CoupledLineBpfDesign, lengths: tuple[float, ...]
 ) -> CoupledLayout:
+    """Build the classic staggered parallel-coupled-line layout.
+
+    There are ``sections + 1`` parallel half-wave lines.  Consecutive lines
+    overlap by one quarter-wave section, so the first line carries the input,
+    the last carries the output and the intermediate lines are open-ended
+    resonators.
+    """
+    sections = design.sections
+    widths = [section.width_mm or 0.0 for section in sections]
+    gaps = [section.gap_mm or 0.0 for section in sections]
+    if any(value <= 0.0 for value in widths + gaps):
+        raise CoupledLayoutError("section width/gap is missing")
+    width = sum(widths) / len(widths)
+    overlap = sum(lengths) / len(lengths)
+    line_length = 2.0 * overlap
+    line_count = len(sections) + 1
+    y_positions = [0.0]
+    for gap in gaps:
+        y_positions.append(y_positions[-1] + width + gap)
+
     traces: list[LayoutTrace] = []
-    y = 0.0
-    max_width = 0.0
-    max_x = 0.0
-    for section, length in zip(design.sections, lengths, strict=True):
-        width = section.width_mm or 0.0
-        gap = section.gap_mm or 0.0
-        if width <= 0.0 or gap <= 0.0:
-            raise CoupledLayoutError("section width/gap is missing")
-        max_width = max(max_width, width)
-        max_x = max(max_x, length)
+    for index in range(line_count):
+        x0 = index * overlap
+        if index == 0:
+            label = "IN"
+        elif index == line_count - 1:
+            label = "OUT"
+        else:
+            label = f"R{index}"
         traces.append(
             LayoutTrace(
-                0.0, y, length, y, width, f"S{section.index}a",
-                net=f"S{section.index}a",
-            )
-        )
-        traces.append(
-            LayoutTrace(
-                0.0,
-                y + width + gap,
-                length,
-                y + width + gap,
+                x0,
+                y_positions[index],
+                x0 + line_length,
+                y_positions[index],
                 width,
-                f"S{section.index}b",
-                net=f"S{section.index}b",
+                label,
+                net=label,
             )
         )
-        y += 2.0 * width + gap + 3.0
+
     return CoupledLayout(
         mode=LayoutMode.EDGE,
-        width_mm=max_x,
-        height_mm=max(y - 3.0, max_width),
+        width_mm=(line_count + 1) * overlap,
+        height_mm=y_positions[-1] + width,
         traces=tuple(traces),
         section_lengths_mm=lengths,
         warnings=(
-            "Conceptual section sketch only: sections are drawn separately and "
-            "are not connected or routed.",
+            "Routed edge-coupled geometry handoff: uniform average trace "
+            "width, per-section gaps, staggered quarter-wave overlaps and "
+            "open line ends; bends, discontinuities, open-end fringing and "
+            "EM coupling are not modeled.",
         ),
+        routed=True,
+        meta={
+            "line_count": line_count,
+            "overlap_mm": overlap,
+            "line_length_mm": line_length,
+            "average_width_mm": width,
+            "section_gaps_mm": tuple(gaps),
+        },
     )
 
 

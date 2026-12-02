@@ -233,7 +233,8 @@ def test_coupled_line_dialog_design_and_export(
     assert dialog._table.columnCount() == 7
     assert dialog._export_button.isEnabled()
     assert dialog._layout_mode.count() == 3
-    assert not dialog._export_gerber_button.isEnabled()
+    assert dialog._export_gerber_button.isEnabled()
+    assert "Routed edge-coupled" in dialog._layout_status.text()
     dialog._layout_mode.setCurrentIndex(1)
     assert "Routed hairpin" in dialog._layout_status.text()
     assert dialog._export_gerber_button.isEnabled()

@@ -98,7 +98,7 @@ class CoupledLineDialog(QDialog):
         )
         self._layout_mode = QComboBox()
         for label, mode in (
-            (tr("Edge-coupled"), LayoutMode.EDGE),
+            (tr("Edge-coupled (routed)"), LayoutMode.EDGE),
             (tr("Hairpin (routed)"), LayoutMode.HAIRPIN),
             (tr("Interdigital (vias)"), LayoutMode.INTERDIGITAL),
         ):
@@ -122,7 +122,7 @@ class CoupledLineDialog(QDialog):
         self._export_gerber_button = QPushButton(tr("Export Gerber…"))
         self._export_gerber_button.setEnabled(False)
         self._export_gerber_button.setToolTip(
-            tr("Gerber export requires the routed Hairpin layout.")
+            tr("Gerber export requires a routed layout.")
         )
         self._export_gerber_button.clicked.connect(self._export_gerber)
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)

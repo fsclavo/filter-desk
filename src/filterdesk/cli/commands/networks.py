@@ -463,7 +463,7 @@ def run_coupled_line(args: argparse.Namespace) -> int:
                             for section in coupled_design.sections
                         ],
                         "warnings": list(coupled_design.warnings),
-                        "layout": args.layout,
+                        "layout": None if layout is None else layout.mode.value,
                         "layout_output": (
                             None
                             if args.layout_output is None
