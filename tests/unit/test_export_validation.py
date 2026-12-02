@@ -55,6 +55,7 @@ def test_export_validation_matrix(response: FilterResponse) -> None:
     assert report.ok, report.issues
     assert "ltspice:header" in report.checks
     assert "qucs:header" in report.checks
+    assert "qucs:simulation" in report.checks
     assert "spice:netlist" in report.checks
 
 
@@ -64,5 +65,5 @@ def test_structural_failures_are_reported() -> None:
     assert not validate_qucs_schematic("not qucs", circuit).ok
     asc = ltspice_asc(circuit).replace("Version 4", "Version 3", 1)
     assert not validate_ltspice_asc(asc, circuit).ok
-    sch = qucs_schematic(circuit).replace("<Port P1", "<Broken P1", 1)
+    sch = qucs_schematic(circuit).replace("<Pac P1", "<Broken P1", 1)
     assert not validate_qucs_schematic(sch, circuit).ok

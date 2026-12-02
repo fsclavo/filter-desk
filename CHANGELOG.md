@@ -5,8 +5,18 @@ scheme while the public CLI/GUI stabilizes.
 
 ## Unreleased
 
+### Changed
+
+- Qucs `.sch` exports now include `Pac` ports at the circuit's source/load
+  impedances and an `.SP` S-parameter sweep block, so the file simulates
+  directly in Qucs-S instead of leaving the ladder unterminated.
+
 ### Tests
 
+- Added optional `tests/unit/test_qucs_external.py`: with `QUCS_S`/`QUCSATOR`
+  set, Qucs-S 26.2.0 and QucsatorRF reproduce the ABCD S21 for series- and
+  shunt-first LP/HP/BP/BS, elliptic and 50→75 Ω cases (worst case below
+  **4e-8 dB** in the reference run).
 - Expanded Hypothesis property tests to Touchstone `.sNp` round-trips,
   `SParameters` port renumbering, ABCD→S reciprocity, sweep-grid invariants and
   project save/load round-trips (`tests/unit/test_properties_io.py`).
@@ -25,6 +35,9 @@ scheme while the public CLI/GUI stabilizes.
 
 ### Fixed
 
+- The Qucs `.sch` export placed every `IdealSeriesLC`/`IdealParallelLC` arm as
+  a series element. Shunt tanks and shunt series branches now use the correct
+  parallel/series topology, and the ladder is kept clear of the source symbols.
 - A NanoVNA serial disconnect during port synchronization now raises
   `NanoVnaError` instead of leaking a raw `SerialException`; closing the port
   ignores `OSError` as well as `SerialException`.

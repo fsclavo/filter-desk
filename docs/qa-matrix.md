@@ -11,7 +11,7 @@ limit. It complements the model-confidence registry and the validation matrix.
 | BP/BS synthesis | Same file: direct SciPy band-pass/band-stop oracle, orders 3/5; BS ignores the numerically singular >100 dB notch | Strong magnitude oracle |
 | Synthesis component values | Golden fixtures (`test_golden_synthesis.py`, `test_golden_transformers.py`) | Several representative cases, not every order/family |
 | ABCD vs scikit-rf | `test_validation_matrix.py`, `test_distributed.py`, `test_balun.py` | `rtol=1e-8` for lumped; distributed has its own tolerances |
-| SPICE/MNA | Independent MNA parser, ngspice CI, transformer and distributed line tests | LTspice/Qucs external opening is still manual |
+| SPICE/MNA | Independent MNA parser, ngspice CI, transformer and distributed line tests | LTspice external opening is still manual; Qucs-S is validated headlessly |
 | Stress | Analytic series-resistor, BPF 100 W, finite-Q, T1, distributed, edge cases | Linear frequency-domain model; no thermal/nonlinear stress |
 | Balun/TLT | Guanella multi-line, Ruthroff 1:4, mixed-mode 3-port, choke CM sweep, DCR/option persistence, Guanella + Ruthroff 1:4 SPICE/ngspice | Block-diagonal mixed-mode; no asymmetric 4-port/EM |
 | Microstrip/stub/calculators | Unit tests and boundary cases | First-order models; no field solver |
@@ -35,7 +35,7 @@ limit. It complements the model-confidence registry and the validation matrix.
 | Magnitude/phase/impedance plots | `test_visual_qa.py`: SVG contains axes, legend and >30 polylines; data/legend tests in `test_gui_smoke.py` | No clipping/overlap visual regression across platforms |
 | Smith chart export | `test_smith_export.py`, `test_visual_qa.py` and `test_visual_regression.py` (PNG baseline + tolerant pixel diff) | Image-level baseline on Linux |
 | Plot SVG export | `test_svg_export_patch.py` and `test_visual_qa.py` | Format/structure only |
-| Schematic export / Qucs | String/structure tests | No external visual check in Qucs |
+| Schematic export / Qucs | String/structure tests; optional Qucs-S + QucsatorRF S21 check (`test_qucs_external.py`) | External check requires `QUCS_S`/`QUCSATOR`; no visual screenshot baseline |
 | BOM/Markdown/HTML | `test_build_sheet.py` content/structure | No browser print layout snapshot |
 | Packaged GUI | `--self-test` and package-acceptance jobs | Headless startup; physical Windows visual check remains manual |
 
@@ -49,7 +49,8 @@ packaged `--self-test` and package-acceptance jobs instead.
   checks remain semantic/geometry-based.
 - The Smith image comparison is a tolerant pixel diff, not full SSIM.
 - No hardware VNA validation for baluns, distributed filters or thermal estimates.
-- LTspice/Qucs external file opening is manual.
+- LTspice external file opening is manual; Qucs-S has an optional headless
+  netlist/simulation check.
 - Full mixed-mode 3/4-port and EM modeling are out of scope.
 
 ## Commands

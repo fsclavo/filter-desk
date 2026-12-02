@@ -216,6 +216,7 @@ def run_analyze(args: argparse.Namespace) -> int:
             synth.circuit,
             args.export_qucs,
             title=f"{spec.family.value} n={spec.order} {spec.response.value}",
+            sweep=sweep,
         )
         print(f"Wrote {args.export_qucs}", file=sys.stderr)
 

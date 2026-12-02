@@ -173,7 +173,8 @@ comunidad de homebrew y RF.
   and bilingual in-app tutorials with ready-to-open example projects under
   **File → Open example**.
 - **Interoperability**: import/export Touchstone (`.s1p`/`.s2p`/`.sNp`), export CSV,
-  LTspice-compatible SPICE netlists, and Smith-chart images.
+  LTspice-compatible SPICE netlists, simulation-ready Qucs schematics, and
+  Smith-chart images.
 - Both a **desktop GUI** (PySide6) and a scriptable **command-line interface**.
 
 ## Download and install

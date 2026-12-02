@@ -112,10 +112,14 @@ def validate_qucs_schematic(
             issues.append(f"missing {tag}")
     if not issues:
         checks.append("sections")
-    if '<Port P1 ' not in text or '<Port P2 ' not in text:
-        issues.append("missing P1/P2 ports")
+    if '<Pac P1 ' not in text or '<Pac P2 ' not in text:
+        issues.append("missing P1/P2 sources")
     else:
         checks.append("ports")
+    if "<.SP " not in text:
+        issues.append("missing .SP simulation block")
+    else:
+        checks.append("simulation")
     if circuit is not None:
         expected = {element.id for element in circuit.elements}
         exported: set[str] = set()
@@ -124,7 +128,7 @@ def validate_qucs_schematic(
             if not stripped.startswith("<") or stripped.startswith("</"):
                 continue
             parts = stripped[1:].split()
-            if len(parts) >= 2 and parts[0] not in {"Port", "GND"}:
+            if len(parts) >= 2 and parts[0] not in {"Pac", "GND", ".SP"}:
                 name = parts[1]
                 exported.add(name)
                 for element in circuit.elements:

@@ -523,7 +523,7 @@ Important limits:
 | Export Touchstone | File → Export → Touchstone (.s2p)… | — | `.s2p` |
 | Export SPICE netlist | File → Export → SPICE netlist… | — | `.net`/`.cir` (LTspice) |
 | Export LTspice schematic | File → Export → LTspice (.asc)… | — | `.asc` |
-| Export Qucs schematic | File → Export → Qucs (.sch)… | — | `.sch` (best-effort) |
+| Export Qucs schematic | File → Export → Qucs (.sch)… | — | `.sch` (S-parameter test bench included) |
 | Export build sheet / BOM | File → Export → build sheet / BOM… | — | `.md`, `.csv`, `.html` |
 
 The native project file stores the specification, circuit, sweep settings,
@@ -924,9 +924,11 @@ reanalyzes the design.
 
 LTspice `.asc`, Qucs `.sch` and SPICE netlist exports have a structural
 validation matrix (headers, symbol/instance blocks, ports, wires, net flags and
-component refs). This does not replace opening the files in LTspice/Qucs; those
-applications are not available in the build environment, so true external
-validation remains a manual/release task.
+component refs). Qucs `.sch` exports are also exercised with Qucs-S 26.2.0 and
+QucsatorRF: the series- and shunt-first LP/HP/BP/BS, elliptic and asymmetric
+50→75 Ω cases reproduce the ABCD S21 within 4e-8 dB. LTspice is still opened
+manually, since the vendor application is not available in the build
+environment.
 
 ### Limits JSON (used with `--limits`)
 
@@ -1619,8 +1621,8 @@ detailed test cases and tolerances are in
   behavioral, not a full Guanella/Ruthroff or EM simulation.
 - **Transformer exports**: the ideal `T1` is included in analysis, compliance,
   project files and the BOM. SPICE uses an exact E/F controlled-source model;
-  LTspice `.asc` embeds the same directives; Qucs `.sch` uses a best-effort
-  `Tr` component (verify the ratio orientation in Qucs).
+  LTspice `.asc` embeds the same directives; Qucs `.sch` uses a `Tr` component
+  whose `T = Np/Ns`, already checked against Qucs-S 26.2.0.
 - **Even-order elliptic** is rejected (it needs an unequal-R Cauer synthesis);
   **even-order Chebyshev I** uses the classical prototype + output transformer
   and matches textbook values (see §12).

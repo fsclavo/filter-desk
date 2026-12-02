@@ -2836,7 +2836,12 @@ class MainWindow(QMainWindow):
         if not path.lower().endswith(".sch"):
             path += ".sch"
         try:
-            write_qucs_schematic(circuit, path, title=self._export_title())
+            write_qucs_schematic(
+                circuit,
+                path,
+                title=self._export_title(),
+                sweep=self._session.sweep,
+            )
             self._status.setText(tr("Wrote {path}", path=path))
         except Exception as exc:  # noqa: BLE001
             QMessageBox.critical(self, tr("Export failed"), _exc_text(exc))

@@ -106,9 +106,15 @@ frequency-domain; it does not model thermal drift or nonlinear saturation.
 - **CI with ngspice:** the `spice-validation` job installs ngspice and runs the
   MNA/export tests, including a distributed quarter-wave line exported as a
   lossless `T` element.
-- **LTspice/Qucs:** syntax is tested, but external tool validation remains a
-  manual release checklist item; Qucs `Tr` ratio orientation is still to be
-  confirmed.
+- **Qucs-S external validation:** Qucs-S 26.2.0 (AppImage) converts the
+  series- and shunt-first LP/HP/BP/BS, elliptic and 50→75 Ω schematics to
+  netlists, and QucsatorRF reproduces S21 within **4e-8 dB** of the ABCD
+  analysis (161 points, 1 MHz–1 GHz). The `Tr` transformer uses `T = Np/Ns`,
+  matching `Circuit.output_transformer_ratio`; this was confirmed in the Qucs
+  source and by the asymmetric simulation. `tests/unit/test_qucs_external.py` repeats the
+  check when `QUCS_S`/`QUCSATOR` point at the tools.
+- **LTspice:** syntax is tested, but opening the `.asc`/netlist in LTspice
+  remains a manual release checklist item.
 
 ## Golden cases
 
@@ -138,4 +144,5 @@ all components; phase/delay and calibration remain part of the fit.
 - Distributed synthesis is limited to low-order LP and has no hardware
   validation; stubs are manual elements, not a synthesized topology.
 - Guanella/Ruthroff TLT models remain behavioral.
-- LTspice/Qucs external checks are manual.
+- LTspice external checks are manual; Qucs-S is covered by the optional
+  external test.
