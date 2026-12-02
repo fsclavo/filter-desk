@@ -23,7 +23,7 @@ limit. It complements the model-confidence registry and the validation matrix.
 | Strategy | Evidence | Status / limit |
 | --- | --- | --- |
 | Property-based | `test_properties.py` (core invariants), `test_properties_io.py` (Touchstone round-trip, port renumbering, ABCD reciprocity, sweep grids, project round-trip) | 12 Hypothesis properties; no GUI/thread properties |
-| Mutation | `mutmut` 12-module scope; I/O group **500/551 killed (90.7 %)** and analysis group **292/334 killed (87.4 %)** | Report-only; survivors triaged as equivalent |
+| Mutation | `mutmut` 12-module scope; full run **2413/2567 killed (94.0 %)** (I/O 90.7 %, analysis 87.4 %) | Report-only; survivors triaged as equivalent |
 | Fault injection | `test_fault_injection.py` (filesystem, Touchstone/project parsing, NanoVNA serial) plus existing worker/cancellation tests | Targeted boundaries; GUI-close-during-work stays in the GUI-stability job |
 
 ## Diagram / export QA

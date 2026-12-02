@@ -20,6 +20,8 @@ scheme while the public CLI/GUI stabilizes.
   (`project_io`, `derived`, `metrics`, `limits_eval`); that group scores
   **292/334 killed (87.4 %)**. Added directed tests for derived metrics, band
   metrics, limit evaluation and project formatting.
+- Full twelve-module mutation run: **2413/2567 killed (94.0 %)**, 154 survivors
+  triaged as equivalent, 0 without associated tests.
 
 ### Fixed
 

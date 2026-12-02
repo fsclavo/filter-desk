@@ -1255,6 +1255,9 @@ Legend: **P0** blocks release/correctness · **P1** completes a shipped feature 
         `test_design_sweep.py`: **292/334 killed (87.4 %)**, 0 without tests;
         all 42 survivors triaged as equivalent/low-risk. Combined new groups:
         **792/885 killed (89.5 %)**.
+      - 2026-12-02: full twelve-module run **2413/2567 killed (94.0 %)**, 154
+        survivors (61 original + 51 I/O + 42 analysis), 0 without tests; local
+        run ~4.5 min with two children, inside the 45-minute workflow.
 
 - [x] **Add targeted fault-injection tests:** inject faults at real boundaries
       (filesystem, Touchstone/project parsing, NanoVNA serial, worker threads

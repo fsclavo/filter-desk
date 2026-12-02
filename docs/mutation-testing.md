@@ -55,7 +55,7 @@ First expanded baseline (three modules):
 After targeted `coupled_line`/`circulator` validation, those three modules reached
 **568/705 killed (80.6 %)**.
 
-Full configured-scope run (2026-11-05, before the routed-layout work):
+Full original five-module run (2026-11-05, before the routed-layout work):
 
 - 1573 mutants generated.
 - 1516 killed.
@@ -69,7 +69,7 @@ triaged as equivalent variants (explicit vs. implicit NumPy dtypes,
 `zip(strict=True)` on equal-length sequences, and unreachable numeric-boundary
 cases). This is a report-only baseline; no threshold is enforced.
 
-Latest full configured-scope run (2026-12-01, after the CSV error-path tests):
+Latest original five-module run (2026-12-01, after the CSV error-path tests):
 
 - 1682 mutants generated.
 - 1621 killed.
@@ -152,7 +152,22 @@ All 42 survivors were triaged as equivalent or low-risk:
 
 The configured scope now contains twelve modules. The two new groups total
 **792/885 killed (89.5 %)**; the original five-module baseline remains at
-96.4 %. The weekly workflow reports the combined score.
+96.4 %.
+
+## Full configured scope (2026-12-02)
+
+Combined twelve-module run:
+
+- 2567 mutants generated.
+- 2413 killed.
+- 154 survived.
+- 0 without associated tests.
+- Mutation score: **94.0 %**.
+
+The 154 survivors are the union of the original five-module triage (61), the
+I/O group (51) and the analysis group (42). The local run sustained about
+9.6 mutations/second (roughly 4.5 minutes with two children), comfortably
+inside the 45-minute workflow timeout.
 
 ## Weekly report-only workflow
 
