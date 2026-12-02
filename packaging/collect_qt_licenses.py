@@ -81,7 +81,10 @@ def main(argv: list[str]) -> int:
         shutil.copy2(notice, dest / "NOTICE-third-party.md")
 
     if copied == 0:
-        print("note: bundled Qt license files not found; fetched LGPL/GPL texts", file=sys.stderr)
+        print(
+            "note: bundled Qt license files not found; fetched LGPL/GPL texts",
+            file=sys.stderr,
+        )
     else:
         print(f"copied {copied} license file(s) to {licenses_dir}")
     return 0

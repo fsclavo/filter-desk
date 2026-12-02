@@ -12,7 +12,9 @@
   <launchable type="desktop-id">io.github.fsclavo.filterdesk.desktop</launchable>
   <url type="homepage">https://github.com/fsclavo/filter-desk</url>
   <url type="bugtracker">https://github.com/fsclavo/filter-desk/issues</url>
-  <developer_name>FilterDesk contributors</developer_name>
+  <developer id="io.github.fsclavo">
+    <name>FilterDesk contributors</name>
+  </developer>
   <categories>
     <category>Science</category>
     <category>Engineering</category>

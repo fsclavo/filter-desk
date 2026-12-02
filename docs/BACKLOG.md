@@ -10,7 +10,7 @@ count or release changes.
 [v0.86.0](https://github.com/fsclavo/filter-desk/releases/tag/v0.86.0) ·
 **Next:** v0.88.0 planning.
 
-**Verification:** local suite **1415 passed**, 4 skipped (ngspice unavailable);
+**Verification:** local suite **1422 passed**, 4 skipped (ngspice unavailable);
 also green on Python 3.13/3.14. CI matrix: Linux/Windows 3.12 + Linux 3.13.
 Main CI: https://github.com/fsclavo/filter-desk/actions/workflows/test.yml
 Release workflow: https://github.com/fsclavo/filter-desk/actions/runs/46895774181

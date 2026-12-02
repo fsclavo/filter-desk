@@ -40,7 +40,7 @@ jobs:
       - name: Install package and dev tools
         run: uv sync --frozen
       - name: Ruff
-        run: uv run --frozen ruff check src tests
+        run: uv run --frozen ruff check src tests packaging
       - name: Mypy
         run: uv run --frozen mypy
       - name: Import-linter

@@ -352,7 +352,8 @@ element context menu (the same actions as **Design → Component**).
 
 ### Plot panel
 
-Six tabs, all with a logarithmic frequency axis:
+Seven tabs: six frequency-response plots with a logarithmic frequency axis,
+plus the Smith chart:
 
 - **Magnitude** — |S21| and |S11| in dB (solid = simulated; dashed = measured;
   grey band = Monte-Carlo envelope).

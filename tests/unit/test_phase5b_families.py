@@ -196,6 +196,27 @@ def test_elliptic_even_order_rejected() -> None:
         synthesize(spec)
 
 
+@pytest.mark.parametrize(
+    ("order", "ripple_db", "attenuation_db", "match"),
+    [
+        (1, 0.5, 40.0, "order >= 2"),
+        (4, 0.5, 40.0, "even-order"),
+        (5, 0.0, 40.0, "passband_ripple_db"),
+        (5, 0.5, 0.0, "stopband_attenuation_db"),
+        (5, 0.5, 0.1, "must exceed"),
+    ],
+)
+def test_elliptic_prototype_rejects_invalid_inputs(
+    order: int, ripple_db: float, attenuation_db: float, match: str
+) -> None:
+    from filterdesk.synthesis.families.elliptic import (
+        synthesize_elliptic_prototype,
+    )
+
+    with pytest.raises(ValueError, match=match):
+        synthesize_elliptic_prototype(order, ripple_db, attenuation_db)
+
+
 def test_cheby2_bp_matches_scipy_shape() -> None:
     """LP→BP of Cheby II Cauer ladder vs scipy.lp2bp_zpk."""
     f0 = 1e6

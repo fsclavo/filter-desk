@@ -3,6 +3,21 @@
 All notable changes to FilterDesk. The project follows a `0.x` versioning
 scheme while the public CLI/GUI stabilizes.
 
+## Unreleased
+
+### Fixed
+
+- Packaging scripts are covered by Ruff in CI and the existing style violation
+  was corrected.
+- AppStream metadata uses the current `<developer>` element, so
+  `appstreamcli validate` finishes without warnings.
+- Corrected the plot-panel tab count in the user manual.
+
+### Tests
+
+- Covered the Measurements dock actions and the elliptic prototype validation
+  branches.
+
 ## v0.87.0 — 2026-12-02
 
 ### Added
