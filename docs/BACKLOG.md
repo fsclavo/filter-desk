@@ -13,7 +13,7 @@ count or release changes.
 **Verification:** local suite **1405 passed**, 4 skipped (ngspice unavailable);
 also green on Python 3.13/3.14. CI matrix: Linux/Windows 3.12 + Linux 3.13.
 Main CI: https://github.com/fsclavo/filter-desk/actions/workflows/test.yml
-Release workflow: https://github.com/fsclavo/filter-desk/actions/workflows/release.yml
+Release workflow: https://github.com/fsclavo/filter-desk/actions/runs/46786311820
 
 Legend: **P0** blocks release/correctness · **P1** completes a shipped feature ·
 **P2** future/optional. Effort: **S** ≤ ½ day · **M** 1–3 days · **L** > 3 days.
@@ -118,8 +118,8 @@ Legend: **P0** blocks release/correctness · **P1** completes a shipped feature 
 - [x] Add Python 3.13 CI and close the mutation/coverage QA gaps.
 - [x] ADR-050, manual, README, CHANGELOG and tests updated.
 - [x] Bump `pyproject.toml`/`filterdesk.__version__`/`uv.lock` to 0.86.0.
-- [ ] Tag, publish and verify Windows/Linux/AppImage/`.deb` assets.
-- [ ] Release URL recorded above.
+- [x] Tag, publish and verify Windows/Linux/AppImage/`.deb` assets.
+- [x] Release URL recorded above.
 
 ---
 
