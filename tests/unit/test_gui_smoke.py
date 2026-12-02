@@ -419,6 +419,59 @@ def test_measured_overlay_toggles() -> None:
     assert app is not None
 
 
+def test_measurements_panel_can_shrink() -> None:
+    from PySide6.QtWidgets import QApplication
+
+    from filterdesk.gui.panels.measurements_panel import MeasurementsPanel
+
+    app = QApplication.instance() or QApplication([])
+    panel = MeasurementsPanel()
+    # The old seven-button row needed ~600 px because of Qt's style minimum.
+    assert panel.minimumSizeHint().width() < 500
+    panel.close()
+    assert app is not None
+
+
+def test_cursor_readout_is_contextual_and_single_line() -> None:
+    from PySide6.QtWidgets import QApplication
+
+    from filterdesk.gui.panels.plot_panel import PlotPanel
+    from filterdesk.services.session import DesignSession
+
+    app = QApplication.instance() or QApplication([])
+    session = DesignSession()
+    session.synthesize_and_analyze()
+    result = session.analysis
+    assert result is not None
+    panel = PlotPanel()
+    panel.resize(640, 400)
+    panel.show()
+    panel.set_result(result)
+    app.processEvents()
+    idx = int(result.frequency_hz.size // 2)
+
+    panel._tabs.setCurrentIndex(0)  # Magnitude
+    panel._cursor_freq_hz = float(result.frequency_hz[idx])
+    panel._set_cursor_readout(idx)
+    app.processEvents()
+    assert panel._readout.wordWrap() is False
+    assert panel._readout.height() < 2 * panel._readout.fontMetrics().height()
+    assert "S21" in panel._readout_full_text
+    assert "S22" not in panel._readout_full_text
+    assert "S22" in panel._readout.toolTip()
+
+    panel._tabs.setCurrentIndex(3)  # VSWR; currentChanged refreshes the text
+    app.processEvents()
+    assert "VSWR" in panel._readout_full_text
+    assert "S21" not in panel._readout_full_text
+
+    panel._tabs.setCurrentIndex(6)  # Smith
+    app.processEvents()
+    assert "Γ" in panel._readout_full_text
+    panel.close()
+    assert app is not None
+
+
 def test_plot_auto_range_runs_without_showing_widgets() -> None:
     from PySide6.QtWidgets import QApplication
 
@@ -910,8 +963,11 @@ def test_monte_carlo_readout_bits() -> None:
     f0 = float(result.frequency_hz[0])
     bits = panel._mc_readout_bits(f0)
     assert "MC S21" in bits and "spread" in bits
+    assert "MC" in panel._compact_mc_bits(0, f0)
+    assert panel._compact_mc_bits(1, f0) == ""
     panel.set_monte_carlo_visible(False)
     assert panel._mc_readout_bits(f0) == ""
+    assert panel._compact_mc_bits(0, f0) == ""
     panel.set_monte_carlo(None)
     assert app is not None
 

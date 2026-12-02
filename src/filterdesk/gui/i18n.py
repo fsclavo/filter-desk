@@ -579,6 +579,15 @@ _ES.update(
             "   | MC S21 {lo:.3f} … {hi:.3f} dB (dispersión {spread:.3f}, "
             "p05…p95 {p05:.3f}…{p95:.3f})"
         ),
+        "   | meas ΔS21 {ds21:+.2f} ΔS11 {ds11:+.2f}": (
+            "   | med ΔS21 {ds21:+.2f} ΔS11 {ds11:+.2f}"
+        ),
+        "   | meas Δ∠S21 {dphase:+.1f}°": (
+            "   | med Δ∠S21 {dphase:+.1f}°"
+        ),
+        "   | meas ΔVSWR {dvswr:+.3f}": (
+            "   | med ΔVSWR {dvswr:+.3f}"
+        ),
         "   | markers: ": "   | marcadores: ",
         "  Dashed = {label} overlay.": "  Discontinuo = superposición {label}.",
         "  Grey band = Monte-Carlo envelope (hover for min…max).": (
@@ -602,6 +611,11 @@ _ES.update(
             "f_baja/f_alta, y_mín/y_máx (vacío = sin límite), Activa (sí/no).\n"
             "Los límites activos se dibujan como bandas y guían "
             "Diseño → Optimizar a límites…"
+        ),
+        "Move the mouse over a plot to read values; "
+        "drag marker lines to move them.": (
+            "Mueva el ratón sobre un gráfico para leer valores; "
+            "arrastre las líneas de marcador para moverlas."
         ),
         "Move the mouse over a plot to read frequency and values "
         "(snaps to nearest sweep point). Drag marker lines (or Smith "

@@ -2,13 +2,20 @@
 
 from __future__ import annotations
 
+from html import escape
 from typing import TYPE_CHECKING
 
 import numpy as np
 import pyqtgraph as pg
-from PySide6.QtCore import Qt, Signal
+from PySide6.QtCore import QEvent, QObject, Qt, Signal
 from PySide6.QtGui import QFont
-from PySide6.QtWidgets import QLabel, QTabWidget, QVBoxLayout, QWidget
+from PySide6.QtWidgets import (
+    QLabel,
+    QSizePolicy,
+    QTabWidget,
+    QVBoxLayout,
+    QWidget,
+)
 
 from filterdesk.analysis.derived import group_delay_s, mag_db, phase_deg, vswr
 from filterdesk.analysis.types import AnalysisResult
@@ -214,16 +221,20 @@ class PlotPanel(QWidget):
         )
         for index, tip in enumerate(tab_tips):
             self._tabs.setTabToolTip(index, tip)
+        self._tabs.currentChanged.connect(self._on_tab_changed)
 
         self._readout = QLabel(
             tr(
-                "Move the mouse over a plot to read frequency and values "
-                "(snaps to nearest sweep point). Drag marker lines (or Smith "
-                "spots) to move; bind a marker to a landmark to retune by "
-                "dragging. Use Markers / Limits docks to pin."
+                "Move the mouse over a plot to read values; "
+                "drag marker lines to move them."
             )
         )
-        self._readout.setWordWrap(True)
+        self._readout_full_text = self._readout.text()
+        self._readout.setWordWrap(False)
+        self._readout.setSizePolicy(
+            QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Fixed
+        )
+        self._readout.installEventFilter(self)
         self._readout.setTextInteractionFlags(
             Qt.TextInteractionFlag.TextSelectableByMouse
         )
@@ -289,10 +300,11 @@ class PlotPanel(QWidget):
         self._smith.set_theme(colors)
 
     def set_font(self, font: QFont) -> None:
-        """Scale plot titles, axes, ticks and legends."""
+        """Scale plot titles, axes, ticks, legends and the readout."""
         for plot in self._plots:
             apply_plot_font(plot, font)
         self._smith.set_font(font)
+        self._elide_readout()
 
     def _redraw_harmonics(self) -> None:
         for line in self._harmonic_lines:
@@ -494,7 +506,7 @@ class PlotPanel(QWidget):
             self._smith.clear()
             for cursor in self._cursors:
                 cursor.setVisible(False)
-            self._readout.setText(tr("No analysis result."))
+            self._set_readout(tr("No analysis result."))
             self._redraw_markers()
             self._redraw_limits()
             self._update_measured()
@@ -541,7 +553,7 @@ class PlotPanel(QWidget):
             z0_load_ohm=result.z0_load_ohm,
         )
         self._smith.set_markers(self._markers)
-        readout = tr(
+        details = tr(
             "Move the mouse over a plot to read frequency and values "
             "(snaps to nearest sweep point). Drag marker lines or Smith "
             "spots to move them; bind a marker to a landmark (cutoff / "
@@ -551,10 +563,16 @@ class PlotPanel(QWidget):
         )
         if self._measured is not None and self._show_measured:
             label = self._measured_name or "measured"
-            readout += tr("  Dashed = {label} overlay.", label=label)
+            details += tr("  Dashed = {label} overlay.", label=label)
         if self._mc_result is not None and self._show_mc:
-            readout += tr("  Grey band = Monte-Carlo envelope (hover for min…max).")
-        self._readout.setText(readout)
+            details += tr("  Grey band = Monte-Carlo envelope (hover for min…max).")
+        self._set_readout(
+            tr(
+                "Move the mouse over a plot to read values; "
+                "drag marker lines to move them."
+            ),
+            details,
+        )
         self._redraw_markers()
         self._redraw_limits()
         self._update_measured()
@@ -749,7 +767,7 @@ class PlotPanel(QWidget):
         for cursor in self._cursors:
             cursor.setPos(x_cursor)
             cursor.setVisible(True)
-        self._readout.setText(self._smith.readout_at_index(idx))
+        self._set_readout(self._smith.readout_at_index(idx))
 
     def _on_mouse_moved(self, plot: pg.PlotWidget, event: object) -> None:
         if self._freq.size == 0:
@@ -775,6 +793,25 @@ class PlotPanel(QWidget):
             cursor.setPos(x_cursor)
             cursor.setVisible(True)
 
+        self._set_cursor_readout(idx)
+
+    def _on_tab_changed(self, _index: int) -> None:
+        if self._cursor_freq_hz is None or self._freq.size == 0:
+            return
+        idx = int(np.argmin(np.abs(self._freq - self._cursor_freq_hz)))
+        self._set_cursor_readout(idx)
+
+    def _set_cursor_readout(self, idx: int) -> None:
+        if not 0 <= idx < self._freq.size:
+            return
+        if self._tabs.currentWidget() is self._smith:
+            self._set_readout(self._smith.readout_at_index(idx))
+            return
+        compact, full = self._readout_texts(idx)
+        self._set_readout(compact, full)
+
+    def _readout_texts(self, idx: int) -> tuple[str, str]:
+        f_hz = float(self._freq[idx])
         s21 = float(self._s21_db[idx])
         s11 = float(self._s11_db[idx])
         s22 = float(self._s22_db[idx])
@@ -782,7 +819,12 @@ class PlotPanel(QWidget):
         vs = float(self._vswr[idx])
         gd = float(self._gd[idx])
         ph21 = float(self._phase21[idx])
+        ph11 = float(self._phase11[idx])
         zin_abs = float(self._zin_abs[idx])
+        zin_re = float(self._zin_re[idx])
+        zin_im = float(self._zin_im[idx])
+        zout_abs = float(self._zout_abs[idx])
+        freq = format_engineering(f_hz, "Hz", digits=6)
         mc_bits = self._mc_readout_bits(f_hz)
         measured_bits = self._measured_readout_bits(
             f_hz, s21=s21, s11=s11, vswr_value=vs, phase21=ph21
@@ -794,8 +836,8 @@ class PlotPanel(QWidget):
                 for m in self._markers
             ]
             marker_bits = tr("   | markers: ") + ", ".join(parts)
-        self._readout.setText(
-            f"f = {format_engineering(f_hz, 'Hz', digits=6)}   "
+        full = (
+            f"f = {freq}   "
             f"S21 = {s21:.3f} dB   "
             f"S11 = {s11:.3f} dB   "
             f"S22 = {s22:.3f} dB   "
@@ -808,3 +850,102 @@ class PlotPanel(QWidget):
             f"{measured_bits}"
             f"{marker_bits}"
         )
+
+        # Tab order: Magnitude, S12/S22, Phase, VSWR, GD, Z, Smith.
+        tab = self._tabs.currentIndex()
+        if tab == 0:
+            compact = (
+                f"f {freq}  S21 {s21:.2f} dB  S11 {s11:.2f} dB  "
+                f"VSWR {vs:.2f}"
+            )
+        elif tab == 1:
+            compact = f"f {freq}  S12 {s12:.2f} dB  S22 {s22:.2f} dB"
+        elif tab == 2:
+            compact = f"f {freq}  ∠S21 {ph21:.1f}°  ∠S11 {ph11:.1f}°"
+        elif tab == 3:
+            compact = f"f {freq}  VSWR {vs:.2f}"
+        elif tab == 4:
+            compact = f"f {freq}  GD {format_engineering(gd, 's', digits=4)}"
+        elif tab == 5:
+            compact = (
+                f"f {freq}  |Zin| {zin_abs:.2f} Ω  "
+                f"Re(Zin) {zin_re:.2f} Ω  Im(Zin) {zin_im:.2f} Ω  "
+                f"|Zout| {zout_abs:.2f} Ω"
+            )
+        else:
+            return self._smith.readout_at_index(idx), full
+        compact += self._compact_measured_bits(
+            tab, f_hz, s21=s21, s11=s11, vswr_value=vs, phase21=ph21
+        )
+        compact += self._compact_mc_bits(tab, f_hz)
+        return compact, full
+
+    def _compact_measured_bits(
+        self,
+        tab: int,
+        f_hz: float,
+        *,
+        s21: float,
+        s11: float,
+        vswr_value: float,
+        phase21: float,
+    ) -> str:
+        if tab not in (0, 2, 3):
+            return ""
+        if self._measured is None or not self._show_measured:
+            return ""
+        sample = measured_at_frequency(self._measured, f_hz)
+        if sample is None:
+            return tr("   | meas: —")
+        if tab == 0:
+            return tr(
+                "   | meas ΔS21 {ds21:+.2f} ΔS11 {ds11:+.2f}",
+                ds21=s21 - sample.s21_db,
+                ds11=s11 - sample.s11_db,
+            )
+        if tab == 2:
+            return tr(
+                "   | meas Δ∠S21 {dphase:+.1f}°",
+                dphase=wrap_degrees(phase21 - sample.phase_s21_deg),
+            )
+        return tr(
+            "   | meas ΔVSWR {dvswr:+.3f}",
+            dvswr=vswr_value - sample.vswr,
+        )
+
+    def _compact_mc_bits(self, tab: int, f_hz: float) -> str:
+        if tab != 0 or self._mc_result is None or not self._show_mc:
+            return ""
+        f_mc = np.asarray(self._mc_result.frequency_hz, dtype=float)
+        if not f_mc.size:
+            return ""
+        j = int(np.argmin(np.abs(f_mc - f_hz)))
+        lo = float(self._mc_result.s21_db_min[j])
+        hi = float(self._mc_result.s21_db_max[j])
+        return f"   | MC {lo:.2f}…{hi:.2f}"
+
+    def _set_readout(self, text: str, tooltip: str | None = None) -> None:
+        self._readout_full_text = text
+        tooltip_text = text if tooltip is None else tooltip
+        self._readout.setToolTip(f"<p>{escape(tooltip_text)}</p>")
+        self._elide_readout()
+
+    def _elide_readout(self) -> None:
+        text = self._readout_full_text
+        width = self._readout.width()
+        if width <= 1:
+            self._readout.setText(text)
+            return
+        self._readout.setText(
+            self._readout.fontMetrics().elidedText(
+                text, Qt.TextElideMode.ElideRight, max(0, width - 2)
+            )
+        )
+
+    def eventFilter(self, watched: QObject, event: QEvent) -> bool:
+        if watched is self._readout and event.type() in (
+            QEvent.Type.Resize,
+            QEvent.Type.FontChange,
+        ):
+            self._elide_readout()
+        return super().eventFilter(watched, event)

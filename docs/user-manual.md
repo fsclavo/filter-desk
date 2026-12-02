@@ -365,12 +365,15 @@ Six tabs, all with a logarithmic frequency axis:
   `S11 meas` / `S22 meas` legend entries appear only after a Touchstone file is
   loaded.
 
-A **cursor readout** below the tabs reports `f`, `S21`, `S11`, `S22`, `S12`,
-`VSWR`, group delay, ∠S21, and |Zin| at the nearest sweep point, plus
-Monte-Carlo and marker details when present. When a measured Touchstone overlay
-is visible, it also appends the measured `S21`, `S11`, `VSWR`, ∠S21 and their
-deltas (`sim − meas`) at the cursor frequency; frequencies outside the measured
-band show `—`.
+A single-line **cursor readout** below the tabs reports the values relevant to
+the active tab at the nearest sweep point: `f` plus `S21`/`S11`/`VSWR` on
+**Magnitude**, `S12`/`S22` on **S12 / S22**, both phases on **Phase**, `VSWR`,
+group delay or the impedance components on their tabs, and the Smith parameters
+on **Smith**. Hovering the readout shows the full set of values, Monte-Carlo
+range and marker details in a tooltip. When a measured Touchstone overlay is
+visible, the Magnitude, Phase and VSWR tabs also show the measured deltas
+(`sim − meas`); frequencies outside the measured band show `—`. Long lines are
+elided with `…` instead of wrapping, so the plot area keeps a stable height.
 
 ---
 
