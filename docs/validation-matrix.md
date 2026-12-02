@@ -113,8 +113,9 @@ frequency-domain; it does not model thermal drift or nonlinear saturation.
   matching `Circuit.output_transformer_ratio`; this was confirmed in the Qucs
   source and by the asymmetric simulation. `tests/unit/test_qucs_external.py` repeats the
   check when `QUCS_S`/`QUCSATOR` point at the tools.
-- **LTspice:** syntax is tested, but opening the `.asc`/netlist in LTspice
-  remains a manual release checklist item.
+- **LTspice:** the portable `.net` path is covered by the MNA/ngspice tests.
+  Opening the graphical `.asc` remains a manual check and is deferred to P2
+  (LTspice is not installed in the build environment).
 
 ## Golden cases
 
@@ -144,5 +145,5 @@ all components; phase/delay and calibration remain part of the fit.
 - Distributed synthesis is limited to low-order LP and has no hardware
   validation; stubs are manual elements, not a synthesized topology.
 - Guanella/Ruthroff TLT models remain behavioral.
-- LTspice external checks are manual; Qucs-S is covered by the optional
-  external test.
+- LTspice `.asc` external opening is deferred to P2; the portable `.net` path
+  is validated. Qucs-S is covered by the optional external test.

@@ -401,7 +401,8 @@ Legend: **P0** blocks release/correctness · **P1** completes a shipped feature 
 
 - [x] Add structural validation for LTspice `.asc`, Qucs `.sch` and SPICE.
 - [x] Add LP/HP/BP/BS validation matrix and negative cases.
-- [x] Document that LTspice/Qucs execution remains a P0 external blocker.
+- [x] Document that LTspice/Qucs execution remained an external blocker at
+      that time (Qucs validated 2026-12-02; LTspice reclassified to P2).
 - [x] Bump `pyproject.toml`/`filterdesk.__version__`/`uv.lock` to 0.68.0.
 - [x] CHANGELOG/manual/backlog updated.
 - [x] Tag, publish and verify Windows/Linux/AppImage/`.deb` assets.
@@ -1208,19 +1209,6 @@ Legend: **P0** blocks release/correctness · **P1** completes a shipped feature 
       headless `--self-test` on clean CI runners (GUI construction, synthesize,
       Touchstone import/export, BOM, project round-trip). Physical-desktop
       visual check remains the only manual residue. (S)
-- [ ] **LTspice external validation (Qucs complete):** open representative
-      `.asc` netlists in LTspice and confirm syntax, transformer ratio
-      orientation and node mapping. (M)
-      - 2026-10-30: added structural validation for `.asc`/`.sch` and a
-        LP/HP/BP/BS matrix.
-      - 2026-12-02: Qucs half validated with Qucs-S 26.2.0 (AppImage) and
-        QucsatorRF. Series- and shunt-first LP/HP/BP/BS, elliptic and 50→75 Ω
-        schematics convert and simulate within **4e-8 dB** of ABCD; `Tr`
-        `T = Np/Ns` confirmed.
-        Optional `test_qucs_external.py` reproduces it with
-        `QUCS_S`/`QUCSATOR` set. LTspice still needs the vendor tool.
-      - 2026-12-02: LTspice deferred for now; the Qucs export/validation work
-        does not depend on it.
 - [ ] **VNA holdout (hardware):** run the two real captures through the new
       protocol and record calibration/reference-plane metadata. The tooling and
       synthetic holdout tests are ready. (M)
@@ -1440,6 +1428,22 @@ Legend: **P0** blocks release/correctness · **P1** completes a shipped feature 
       Preferences → Font size** refreshes schematic labels and pyqtgraph
       titles, axes, ticks and legends without restart. (M)
       - 2026-11-06 implemented with live application and plot-font refresh.
+
+### P2 — export validation
+
+- [ ] **LTspice external validation (Qucs complete):** open representative
+      `.asc` files in LTspice and confirm syntax, transformer ratio orientation
+      and node mapping. (M)
+      - 2026-10-30: added structural validation for `.asc`/`.sch` and a
+        LP/HP/BP/BS matrix.
+      - 2026-12-02: Qucs half validated with Qucs-S 26.2.0 (AppImage) and
+        QucsatorRF. Series- and shunt-first LP/HP/BP/BS, elliptic and 50→75 Ω
+        schematics convert and simulate within **4e-8 dB** of ABCD; `Tr`
+        `T = Np/Ns` confirmed. Optional `test_qucs_external.py` reproduces it
+        with `QUCS_S`/`QUCSATOR` set.
+      - 2026-12-02: reclassified P0 → P2. The portable `.net`/SPICE path is
+        already validated with MNA and ngspice; `.asc` is a graphical
+        convenience and LTspice is not installed here.
 
 ### P2 — data / ergonomics
 

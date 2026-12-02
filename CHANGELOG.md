@@ -393,8 +393,9 @@ Patch release with QA, packaging and documentation maintenance.
 
 ### Notes
 
-- LTspice/Qucs are not installed in the build environment. True external-tool
-  validation remains an explicit P0 blocker; no false validation is claimed.
+- LTspice/Qucs were not installed in the build environment. True external-tool
+  validation was an explicit P0 blocker at that time (Qucs was validated in
+  2026-12 and LTspice is now P2); no false validation is claimed.
 
 ## v0.67.0 — 2026-10-30
 

@@ -926,9 +926,9 @@ LTspice `.asc`, Qucs `.sch` and SPICE netlist exports have a structural
 validation matrix (headers, symbol/instance blocks, ports, wires, net flags and
 component refs). Qucs `.sch` exports are also exercised with Qucs-S 26.2.0 and
 QucsatorRF: the series- and shunt-first LP/HP/BP/BS, elliptic and asymmetric
-50→75 Ω cases reproduce the ABCD S21 within 4e-8 dB. LTspice is still opened
-manually, since the vendor application is not available in the build
-environment.
+50→75 Ω cases reproduce the ABCD S21 within 4e-8 dB. The portable `.net` export
+is the validated LTspice-compatible path; opening the graphical `.asc` in
+LTspice remains a manual convenience check.
 
 ### Limits JSON (used with `--limits`)
 
