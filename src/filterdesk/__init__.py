@@ -1,3 +1,3 @@
 """FilterDesk — passive LC filter synthesis and analysis."""
 
-__version__ = "0.85.0"
+__version__ = "0.86.0"
