@@ -92,7 +92,11 @@ class _NanoVnaSerial:
             )
         except (OSError, serial.SerialException) as exc:
             raise NanoVnaError(f"cannot open {port}: {exc}") from exc
-        self._sync()
+        try:
+            self._sync()
+        except (OSError, serial.SerialException) as exc:
+            self.close()
+            raise NanoVnaError(f"cannot open {port}: {exc}") from exc
 
     def __enter__(self) -> _NanoVnaSerial:
         return self
@@ -103,7 +107,7 @@ class _NanoVnaSerial:
     def close(self) -> None:
         try:
             self._serial.close()
-        except serial.SerialException:
+        except OSError:
             pass
 
     def _sync(self) -> None:

@@ -10,7 +10,7 @@ count or release changes.
 [v0.87.0](https://github.com/fsclavo/filter-desk/releases/tag/v0.87.0) ·
 **Next:** v0.88.0 planning.
 
-**Verification:** local suite **1422 passed**, 4 skipped (ngspice unavailable);
+**Verification:** local suite **1473 passed**, 4 skipped (ngspice unavailable);
 also green on Python 3.13/3.14. CI matrix: Linux/Windows 3.12 + Linux 3.13.
 Main CI: https://github.com/fsclavo/filter-desk/actions/workflows/test.yml
 Release workflow: https://github.com/fsclavo/filter-desk/actions/runs/46923911955
@@ -1220,6 +1220,51 @@ Legend: **P0** blocks release/correctness · **P1** completes a shipped feature 
       Linux/Windows, classic 101-point `sweep`, scan-mask fallback, disconnect
       handling and calibration provenance. Synthetic serial tests only so far.
       (M)
+
+### P1 — QA depth (property-based, mutation, fault injection)
+
+- [x] **Expand property-based tests:** extend the Hypothesis suite beyond
+      `tests/unit/test_properties.py` to cover I/O and network invariants:
+      Touchstone `.sNp` write/read round-trip, `SParameters` port renumbering,
+      ABCD→S reciprocity, sweep-grid ordering/endpoints and project save/load
+      round-trip. Keep example counts modest so the normal CI suite stays fast.
+      (M)
+      - Acceptance: each property has a clear invariant; a deliberate regression
+        in the covered module makes at least one property fail; the suite stays
+        within the current CI time budget.
+      - 2026-12-02: added `tests/unit/test_properties_io.py` (5 properties,
+        100 examples each; project round-trip at 30). Full suite 1473 passed.
+
+- [ ] **Expand mutation-testing scope:** add I/O/parsing and numerical modules
+      to `[tool.mutmut]` one group at a time (`domain/units.py`,
+      `io/touchstone/reader.py`, `io/touchstone/writer.py`,
+      `io/native/project_io.py`, `analysis/derived.py`, `analysis/metrics.py`,
+      `analysis/limits_eval.py`) with matching test selections. Keep the weekly
+      workflow report-only; triage equivalent survivors as in the current
+      baseline. (M/L)
+      - Acceptance: the configured run still finishes inside the 45-minute
+        workflow; `docs/mutation-testing.md` records the new score and survivor
+        triage.
+      - 2026-12-02: first group landed (`units`, Touchstone reader/writer) with
+        `test_units.py`, `test_touchstone_reader.py` and
+        `test_fault_injection.py`: **500/551 killed (90.7 %)**, 0 without tests;
+        all 51 survivors triaged as equivalent/low-risk. Remaining candidates:
+        `io/native/project_io.py` and the analysis helpers.
+
+- [x] **Add targeted fault-injection tests:** inject faults at real boundaries
+      (filesystem, Touchstone/project parsing, NanoVNA serial, worker threads
+      and cancellation) and assert a clean user-facing error or cancellation
+      instead of a crash/hang. Prefer pytest fakes and `monkeypatch` over a new
+      fault-injection framework. (M)
+      - Acceptance: unreadable/truncated files, serial open/write/timeout
+        failures, worker exceptions and cancellation are deterministic and run
+        in CI; no partial state or orphaned thread remains after a fault.
+      - 2026-12-02: added `tests/unit/test_fault_injection.py` for unreadable,
+        truncated and malformed Touchstone/project files plus NanoVNA sync,
+        command-read and close faults. Worker-exception and cancellation cases
+        were already covered by `test_worker_lifecycle.py`/Monte-Carlo/VNA
+        cancellation tests. GUI-close-during-work remains in the GUI-stability
+        job.
 
 ### P1 — validation / model depth
 

@@ -3,6 +3,26 @@
 All notable changes to FilterDesk. The project follows a `0.x` versioning
 scheme while the public CLI/GUI stabilizes.
 
+## Unreleased
+
+### Tests
+
+- Expanded Hypothesis property tests to Touchstone `.sNp` round-trips,
+  `SParameters` port renumbering, ABCD→S reciprocity, sweep-grid invariants and
+  project save/load round-trips (`tests/unit/test_properties_io.py`).
+- Added targeted fault-injection tests for unreadable/truncated/malformed
+  Touchstone and project files and NanoVNA serial sync/read/close faults
+  (`tests/unit/test_fault_injection.py`).
+- Expanded the `mutmut` scope to `domain/units.py` and the Touchstone
+  reader/writer; the new group scores **500/551 killed (90.7 %)** with all
+  survivors triaged as equivalent/low-risk.
+
+### Fixed
+
+- A NanoVNA serial disconnect during port synchronization now raises
+  `NanoVnaError` instead of leaking a raw `SerialException`; closing the port
+  ignores `OSError` as well as `SerialException`.
+
 ## v0.87.1 — 2026-12-02
 
 Patch release with QA, packaging and documentation maintenance.

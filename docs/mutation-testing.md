@@ -13,6 +13,9 @@ The baseline targets:
 - `src/filterdesk/services/circulator.py`
 - `src/filterdesk/analysis/multiport.py`
 - `src/filterdesk/services/part_application.py`
+- `src/filterdesk/domain/units.py`
+- `src/filterdesk/io/touchstone/reader.py`
+- `src/filterdesk/io/touchstone/writer.py`
 
 and runs the matching unit-test files.
 
@@ -84,6 +87,38 @@ line-number tests. The remaining 61 survivors have been triaged as equivalent:
 
 Re-triage the survivors only if the mutation scope or these modules change.
 
+## I/O group (2026-12-02)
+
+The first expansion beyond the original five modules adds engineering-unit
+parsing/formatting and Touchstone I/O:
+
+- `src/filterdesk/domain/units.py`
+- `src/filterdesk/io/touchstone/reader.py`
+- `src/filterdesk/io/touchstone/writer.py`
+
+It runs `test_units.py`, `test_touchstone_reader.py` and
+`test_fault_injection.py`.
+
+- 551 mutants generated.
+- 500 killed.
+- 51 survived.
+- 0 without associated tests.
+- Mutation score: **90.7 %**.
+
+All 51 survivors were triaged as equivalent or low-risk:
+
+- Error-message case/wrapping variants on messages already covered by tests.
+- UTF-8 spelling, `encoding=None` and `zip(strict=True)` variants on
+  equal-length ASCII sequences.
+- `dtype=None`/omitted NumPy variants where the value is cast downstream.
+- `_infer_ports` heuristic and `np.errstate` variants that return the same
+  value on valid data.
+- `>=`/`>` at the exact impedance-tolerance boundary.
+
+The configured scope now contains eight modules. The next scheduled run reports
+the combined score; the original five-module baseline above remains the
+reference for that group.
+
 ## Weekly report-only workflow
 
 `.github/workflows/mutation.yml` runs every Monday at 04:00 UTC and can also be
@@ -96,9 +131,11 @@ started manually. It:
 
 ## Next targets
 
-The current five-module scope is effectively saturated: all 61 survivors have
-been triaged as equivalent mutants, so further score gains require expanding the
-scope to new modules one at a time or deciding on a report-only gate.
+The original five-module scope is effectively saturated: all survivors have
+been triaged as equivalent mutants. The I/O group is the first expansion; the
+next candidate group is the analysis helpers (`analysis/derived.py`,
+`analysis/metrics.py`, `analysis/limits_eval.py`) with `test_metrics.py`,
+`test_analysis.py` and the property tests.
 
 Do not mutate GUI/Qt/plotting modules in the batch runner; their native
 lifecycle is covered by the GUI-stability job.

@@ -18,6 +18,14 @@ limit. It complements the model-confidence registry and the validation matrix.
 | Distributed LP | Analytic order 1–3; gated numerical order 4–5; dispersion + open-end fringing | LP only; step discontinuity/radiation/hardware remain |
 | Monte Carlo/optimization | Unit/property tests | Model-limited by the underlying circuit |
 
+## Test-strategy QA
+
+| Strategy | Evidence | Status / limit |
+| --- | --- | --- |
+| Property-based | `test_properties.py` (core invariants), `test_properties_io.py` (Touchstone round-trip, port renumbering, ABCD reciprocity, sweep grids, project round-trip) | 12 Hypothesis properties; no GUI/thread properties |
+| Mutation | `mutmut` 8-module scope; 2026-12-02 I/O group **500/551 killed (90.7 %)** | Report-only; survivors triaged as equivalent |
+| Fault injection | `test_fault_injection.py` (filesystem, Touchstone/project parsing, NanoVNA serial) plus existing worker/cancellation tests | Targeted boundaries; GUI-close-during-work stays in the GUI-stability job |
+
 ## Diagram / export QA
 
 | Artifact | Evidence | Status / limit |

@@ -39,6 +39,9 @@ only_mutate = [
     "src/filterdesk/services/circulator.py",
     "src/filterdesk/analysis/multiport.py",
     "src/filterdesk/services/part_application.py",
+    "src/filterdesk/domain/units.py",
+    "src/filterdesk/io/touchstone/reader.py",
+    "src/filterdesk/io/touchstone/writer.py",
 ]
 pytest_add_cli_args = ["-q", "-x"]
 pytest_add_cli_args_test_selection = [
@@ -47,6 +50,9 @@ pytest_add_cli_args_test_selection = [
     "tests/unit/test_circulator.py",
     "tests/unit/test_multiport.py",
     "tests/unit/test_part_application.py",
+    "tests/unit/test_units.py",
+    "tests/unit/test_touchstone_reader.py",
+    "tests/unit/test_fault_injection.py",
 ]
 
 [tool.ruff]
