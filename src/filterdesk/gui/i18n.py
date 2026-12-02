@@ -1174,6 +1174,8 @@ _ES.update(
         "&Tutorials…": "&Tutoriales…",
         "Open the guided tutorials.": "Abrir los tutoriales guiados.",
         "Copy commands": "Copiar comandos",
+        "Copy displayed values": "Copiar valores mostrados",
+        "Copy all values": "Copiar todos los valores",
         "Open example": "Abrir ejemplo",
         "Open &example": "Abrir &ejemplo",
         "Open built-in example: {title}": "Abrir ejemplo integrado: {title}",

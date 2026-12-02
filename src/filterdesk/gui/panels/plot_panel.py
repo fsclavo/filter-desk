@@ -7,10 +7,12 @@ from typing import TYPE_CHECKING
 
 import numpy as np
 import pyqtgraph as pg
-from PySide6.QtCore import QEvent, QObject, Qt, Signal
+from PySide6.QtCore import QEvent, QObject, QPoint, Qt, Signal
 from PySide6.QtGui import QFont
 from PySide6.QtWidgets import (
+    QApplication,
     QLabel,
+    QMenu,
     QSizePolicy,
     QTabWidget,
     QVBoxLayout,
@@ -230,6 +232,7 @@ class PlotPanel(QWidget):
             )
         )
         self._readout_full_text = self._readout.text()
+        self._readout_details_text = self._readout_full_text
         self._readout.setWordWrap(False)
         self._readout.setSizePolicy(
             QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Fixed
@@ -237,6 +240,12 @@ class PlotPanel(QWidget):
         self._readout.installEventFilter(self)
         self._readout.setTextInteractionFlags(
             Qt.TextInteractionFlag.TextSelectableByMouse
+        )
+        self._readout.setContextMenuPolicy(
+            Qt.ContextMenuPolicy.CustomContextMenu
+        )
+        self._readout.customContextMenuRequested.connect(
+            self._show_readout_menu
         )
 
         self._confidence_strip = ConfidenceStrip()
@@ -767,7 +776,7 @@ class PlotPanel(QWidget):
         for cursor in self._cursors:
             cursor.setPos(x_cursor)
             cursor.setVisible(True)
-        self._set_readout(self._smith.readout_at_index(idx))
+        self._set_smith_readout(idx)
 
     def _on_mouse_moved(self, plot: pg.PlotWidget, event: object) -> None:
         if self._freq.size == 0:
@@ -805,10 +814,16 @@ class PlotPanel(QWidget):
         if not 0 <= idx < self._freq.size:
             return
         if self._tabs.currentWidget() is self._smith:
-            self._set_readout(self._smith.readout_at_index(idx))
+            self._set_smith_readout(idx)
             return
         compact, full = self._readout_texts(idx)
         self._set_readout(compact, full)
+
+    def _set_smith_readout(self, idx: int) -> None:
+        self._set_readout(
+            self._smith.compact_readout_at_index(idx),
+            self._smith.readout_at_index(idx),
+        )
 
     def _readout_texts(self, idx: int) -> tuple[str, str]:
         f_hz = float(self._freq[idx])
@@ -873,7 +888,10 @@ class PlotPanel(QWidget):
                 f"|Zout| {zout_abs:.2f} Ω"
             )
         else:
-            return self._smith.readout_at_index(idx), full
+            return (
+                self._smith.compact_readout_at_index(idx),
+                self._smith.readout_at_index(idx),
+            )
         compact += self._compact_measured_bits(
             tab, f_hz, s21=s21, s11=s11, vswr_value=vs, phase21=ph21
         )
@@ -926,9 +944,32 @@ class PlotPanel(QWidget):
 
     def _set_readout(self, text: str, tooltip: str | None = None) -> None:
         self._readout_full_text = text
-        tooltip_text = text if tooltip is None else tooltip
-        self._readout.setToolTip(f"<p>{escape(tooltip_text)}</p>")
+        self._readout_details_text = text if tooltip is None else tooltip
+        self._readout.setToolTip(
+            f"<p>{escape(self._readout_details_text)}</p>"
+        )
         self._elide_readout()
+
+    def _show_readout_menu(self, pos: QPoint) -> None:
+        menu = QMenu(self)
+        copy_values = menu.addAction(tr("Copy displayed values"))
+        copy_all = menu.addAction(tr("Copy all values"))
+        copy_all.setEnabled(
+            self._readout_details_text != self._readout_full_text
+        )
+        chosen = menu.exec(self._readout.mapToGlobal(pos))
+        if chosen is copy_values:
+            self._copy_readout(full=False)
+        elif chosen is copy_all:
+            self._copy_readout(full=True)
+
+    def _copy_readout(self, *, full: bool = False) -> None:
+        text = (
+            self._readout_details_text
+            if full
+            else self._readout_full_text
+        )
+        QApplication.clipboard().setText(text)
 
     def _elide_readout(self) -> None:
         text = self._readout_full_text

@@ -419,17 +419,36 @@ def test_measured_overlay_toggles() -> None:
     assert app is not None
 
 
-def test_measurements_panel_can_shrink() -> None:
+@pytest.mark.parametrize("language", ["en", "es"])
+@pytest.mark.parametrize(
+    "mode", ["small", "default", "large", "extra_large"]
+)
+def test_measurements_panel_can_shrink(language: str, mode: str) -> None:
+    from PySide6.QtGui import QFont
     from PySide6.QtWidgets import QApplication
 
+    from filterdesk.gui.fonts import (
+        FontSize,
+        apply_font_size,
+        reset_font_base,
+    )
+    from filterdesk.gui.i18n import Language, set_language
     from filterdesk.gui.panels.measurements_panel import MeasurementsPanel
 
     app = QApplication.instance() or QApplication([])
+    original_font = QFont(app.font())
+    reset_font_base()
+    apply_font_size(app, FontSize(mode))
+    set_language(Language(language))
     panel = MeasurementsPanel()
-    # The old seven-button row needed ~600 px because of Qt's style minimum.
-    assert panel.minimumSizeHint().width() < 500
-    panel.close()
-    assert app is not None
+    try:
+        # The old seven-button row needed ~600 px because of Qt's style minimum.
+        assert panel.minimumSizeHint().width() < 500
+    finally:
+        panel.close()
+        app.setFont(original_font)
+        reset_font_base()
+        set_language(Language.EN)
 
 
 def test_cursor_readout_is_contextual_and_single_line() -> None:
@@ -468,6 +487,12 @@ def test_cursor_readout_is_contextual_and_single_line() -> None:
     panel._tabs.setCurrentIndex(6)  # Smith
     app.processEvents()
     assert "Γ" in panel._readout_full_text
+    assert "|Γ|" not in panel._readout_full_text
+    assert "|Γ|" in panel._readout.toolTip()
+    panel._copy_readout(full=True)
+    assert QApplication.clipboard().text() == panel._readout_details_text
+    panel._copy_readout(full=False)
+    assert QApplication.clipboard().text() == panel._readout_full_text
     panel.close()
     assert app is not None
 

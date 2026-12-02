@@ -283,6 +283,25 @@ class SmithChartWidget(QWidget):
             )
         return "   ".join(parts)
 
+    def compact_readout_at_index(self, idx: int) -> str:
+        """Short single-line variant for the plot footer."""
+        f_hz = float(self._freq[idx])
+        g11 = complex(self._s11[idx])
+        z11 = complex(gamma_to_z(g11)) * self._z0_source
+        parts = [
+            f"f {format_engineering(f_hz, 'Hz', digits=6)}",
+            f"S11 Γ {g11.real:+.4f}{g11.imag:+.4f}j  "
+            f"Z {z11.real:.2f}{z11.imag:+.2f}j Ω",
+        ]
+        if self._s22.size == self._freq.size:
+            g22 = complex(self._s22[idx])
+            z22 = complex(gamma_to_z(g22)) * self._z0_load
+            parts.append(
+                f"S22 Γ {g22.real:+.4f}{g22.imag:+.4f}j  "
+                f"Z {z22.real:.2f}{z22.imag:+.2f}j Ω"
+            )
+        return "  ".join(parts)
+
     def _draw_grid(self) -> None:
         pen = pg.mkPen("#888888", width=1)
         pen_light = pg.mkPen("#aaaaaa", width=0.8)
