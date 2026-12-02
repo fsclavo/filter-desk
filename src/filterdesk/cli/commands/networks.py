@@ -37,6 +37,11 @@ from filterdesk.io.touchstone import (
     read_touchstone,
     write_sparameters,
 )
+from filterdesk.services.cavity import (
+    CavityFilterConfig,
+    CavityFilterError,
+    design_cavity_filter,
+)
 from filterdesk.services.circulator import (
     CirculatorConfig,
     CirculatorError,
@@ -510,6 +515,97 @@ def run_coupled_line(args: argparse.Namespace) -> int:
     ) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
+    return 0
+
+
+def run_cavity(args: argparse.Namespace) -> int:
+    try:
+        center = parse_si(str(args.center))
+        bandwidth = parse_si(str(args.bandwidth))
+        config = CavityFilterConfig(
+            center_hz=center,
+            bandwidth_hz=bandwidth,
+            order=int(args.order),
+            family=ApproximationFamily(str(args.family)),
+            ripple_db=(
+                float(args.ripple) if args.ripple is not None else None
+            ),
+            qu=float(args.qu) if args.qu is not None else None,
+            z0_ohm=parse_si(str(args.z0)),
+        )
+        start = (
+            parse_si(str(args.f_start))
+            if args.f_start is not None
+            else max(center - 10.0 * bandwidth, center / 10.0)
+        )
+        stop = (
+            parse_si(str(args.f_stop))
+            if args.f_stop is not None
+            else center + 10.0 * bandwidth
+        )
+        sweep = SweepConfig(
+            f_start_hz=start,
+            f_stop_hz=stop,
+            n_points=int(args.points),
+            spacing=SweepSpacing(str(args.spacing)),
+        )
+        design = design_cavity_filter(config, sweep)
+        write_sparameters(design.network, args.output)
+    except (CavityFilterError, MultiportError, OSError, ValueError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+
+    if args.json:
+        print(
+            json.dumps(
+                {
+                    "kind": "cavity",
+                    "output": str(args.output),
+                    "center_hz": config.center_hz,
+                    "bandwidth_hz": config.bandwidth_hz,
+                    "order": config.order,
+                    "family": config.family.value,
+                    "ripple_db": (
+                        config.ripple_db
+                        if config.family is ApproximationFamily.CHEBYSHEV_TYPE_I
+                        else None
+                    ),
+                    "qu": config.qu,
+                    "z0_ohm": config.z0_ohm,
+                    "fbw": design.meta["fbw"],
+                    "g_values": list(design.g_values),
+                    "couplings": [
+                        {
+                            "index": coupling.index,
+                            "k": coupling.k,
+                            "m": coupling.m,
+                        }
+                        for coupling in design.couplings
+                    ],
+                    "coupling_matrix": [
+                        list(row) for row in design.coupling_matrix
+                    ],
+                    "qe_in": design.qe_in,
+                    "qe_out": design.qe_out,
+                    "center_il_db": design.center_il_db,
+                    "n_points": design.network.n_points,
+                    "warnings": list(design.warnings),
+                },
+                indent=2,
+            )
+        )
+    else:
+        print(design.summary())
+        for coupling in design.couplings:
+            print(
+                f"  k{coupling.index}{coupling.index + 1} = "
+                f"{coupling.k:.6g} (m={coupling.m:.6g})"
+            )
+        if not design.couplings:
+            print("  single resonator: no inter-resonator coupling")
+        for warning in design.warnings:
+            print(f"warning: {warning}", file=sys.stderr)
+        print(f"Wrote {args.output}", file=sys.stderr)
     return 0
 
 

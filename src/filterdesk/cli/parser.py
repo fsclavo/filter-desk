@@ -182,7 +182,7 @@ def build_parser() -> argparse.ArgumentParser:
         "--export-qucs",
         type=Path,
         default=None,
-        help="Write a Qucs .sch schematic to this path (best-effort)",
+        help="Write a simulation-ready Qucs .sch schematic to this path",
     )
     ana.add_argument(
         "--export-build-sheet",
@@ -994,6 +994,38 @@ def build_parser() -> argparse.ArgumentParser:
         ),
     )
     coupled.add_argument("--json", action="store_true")
+
+    cavity = sub.add_parser(
+        "cavity",
+        help="Synthesize an all-pole cavity coupling-matrix bandpass filter",
+    )
+    cavity.add_argument("--center", default="100M")
+    cavity.add_argument("--bandwidth", default="1M")
+    cavity.add_argument("--order", type=int, default=3)
+    cavity.add_argument(
+        "--family",
+        choices=[
+            ApproximationFamily.BUTTERWORTH.value,
+            ApproximationFamily.CHEBYSHEV_TYPE_I.value,
+        ],
+        default=ApproximationFamily.CHEBYSHEV_TYPE_I.value,
+    )
+    cavity.add_argument("--ripple", type=float, default=0.1)
+    cavity.add_argument(
+        "--qu",
+        type=float,
+        default=None,
+        help="Uniform unloaded Q per resonator (omit for lossless)",
+    )
+    cavity.add_argument("--z0", default="50")
+    cavity.add_argument("--f-start", default=None)
+    cavity.add_argument("--f-stop", default=None)
+    cavity.add_argument("--points", type=int, default=2001)
+    cavity.add_argument(
+        "--spacing", choices=[s.value for s in SweepSpacing], default="linear"
+    )
+    cavity.add_argument("--output", type=Path, required=True)
+    cavity.add_argument("--json", action="store_true")
 
     diplexer = sub.add_parser(
         "diplexer",

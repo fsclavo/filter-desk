@@ -85,7 +85,8 @@ ITEMS: tuple[ConfidenceItem, ...] = (
         "Output transformer T1",
         ConfidenceLevel.VALIDATED,
         "SPICE netlist validated with an independent MNA solver.",
-        "LTspice/Qucs exports have not been verified in those tools.",
+        "Qucs `.sch` is validated headlessly with Qucs-S; LTspice `.asc` "
+        "external opening is deferred to P2.",
     ),
     ConfidenceItem(
         "chebyshev_even",
@@ -167,10 +168,10 @@ ITEMS: tuple[ConfidenceItem, ...] = (
         "spice_export",
         "SPICE/LTspice/Qucs export",
         ConfidenceLevel.CROSS_CHECKED,
-        "SPICE/MNA validation and syntax tests, including lossless distributed "
-        "line/stub T-elements.",
-        "LTspice/Qucs graphical exports require a manual external check; "
-        "distributed loss and dispersion are not exported.",
+        "SPICE/MNA validation, ngspice CI and Qucs-S/QucsatorRF simulation, "
+        "including lossless distributed line/stub T-elements.",
+        "LTspice `.asc` external opening is deferred to P2; distributed loss "
+        "and dispersion are not exported.",
     ),
     ConfidenceItem(
         "distributed",
@@ -184,6 +185,16 @@ ITEMS: tuple[ConfidenceItem, ...] = (
         "when substrate geometry is available; step discontinuities, radiation, "
         "coupling and fabrication tolerances are not modeled. Verify the board "
         "with Touchstone/VNA.",
+    ),
+    ConfidenceItem(
+        "cavity",
+        "Cavity coupling-matrix filter",
+        ConfidenceLevel.CROSS_CHECKED,
+        "All-pole Butterworth/Chebyshev-I S-parameters match the lumped BPF "
+        "reference to machine precision; finite-Qu loss is included.",
+        "Electrical coupling matrix only: no physical cavity dimensions, "
+        "tuning, EM coupling or thermal model. Verify the physical realization "
+        "with EM/VNA.",
     ),
 )
 

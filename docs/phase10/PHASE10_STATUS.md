@@ -54,19 +54,21 @@ traces, LTspice `.asc`, Qucs `.sch`.
 - CLI — `analyze … --export-asc PATH`.
 - GUI — **File → Export → LTspice (.asc)…**.
 
-### Qucs `.sch` schematic export (best-effort)
+### Qucs `.sch` schematic export
 
 - `io/qucs/`:
-  - `qucs_schematic(circuit, *, title, z0_ohm)` / `write_qucs_schematic(...)`
-    produce a Qucs XML schematic with `<Components>` + `<Wires>` and S-parameter
-    test ports `P1`/`P2`.
+  - `qucs_schematic(circuit, *, title, z0_ohm=None, sweep=None)` /
+    `write_qucs_schematic(...)` produce a Qucs XML schematic with
+    `<Components>` + `<Wires>`, two `Pac` ports at the circuit source/load
+    impedances, grounds and an `.SP` sweep block.
   - Layout: series elements on a horizontal rail (R/C/L ports at ±30 px), shunt
     elements dropped to `GND`; wire endpoints touch component pins (geometric
-    connectivity). Ideal L/C/R and series/parallel LC arms supported; unsupported
-    arms raise `SpiceExportError`.
+    connectivity). Ideal L/C/R and series/parallel LC arms use the correct
+    series/parallel topology; unsupported arms raise `SpiceExportError`.
 - CLI — `analyze … --export-qucs PATH`.
 - GUI — **File → Export → Qucs (.sch)…**.
-- Best-effort: generated layout is not validated against a running Qucs here.
+- Validated with Qucs-S 26.2.0/QucsatorRF (LP/HP/BP/BS/elliptic and 50→75 Ω)
+  within 4e-8 dB of ABCD; see `docs/validation-matrix.md`.
 
 ## Deferred
 

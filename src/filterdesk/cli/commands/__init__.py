@@ -15,6 +15,7 @@ HANDLERS: dict[str, Handler] = {
     "attenuator": calculators.run_attenuator,
     "band-diplexer": systems.run_band_diplexer,
     "bands": core.run_bands,
+    "cavity": networks.run_cavity,
     "circulator": networks.run_circulator,
     "coax-stub": calculators.run_coax_stub,
     "compare": core.run_compare,

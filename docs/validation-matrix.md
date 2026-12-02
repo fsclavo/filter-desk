@@ -73,6 +73,22 @@ orders 3 and 5. The maximum magnitude error is below **1e-4 dB** (the BS notch
 is compared above -100 dB because the ideal zero is numerically singular). This
 is independent of the project's g-value synthesis and backend.
 
+## Cavity coupling matrix
+
+`tests/unit/test_cavity.py` covers:
+
+- Butterworth/Chebyshev-I coupling coefficients and external Q against the
+  low-pass prototype formulas;
+- complex S11/S12/S21/S22 against the existing ideal lumped BPF for orders
+  1–6, including even-order Chebyshev with its output transformer
+  (maximum error below `2e-14`);
+- passivity, reciprocity and the finite-Qu single-resonator insertion-loss
+  check;
+- CLI JSON/text and `.s2p` round-trip.
+
+The model is electrical only: physical cavity dimensions, tuning, EM coupling
+and VNA/EM validation remain future work (ADR-051).
+
 ## Diagram QA
 
 `tests/unit/test_visual_qa.py` checks:

@@ -564,8 +564,9 @@ filterdesk {synthesize,analyze,gui,bands,attenuator,match,toroid,air-coil,
             transformer,microstrip,qwt,stub,coax-stub,distributed,snap,
             montecarlo,optimize,sensitivity,sweep,to-csv,estimate-order,
             components,component-curve,component-compare,touchstone-info,
-            network,circulator,isolator,coupled-line,diplexer,band-diplexer,
-            duplexer,triplexer,multiplexer,mixed-mode,compare,tune-vna} ...
+            network,circulator,isolator,coupled-line,cavity,diplexer,
+            band-diplexer,duplexer,triplexer,multiplexer,mixed-mode,compare,
+            tune-vna} ...
 ```
 
 Global options: `-h/--help`, `--version`.
@@ -1466,6 +1467,36 @@ Manual line and stub elements are also part of the canonical netlist and both
 ABCD/skrf backends. Stubs are not produced by the v1 low-pass synthesis; series
 stubs, Kuroda transforms, hairpin/interdigital layout for distributed synthesis
 and higher-order all-response synthesis remain future work.
+
+### Cavity coupling-matrix filter (electrical)
+
+`filterdesk cavity` synthesizes an all-pole bandpass cavity design from the
+low-pass prototype. It supports **Butterworth** and **Chebyshev-I** orders 1–12
+with equal source/load impedance (50 Ω by default). `--bandwidth` is the 3 dB
+bandwidth for Butterworth and the ripple-edge bandwidth for Chebyshev-I. The
+output is an electrical coupling-matrix model:
+
+- normalized coupling matrix and inter-resonator coupling coefficients `k`;
+- input/output external Q (`Qe_in`, `Qe_out`);
+- the 2-port S11/S21 response and a Touchstone `.s2p` export;
+- optional uniform unloaded Q (`--qu`) for an estimated insertion loss.
+
+```bash
+filterdesk cavity --center 100M --bandwidth 1M --order 3 \
+  --family chebyshev_type_i --ripple 0.1 --qu 500 \
+  --output cavity.s2p --json
+```
+
+`--qu` is optional; omit it for ideal lossless resonators. The default sweep is
+`center ± 10·BW` (clamped at `center/10`); override it with `--f-start`,
+`--f-stop`, `--points` and `--spacing`.
+
+This is **not a physical cavity model**: it does not synthesize cavity
+dimensions, coupling irises/loops, tuning screws, EM coupling or thermal
+behaviour. Use an EM solver or VNA before fabrication. The phase reference is
+aligned with the lumped ladder analysis; magnitudes and group delay are the
+design outputs. The model is documented in
+[ADR-051](adr/ADR-051-cavity-coupling-matrix.md).
 
 ### VNA-guided tuning
 

@@ -10,7 +10,7 @@ count or release changes.
 [v0.87.0](https://github.com/fsclavo/filter-desk/releases/tag/v0.87.0) ·
 **Next:** TBD (backlog-driven).
 
-**Verification:** local suite **1501 passed**, 5 skipped (ngspice/Qucs-S
+**Verification:** local suite **1516 passed**, 5 skipped (ngspice/Qucs-S
 unavailable). CI matrix: Linux/Windows 3.12 + Linux 3.13.
 Main CI: https://github.com/fsclavo/filter-desk/actions/workflows/test.yml
 Release workflow: https://github.com/fsclavo/filter-desk/actions/runs/46923911955
@@ -1229,7 +1229,7 @@ Legend: **P0** blocks release/correctness · **P1** completes a shipped feature 
         in the covered module makes at least one property fail; the suite stays
         within the current CI time budget.
       - 2026-12-02: added `tests/unit/test_properties_io.py` (5 properties,
-        100 examples each; project round-trip at 30). Full suite 1501 passed,
+        100 examples each; project round-trip at 30). Full suite 1516 passed,
         5 skipped.
 
 - [x] **Expand mutation-testing scope:** add I/O/parsing and numerical modules
@@ -1346,8 +1346,12 @@ Legend: **P0** blocks release/correctness · **P1** completes a shipped feature 
       cascade with a wave-domain solver (ADR-043).
 - [x] **Circulator/isolator models:** first-order ideal 3-port/2-port blocks
       with GUI/CLI export (ADR-043).
-- [ ] **Cavity filters:** coupling-matrix/physical cavity model and VNA/EM
-      validation. Do not ship a cosmetic model. (L)
+- [x] **Cavity coupling matrix (phase 1):** all-pole Butterworth/Chebyshev-I
+      BPF, `k`/`Qe` table, finite-Qu response and `filterdesk cavity` `.s2p`
+      export (ADR-051). Electrical only; GUI dialog/plot pending.
+- [ ] **Cavity physical model (phase 2):** cavity dimensions, coupling
+      irises/loops, tuning, EM coupling and VNA/EM validation. Do not ship a
+      cosmetic model. (L)
 - [x] **Ruthroff 1:4 SPICE:** single bootstrap TEM line, floating load and
       ngspice low-frequency check.
 - [ ] **Asymmetric 4-port/EM:** full cross-mode and 4-port behavior remain
@@ -1428,6 +1432,10 @@ Legend: **P0** blocks release/correctness · **P1** completes a shipped feature 
       Preferences → Font size** refreshes schematic labels and pyqtgraph
       titles, axes, ticks and legends without restart. (M)
       - 2026-11-06 implemented with live application and plot-font refresh.
+
+- [ ] **Cavity filter GUI:** **Design → Cavity filter…** dialog with the
+      coupling matrix/`k`/`Qe` table, response plot and `.s2p` export; reuse
+      `services/cavity.py`. (M)
 
 ### P2 — export validation
 

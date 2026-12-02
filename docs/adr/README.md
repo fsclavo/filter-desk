@@ -53,3 +53,4 @@
 - [ADR-048](ADR-048-manufacturer-frequency-models.md) — manufacturer Q(f)/ESR(f) catalog models
 - [ADR-049](ADR-049-routed-hairpin-drc-gerber.md) — routed hairpin/interdigital geometry, DRC and Gerber/drill handoff
 - [ADR-050](ADR-050-routed-edge-coupled-drc-gerber.md) — routed edge-coupled geometry, DRC and Gerber/drill handoff
+- [ADR-051](ADR-051-cavity-coupling-matrix.md) — all-pole cavity coupling-matrix electrical model and external-Q table

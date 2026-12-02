@@ -138,7 +138,7 @@ class _Builder:
         self.components.append(f"<GND * 1 {x} {y + _SOURCE_DROP} 0 0 0 0>")
 
     def place_transformer(self, name: str, ratio: float) -> None:
-        """Best-effort 4-pin Qucs ``Tr`` at the ladder output (ADR-017)."""
+        """Place a 4-pin Qucs ``Tr`` at the ladder output (ADR-017)."""
         cx = self.x + 30
         cy = _RAIL_Y + 30
         # Primary top: (self.x, rail); secondary top: (self.x+60, rail).

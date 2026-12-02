@@ -125,6 +125,10 @@ comunidad de homebrew y RF.
   microstrip width/gap, SVG/DXF sketches, routed edge-coupled/hairpin and
   interdigital-via DRC/Gerber/drill export and Touchstone export; EM validation
   still pending.
+- **Cavity coupling-matrix BPF**: all-pole Butterworth / Chebyshev-I electrical
+  design with an inter-resonator `k`/external-`Qe` table, optional finite
+  unloaded Q, insertion-loss estimate and `.s2p` export; physical cavity
+  dimensions and EM/VNA validation remain explicit future work.
 - **VNA-guided tuning**: import a measured `.s2p` and trim L/C/R values to the
   measured S11/S21 magnitude with bounded least squares.
 - **Measurement history**: store multiple captures per project, keep their
