@@ -3,6 +3,30 @@
 All notable changes to FilterDesk. The project follows a `0.x` versioning
 scheme while the public CLI/GUI stabilizes.
 
+## v0.87.0 — 2026-12-02
+
+### Added
+
+- Right-click the cursor readout to copy either the displayed values or the
+  complete measurement details.
+- Regression checks for the Measurements layout across all font-size presets
+  in English and Spanish.
+
+### Changed
+
+- The cursor readout is now context-sensitive and single-line: it shows only
+  the metrics for the active plot tab, elides overflow with `…`, and keeps the
+  full values, Monte-Carlo range and marker details in the tooltip.
+- The Smith readout uses a compact Γ/Z form; the full per-port detail remains
+  in the tooltip.
+- The Measurements dock controls are split into two rows, reducing its minimum
+  width from ~600 px to ~360 px and giving the plot more horizontal space.
+
+### Fixed
+
+- The plot height no longer changes when cursor values grow or the readout
+  would otherwise wrap.
+
 ## v0.86.0 — 2026-12-01
 
 ### Added
