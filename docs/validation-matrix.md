@@ -84,7 +84,8 @@ is independent of the project's g-value synthesis and backend.
   (maximum error below `2e-14`);
 - passivity, reciprocity and the finite-Qu single-resonator insertion-loss
   check;
-- CLI JSON/text and `.s2p` round-trip.
+- CLI JSON/text and `.s2p` round-trip;
+- GUI dialog design/plot/export smoke test (`test_cavity_gui.py`).
 
 The model is electrical only: physical cavity dimensions, tuning, EM coupling
 and VNA/EM validation remain future work (ADR-051).

@@ -397,6 +397,7 @@ specification edits require an explicit **Synthesize**.
 | **Transformer / balun / unun** | **Tools → Transformer / balun / unun…** | topology and winding options, core/turns/wire, leakage/core loss, TLT models, output-boundary insertion and BOM |
 | **Microstrip line** | **Tools → Microstrip line…** | Hammerstad-Jensen synthesis: width, effective er, guided wavelength, quarter-wave length and first-order conductor/dielectric loss |
 | **Coupled-line BPF** | **Design → Coupled-line BPF…** | narrowband J-inverter BPF; Butterworth or odd-order Chebyshev-I, even/odd impedance and width/gap table, routed edge-coupled/hairpin/interdigital with DRC + Gerber/drill, `.s2p` export |
+| **Cavity filter** | **Design → Cavity filter…** | all-pole Butterworth/Chebyshev-I coupling matrix, `k`/`Qe` table, optional `Qu`, S11/S21 plot and `.s2p` export; electrical only, no physical cavity dimensions |
 | **Coaxial stub notch** | **Tools → Coaxial stub notch…** | cable presets, λ/4/λ/2 stub, response plot and CSV export, notch depth/bandwidth/Q |
 | **4-port mixed-mode** | **Tools → 4-port mixed-mode…** | imports an `.s4p`, shows Sdd/Sdc/Scd/Scc in a table and plot, and exports CSV/JSON; ports paired as (1,2)/(3,4) |
 | **Diplexer / multiplexer designer** | **Tools → Diplexer / multiplexer designer…** | LPF+HPF, BPF+BPF, TX/RX duplexer or N-band multiplexer; combined metrics, plots, schematics, BOM and `.sNp` exports |
@@ -1470,16 +1471,19 @@ and higher-order all-response synthesis remain future work.
 
 ### Cavity coupling-matrix filter (electrical)
 
-`filterdesk cavity` synthesizes an all-pole bandpass cavity design from the
-low-pass prototype. It supports **Butterworth** and **Chebyshev-I** orders 1–12
-with equal source/load impedance (50 Ω by default). `--bandwidth` is the 3 dB
-bandwidth for Butterworth and the ripple-edge bandwidth for Chebyshev-I. The
-output is an electrical coupling-matrix model:
+**Design → Cavity filter…** (`filterdesk cavity`) synthesizes an all-pole
+bandpass cavity design from the low-pass prototype. It supports **Butterworth**
+and **Chebyshev-I** orders 1–12 with equal source/load impedance (50 Ω by
+default). `--bandwidth` is the 3 dB bandwidth for Butterworth and the ripple-edge
+bandwidth for Chebyshev-I. The output is an electrical coupling-matrix model:
 
 - normalized coupling matrix and inter-resonator coupling coefficients `k`;
 - input/output external Q (`Qe_in`, `Qe_out`);
 - the 2-port S11/S21 response and a Touchstone `.s2p` export;
 - optional uniform unloaded Q (`--qu`) for an estimated insertion loss.
+
+The dialog provides auto sweep, the optional unloaded Q, the coupling table and
+an S11/S21 response plot; **Export Touchstone…** writes the `.s2p` file.
 
 ```bash
 filterdesk cavity --center 100M --bandwidth 1M --order 3 \

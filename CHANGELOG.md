@@ -7,10 +7,11 @@ scheme while the public CLI/GUI stabilizes.
 
 ### Added
 
-- Cavity coupling-matrix filter synthesis (`filterdesk cavity`): all-pole
-  Butterworth/Chebyshev-I bandpass, inter-resonator `k`/external-`Qe` table,
-  optional uniform unloaded Q and `.s2p` export. Electrical model only;
-  physical cavity dimensions and EM/VNA validation remain phase 2 (ADR-051).
+- Cavity coupling-matrix filter synthesis (`filterdesk cavity` and
+  **Design → Cavity filter…**): all-pole Butterworth/Chebyshev-I bandpass,
+  inter-resonator `k`/external-`Qe` table, optional uniform unloaded Q,
+  S11/S21 plot and `.s2p` export. Electrical model only; physical cavity
+  dimensions and EM/VNA validation remain phase 2 (ADR-051).
 
 ### Changed
 

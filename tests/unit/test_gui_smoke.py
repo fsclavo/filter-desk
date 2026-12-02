@@ -677,6 +677,7 @@ def test_tools_menu_holds_calculators() -> None:
         "Synthesize + Analyze",
         "Band filter wizard",
         "Coupled-line BPF",
+        "Cavity filter",
         "Snap to E-series",
         "Optimize to limits",
         "Check spec compliance",

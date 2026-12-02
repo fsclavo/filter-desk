@@ -96,13 +96,15 @@ class CavityFilterDesign:
     meta: dict[str, object] = field(default_factory=dict)
 
     def summary(self) -> str:
-        ripple = (
-            f", {self.config.family.value}"
+        family = (
+            "Butterworth"
             if self.config.family is ApproximationFamily.BUTTERWORTH
-            else (
-                f", {self.config.family.value} "
-                f"{self.config.ripple_db:g} dB"
-            )
+            else "Chebyshev-I"
+        )
+        ripple = (
+            f", {family}"
+            if self.config.family is ApproximationFamily.BUTTERWORTH
+            else f", {family} {self.config.ripple_db:g} dB"
         )
         fbw = self.config.bandwidth_hz / self.config.center_hz
         return (

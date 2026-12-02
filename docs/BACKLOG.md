@@ -10,7 +10,7 @@ count or release changes.
 [v0.87.0](https://github.com/fsclavo/filter-desk/releases/tag/v0.87.0) ·
 **Next:** TBD (backlog-driven).
 
-**Verification:** local suite **1516 passed**, 5 skipped (ngspice/Qucs-S
+**Verification:** local suite **1517 passed**, 5 skipped (ngspice/Qucs-S
 unavailable). CI matrix: Linux/Windows 3.12 + Linux 3.13.
 Main CI: https://github.com/fsclavo/filter-desk/actions/workflows/test.yml
 Release workflow: https://github.com/fsclavo/filter-desk/actions/runs/46923911955
@@ -25,8 +25,8 @@ Legend: **P0** blocks release/correctness · **P1** completes a shipped feature 
 - **Design** — filter-only workflow: Synthesize + Analyze, Band filter wizard,
   Snap to E-series, Apply parasitics/Q, Monte-Carlo, Scale response, Optimize to limits,
   Component sensitivity, Parameter sweep, Check spec compliance, Tune to VNA,
-  **Distributed microstrip realization**, **Coupled-line BPF**, Component
-  submenu.
+  **Distributed microstrip realization**, **Coupled-line BPF**, **Cavity
+  filter**, Component submenu.
 - **Tools** — independent calculators: Matching network, Attenuator pad, Coil
   calculator, **Transformer / balun / unun**, Microstrip line, **Circulator /
   isolator**.
@@ -1229,7 +1229,7 @@ Legend: **P0** blocks release/correctness · **P1** completes a shipped feature 
         in the covered module makes at least one property fail; the suite stays
         within the current CI time budget.
       - 2026-12-02: added `tests/unit/test_properties_io.py` (5 properties,
-        100 examples each; project round-trip at 30). Full suite 1516 passed,
+        100 examples each; project round-trip at 30). Full suite 1517 passed,
         5 skipped.
 
 - [x] **Expand mutation-testing scope:** add I/O/parsing and numerical modules
@@ -1347,8 +1347,9 @@ Legend: **P0** blocks release/correctness · **P1** completes a shipped feature 
 - [x] **Circulator/isolator models:** first-order ideal 3-port/2-port blocks
       with GUI/CLI export (ADR-043).
 - [x] **Cavity coupling matrix (phase 1):** all-pole Butterworth/Chebyshev-I
-      BPF, `k`/`Qe` table, finite-Qu response and `filterdesk cavity` `.s2p`
-      export (ADR-051). Electrical only; GUI dialog/plot pending.
+      BPF, `k`/`Qe` table, finite-Qu response, `filterdesk cavity` `.s2p`
+      export and **Design → Cavity filter…** dialog/plot (ADR-051). Electrical
+      only; physical model remains phase 2.
 - [ ] **Cavity physical model (phase 2):** cavity dimensions, coupling
       irises/loops, tuning, EM coupling and VNA/EM validation. Do not ship a
       cosmetic model. (L)
@@ -1433,9 +1434,11 @@ Legend: **P0** blocks release/correctness · **P1** completes a shipped feature 
       titles, axes, ticks and legends without restart. (M)
       - 2026-11-06 implemented with live application and plot-font refresh.
 
-- [ ] **Cavity filter GUI:** **Design → Cavity filter…** dialog with the
-      coupling matrix/`k`/`Qe` table, response plot and `.s2p` export; reuse
+- [x] **Cavity filter GUI:** **Design → Cavity filter…** dialog with the
+      coupling matrix/`k`/`Qe` table, response plot and `.s2p` export; reuses
       `services/cavity.py`. (M)
+      - 2026-12-02 implemented with auto sweep, optional Qu, S11/S21 plot and
+        Touchstone export.
 
 ### P2 — export validation
 

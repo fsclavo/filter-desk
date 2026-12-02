@@ -31,13 +31,12 @@ added without pretending to be a field solver.
     `1/(Qu*FBW)`, giving an estimated insertion loss;
   - a port-2 reference phase so the complex S-parameters follow the same
     convention as the lumped ladder analysis.
-- Expose the design through `filterdesk cavity` with text/JSON output and a
-  Touchstone `.s2p` export.
+- Expose the design through `filterdesk cavity` (text/JSON) and
+  **Design → Cavity filter…** (coupling table, response plot and `.s2p`
+  export).
 - Mark the model `cross-checked` and document the boundary: **electrical
   coupling matrix only**, no physical cavity dimensions, tuning, EM coupling,
   thermal drift or hardware validation.
-- Keep the GUI out of this phase; it can reuse the service and confidence entry
-  later.
 
 ## Validation
 

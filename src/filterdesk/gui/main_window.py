@@ -60,6 +60,7 @@ from filterdesk.domain.naming import default_filename, default_stem
 from filterdesk.domain.overlays import Marker
 from filterdesk.domain.specs import FilterSpec
 from filterdesk.domain.units import format_engineering, parse_si
+from filterdesk.gui.cavity_dialog import CavityDialog
 from filterdesk.gui.circulator_dialog import CirculatorDialog
 from filterdesk.gui.commands import (
     EditCircuitCommand,
@@ -644,6 +645,12 @@ class MainWindow(QMainWindow):
         act_coupled = QAction(tr("&Coupled-line BPF…"), self)
         act_coupled.triggered.connect(self._run_coupled_line)
         design_menu.addAction(act_coupled)
+        act_cavity = QAction(tr("&Cavity filter…"), self)
+        act_cavity.setStatusTip(
+            tr("Synthesize an all-pole cavity coupling-matrix bandpass filter.")
+        )
+        act_cavity.triggered.connect(self._run_cavity)
+        design_menu.addAction(act_cavity)
         design_menu.addSeparator()
         act_snap = QAction(tr("Sna&p to E-series…"), self)
         act_snap.triggered.connect(self._run_snap)
@@ -1378,6 +1385,9 @@ class MainWindow(QMainWindow):
 
     def _run_coupled_line(self) -> None:
         CoupledLineDialog(self).exec()
+
+    def _run_cavity(self) -> None:
+        CavityDialog(self).exec()
 
     def _run_microstrip(self) -> None:
         MicrostripDialog(self).exec()

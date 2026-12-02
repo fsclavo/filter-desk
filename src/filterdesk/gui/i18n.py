@@ -837,6 +837,29 @@ _ES.update(
         "Circulator / isolator": "Circulador / aislador",
         "Coupled-line BPF": "BPF de líneas acopladas",
         "&Coupled-line BPF…": "BPF de &líneas acopladas…",
+        "Cavity filter": "Filtro de cavidades",
+        "&Cavity filter…": "Filtro de &cavidades…",
+        "Synthesize an all-pole cavity coupling-matrix bandpass filter.": (
+            "Sintetizar un filtro pasa-banda all-pole de cavidades por matriz "
+            "de acoplamiento."
+        ),
+        "Unloaded Q (optional)": "Q sin carga (opcional)",
+        "lossless": "sin pérdidas",
+        "Auto sweep": "Barrido automático",
+        "Spacing": "Espaciado",
+        "Linear": "Lineal",
+        "Logarithmic": "Logarítmico",
+        "Cavity response": "Respuesta de cavidades",
+        "Coupling table: k is the physical coupling coefficient; m is the "
+        "normalized matrix value.": (
+            "Tabla de acoplamiento: k es el coeficiente físico; m es el valor "
+            "normalizado de la matriz."
+        ),
+        "Design ready.": "Diseño listo.",
+        "Export cavity filter": "Exportar filtro de cavidades",
+        "Single resonator: no inter-resonator coupling.": (
+            "Resonador único: sin acoplamiento entre resonadores."
+        ),
         "Chebyshev I": "Chebyshev I",
         "Center frequency": "Frecuencia central",
         "Bandwidth": "Ancho de banda",
