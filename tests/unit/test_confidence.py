@@ -48,6 +48,10 @@ def test_registry_has_expected_levels() -> None:
         confidence_for("distributed_hp").level
         is ConfidenceLevel.EXPERIMENTAL
     )
+    assert (
+        confidence_for("distributed_hp_shunt").level
+        is ConfidenceLevel.EXPERIMENTAL
+    )
     with pytest.raises(KeyError):
         confidence_for("nope")
 

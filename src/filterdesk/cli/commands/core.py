@@ -97,6 +97,7 @@ from filterdesk.synthesis.api import SynthesisResult
 from filterdesk.synthesis.distributed import (
     DistributedSynthesisError,
     design_distributed_highpass,
+    design_distributed_highpass_shunt,
     design_distributed_lowpass,
 )
 from filterdesk.synthesis.order_estimate import (
@@ -469,6 +470,10 @@ def run_distributed(args: argparse.Namespace) -> int:
         spec = _spec_from_cli(args)
         dist_substrate = _microstrip_substrate(args)
         if spec.response == FilterResponse.LOW_PASS:
+            if args.realization != "series":
+                raise DistributedSynthesisError(
+                    "--realization shunt applies only to high-pass designs"
+                )
             dist_design = design_distributed_lowpass(
                 spec,
                 dist_substrate,
@@ -477,12 +482,20 @@ def run_distributed(args: argparse.Namespace) -> int:
                 z0_max_ohm=float(args.z0_max),
             )
         elif spec.response == FilterResponse.HIGH_PASS:
-            dist_design = design_distributed_highpass(
-                spec,
-                dist_substrate,
-                z0_min_ohm=float(args.z0_min),
-                z0_max_ohm=float(args.z0_max),
-            )
+            if args.realization == "shunt":
+                dist_design = design_distributed_highpass_shunt(
+                    spec,
+                    dist_substrate,
+                    z0_min_ohm=float(args.z0_min),
+                    z0_max_ohm=float(args.z0_max),
+                )
+            else:
+                dist_design = design_distributed_highpass(
+                    spec,
+                    dist_substrate,
+                    z0_min_ohm=float(args.z0_min),
+                    z0_max_ohm=float(args.z0_max),
+                )
         else:
             raise DistributedSynthesisError(
                 "distributed synthesis supports low-pass and high-pass only"
@@ -541,6 +554,7 @@ def run_distributed(args: argparse.Namespace) -> int:
                     "spec": filter_spec_to_mapping(spec),
                     "substrate": dist_design.substrate.name,
                     "electrical_length_deg": dist_design.electrical_length_deg,
+                    "realization": dist_design.meta.get("realization", "series"),
                     "warnings": list(dist_design.warnings),
                     "lines": dist_line_rows,
                 },
@@ -549,7 +563,13 @@ def run_distributed(args: argparse.Namespace) -> int:
         )
     else:
         response_label = (
-            "LP" if spec.response == FilterResponse.LOW_PASS else "HP"
+            "LP"
+            if spec.response == FilterResponse.LOW_PASS
+            else (
+                "HP (all-shunt microstrip)"
+                if args.realization == "shunt"
+                else "HP"
+            )
         )
         length_text = (
             "stub Z0 fitted, theta=45 deg"

@@ -1404,6 +1404,10 @@ filters, not for arbitrary distributed networks.
   microstrip layout. Use Kuroda transforms, coplanar/slotline structures or EM
   before fabrication. No bends, tees, dispersion, radiation, coupling or
   hardware validation are included.
+- `--realization shunt` (HP order 3 only) produces an **all-shunt microstrip**
+  prototype: series lines plus shunt short stubs, numerically fitted in the
+  Kuroda-style topology. This is not the symbolic Kuroda identity and still
+  needs EM/hardware validation; order 5 and exact Kuroda remain future work.
 - **SPICE netlist** export now represents series lines and shunt stubs with
   ideal lossless `T` elements (open/short stub terminated). Integer-ratio
   Guanella TLTs export as parallel/series `T` lines with an optional center-node
@@ -1423,7 +1427,7 @@ filterdesk distributed --family chebyshev_type_i --ripple 0.1 --response low_pas
   --order 5 --cutoff 100M --export-s2p out.s2p --export-build-sheet bom.csv
 filterdesk distributed --family chebyshev_type_i --response high_pass \
   --order 3 --cutoff 100M --ripple 0.1 --substrate FR4 \
-  --export-s2p highpass.s2p --json
+  --realization shunt --export-s2p highpass_microstrip.s2p --json
 ```
 
 ### Coupled-line bandpass filter (experimental)

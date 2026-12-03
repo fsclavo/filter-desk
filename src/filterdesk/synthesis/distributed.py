@@ -22,10 +22,12 @@ from filterdesk.components_std.microstrip import (
 )
 from filterdesk.domain.circuit import (
     Circuit,
+    Element,
     IdealCapacitor,
     IdealInductor,
     MicrostripLineElement,
     MicrostripStubElement,
+    Port,
     series_node_path,
 )
 from filterdesk.domain.enums import (
@@ -516,6 +518,253 @@ def design_distributed_highpass(
     )
 
 
+def _shunt_highpass_circuit(
+    spec: FilterSpec,
+    substrate: Substrate,
+    z0s: list[float],
+    theta_deg: float,
+) -> Circuit:
+    order = spec.order
+    stub_count = order + 1
+    if len(z0s) != 2 * stub_count + 1:
+        raise DistributedSynthesisError("shunt high-pass impedance count mismatch")
+    nodes = ["in", *[f"n{index}" for index in range(1, stub_count + 1)], "out"]
+    elements: list[Element] = []
+    for index in range(stub_count):
+        line = design_microstrip(z0s[index], substrate, spec.cutoff_hz)
+        length_m = (
+            theta_deg
+            / 360.0
+            * _C0
+            / (spec.cutoff_hz * math.sqrt(line.eeff))
+        )
+        elements.append(
+            MicrostripLineElement(
+                id=f"TL{index + 1}",
+                z0_ohm=line.z0_ohm,
+                length_m=length_m,
+                eeff=line.eeff,
+                node_a=nodes[index],
+                node_b=nodes[index + 1],
+                loss_db_per_m=line.loss_db_per_m,
+                substrate=substrate.name,
+                width_mm=line.width_mm,
+                angle_deg=theta_deg,
+                er=substrate.er,
+                height_mm=substrate.h_mm,
+            )
+        )
+        stub = design_microstrip(
+            z0s[stub_count + index], substrate, spec.cutoff_hz
+        )
+        stub_length_m = (
+            theta_deg
+            / 360.0
+            * _C0
+            / (spec.cutoff_hz * math.sqrt(stub.eeff))
+        )
+        elements.append(
+            MicrostripStubElement(
+                id=f"ST{index + 1}",
+                z0_ohm=stub.z0_ohm,
+                length_m=stub_length_m,
+                eeff=stub.eeff,
+                stub_kind=MicrostripStubKind.SHORT,
+                node_a=nodes[index + 1],
+                node_b="gnd",
+                role=ElementRole.SHUNT,
+                loss_db_per_m=stub.loss_db_per_m,
+                substrate=substrate.name,
+                width_mm=stub.width_mm,
+                angle_deg=theta_deg,
+                er=substrate.er,
+                height_mm=substrate.h_mm,
+            )
+        )
+    return Circuit(
+        elements=elements,
+        port_in=Port("in", "in", spec.z_source_ohm),
+        port_out=Port("out", "out", spec.z_load_ohm),
+        ground="gnd",
+        topology_id=spec.topology_id,
+        meta={
+            "realization": "microstrip_all_shunt_highpass",
+            "substrate": substrate.name,
+        },
+    )
+
+
+def design_distributed_highpass_shunt(
+    spec: FilterSpec,
+    substrate: Substrate | str = "FR4",
+    *,
+    z0_min_ohm: float = 5.0,
+    z0_max_ohm: float = 300.0,
+) -> DistributedDesign:
+    """Fit an all-shunt microstrip HP prototype (Kuroda-style topology).
+
+    Only series lines and shunt short stubs are used, so the result is
+    microstrip-realizable. The stub/line impedances and the common electrical
+    length are numerically fitted to the lumped HP; this is not the symbolic
+    Kuroda identity and is currently limited to order 3.
+    """
+    from scipy.optimize import least_squares
+
+    sub = find_substrate(substrate) if isinstance(substrate, str) else substrate
+    validate_spec(spec)
+    if spec.response != FilterResponse.HIGH_PASS:
+        raise DistributedSynthesisError("shunt high-pass requires a high-pass spec")
+    if spec.family not in SUPPORTED_FAMILIES:
+        raise DistributedSynthesisError(
+            "shunt high-pass supports Butterworth and Chebyshev-I"
+        )
+    if spec.order != 3:
+        raise DistributedSynthesisError(
+            "all-shunt microstrip HP prototype currently supports order 3 only"
+        )
+    if sub.er < 1.0 or sub.h_mm <= 0.0:
+        raise DistributedSynthesisError("invalid substrate")
+    if z0_min_ohm <= 0.0 or z0_max_ohm <= z0_min_ohm:
+        raise DistributedSynthesisError("require 0 < z0_min_ohm < z0_max_ohm")
+
+    base = synthesize(spec).circuit
+    stub_count = spec.order + 1
+    sweep = SweepConfig(
+        f_start_hz=spec.cutoff_hz / 20.0,
+        f_stop_hz=2.5 * spec.cutoff_hz,
+        n_points=200,
+        spacing=SweepSpacing.LOGARITHMIC,
+    )
+    frequencies = sweep.frequencies_hz()
+    target_db = 20.0 * np.log10(
+        np.maximum(
+            np.abs(analyze_circuit(base, sweep, backend="abcd").s21),
+            1e-15,
+        )
+    )
+    weights = np.where(frequencies >= spec.cutoff_hz, 5.0, 1.0)
+
+    def trial(values: np.ndarray) -> Circuit:
+        z0s = np.asarray(values[: 2 * stub_count + 1], dtype=float).tolist()
+        theta = float(values[-1])
+        return _shunt_highpass_circuit(spec, sub, z0s, theta)
+
+    def residual(values: np.ndarray) -> np.ndarray:
+        response = 20.0 * np.log10(
+            np.maximum(
+                np.abs(
+                    analyze_circuit(
+                        trial(values), sweep, backend="abcd"
+                    ).s21
+                ),
+                1e-15,
+            )
+        )
+        return np.asarray((response - target_db) * weights, dtype=float)
+
+    initial = np.r_[
+        np.full(2 * stub_count + 1, 50.0),
+        _HP_STUB_ANGLE_DEG,
+    ]
+    lower = np.r_[
+        np.full(2 * stub_count + 1, z0_min_ohm),
+        5.0,
+    ]
+    upper = np.r_[
+        np.full(2 * stub_count + 1, z0_max_ohm),
+        85.0,
+    ]
+    best = None
+    for seed in (45.0, 60.0):
+        trial_initial = initial.copy()
+        trial_initial[-1] = seed
+        candidate = least_squares(
+            residual,
+            trial_initial,
+            bounds=(lower, upper),
+            max_nfev=1000,
+            xtol=1e-8,
+            ftol=1e-8,
+            gtol=1e-8,
+        )
+        if candidate.success and (best is None or candidate.cost < best.cost):
+            best = candidate
+    if best is None:
+        raise DistributedSynthesisError("all-shunt high-pass fit failed")
+    solution = best
+    theta = float(solution.x[-1])
+    z0s = np.asarray(solution.x[: 2 * stub_count + 1], dtype=float).tolist()
+    circuit = trial(solution.x)
+    response_db = 20.0 * np.log10(
+        np.maximum(
+            np.abs(analyze_circuit(circuit, sweep, backend="abcd").s21),
+            1e-15,
+        )
+    )
+    passband = (frequencies >= spec.cutoff_hz) & (
+        frequencies <= 2.0 * spec.cutoff_hz
+    )
+    stopband = frequencies <= 0.5 * spec.cutoff_hz
+    passband_error = float(
+        np.max(np.abs(response_db[passband] - target_db[passband]))
+    )
+    min_stop_db = float(-np.max(response_db[stopband]))
+    stop_penalty = float(
+        np.max(response_db[stopband] - target_db[stopband])
+    )
+    if passband_error > 2.0 or min_stop_db < 20.0 or stop_penalty > 25.0:
+        raise DistributedSynthesisError(
+            "all-shunt high-pass fit rejected: "
+            f"passband error {passband_error:.2f} dB (max 2.0), "
+            f"min stopband attenuation {min_stop_db:.1f} dB (min 20), "
+            f"stopband penalty {stop_penalty:.1f} dB (max 25)"
+        )
+
+    warnings = [
+        "All-shunt microstrip prototype: only series lines and shunt short "
+        "stubs; no series stubs.",
+        "Numerically fitted in the Kuroda-style all-shunt topology; not the "
+        "symbolic Kuroda identity.",
+        "Ideal TEM; no bends, tees, dispersion, radiation, coupling or "
+        "hardware validation. Verify with EM/VNA.",
+    ]
+    for element in circuit.elements:
+        if not isinstance(element, (MicrostripLineElement, MicrostripStubElement)):
+            continue
+        if element.width_mm < 0.15:
+            warnings.append(
+                f"{element.id}: narrow trace ({element.width_mm:.3f} mm); "
+                "verify fabrication tolerance"
+            )
+        elif element.width_mm > 20.0:
+            warnings.append(
+                f"{element.id}: very wide trace ({element.width_mm:.2f} mm); "
+                "check the substrate/connector transition"
+            )
+    circuit.meta["electrical_length_deg"] = theta
+    circuit.meta["z0_ohm"] = z0s
+    circuit.meta["optimized"] = True
+    return DistributedDesign(
+        spec=spec,
+        circuit=circuit,
+        substrate=sub,
+        electrical_length_deg=theta,
+        warnings=tuple(warnings),
+        meta={
+            "z0_ohm": z0s,
+            "angles_deg": [theta] * len(z0s),
+            "approximation": "numerically fitted all-shunt microstrip HP",
+            "confidence": "experimental",
+            "optimized": True,
+            "passband_error_db": passband_error,
+            "min_stopband_db": min_stop_db,
+            "stopband_penalty_db": stop_penalty,
+            "realization": "shunt_stub_microstrip",
+        },
+        optimized=True,
+    )
+
+
 def design_distributed_lowpass(
     spec: FilterSpec,
     substrate: Substrate | str = "FR4",
@@ -612,5 +861,6 @@ __all__ = [
     "OPTIMIZE_MIN_ORDER",
     "SUPPORTED_FAMILIES",
     "design_distributed_highpass",
+    "design_distributed_highpass_shunt",
     "design_distributed_lowpass",
 ]

@@ -10,7 +10,7 @@ count or release changes.
 [v0.87.0](https://github.com/fsclavo/filter-desk/releases/tag/v0.87.0) ·
 **Next:** TBD (backlog-driven).
 
-**Verification:** local suite **1547 passed**, 5 skipped (ngspice/Qucs-S
+**Verification:** local suite **1550 passed**, 5 skipped (ngspice/Qucs-S
 unavailable). CI matrix: Linux/Windows 3.12 + Linux 3.13.
 Main CI: https://github.com/fsclavo/filter-desk/actions/workflows/test.yml
 Release workflow: https://github.com/fsclavo/filter-desk/actions/runs/46923911955
@@ -1229,7 +1229,7 @@ Legend: **P0** blocks release/correctness · **P1** completes a shipped feature 
         in the covered module makes at least one property fail; the suite stays
         within the current CI time budget.
       - 2026-12-02: added `tests/unit/test_properties_io.py` (5 properties,
-        100 examples each; project round-trip at 30). Full suite 1547 passed,
+        100 examples each; project round-trip at 30). Full suite 1550 passed,
         5 skipped.
 
 - [x] **Expand mutation-testing scope:** add I/O/parsing and numerical modules
@@ -1515,9 +1515,14 @@ Legend: **P0** blocks release/correctness · **P1** completes a shipped feature 
 - [x] **Distributed high-pass stub synthesis (phase 1):** λ/8 series-open /
       shunt-short stub prototype fitted to the lumped HP, with ABCD/skrf/SPICE
       checks and CLI/GUI support (ADR-055).
+- [x] **All-shunt HP microstrip prototype (order 3):** series lines + shunt
+      short stubs, numerically fitted in the Kuroda-style topology and exposed
+      through `--realization shunt`.
+- [ ] **Exact Kuroda / order-5 microstrip HP:** symbolic transform, higher
+      orders, and EM/hardware validation. (L)
 - [ ] **Distributed synthesis depth (phase 2):** all-response distributed
-      design, Kuroda/microstrip series-stub realization, step discontinuities,
-      hairpin/interdigital layout and hardware validation. (L)
+      design, step discontinuities, hairpin/interdigital layout and hardware
+      validation. (L)
       - 2026-10-28 spike: shunt-only unit-element/stub topologies reproduce a
         low-order BP passband numerically but not the stopband; HP/BS fail
         because they require series stubs (Kuroda) or coupled lines. Do not ship

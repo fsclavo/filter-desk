@@ -12,6 +12,7 @@ from filterdesk.__main__ import main
 from filterdesk.analysis.service import analyze_circuit
 from filterdesk.analysis.stress import compute_stress
 from filterdesk.analysis.types import SweepConfig, SweepSpacing
+from filterdesk.domain.circuit import MicrostripLineElement, MicrostripStubElement
 from filterdesk.domain.enums import (
     ApproximationFamily,
     CutoffDefinition,
@@ -27,6 +28,7 @@ from filterdesk.synthesis import synthesize
 from filterdesk.synthesis.distributed import (
     DistributedSynthesisError,
     design_distributed_highpass,
+    design_distributed_highpass_shunt,
 )
 
 
@@ -128,6 +130,31 @@ def test_highpass_stress_uses_series_stub_impedance() -> None:
     assert report.entries[0].i_peak_a > 0.0
 
 
+def test_shunt_highpass_is_microstrip_realizable() -> None:
+    design = design_distributed_highpass_shunt(
+        _spec(), "FR4", z0_min_ohm=10.0, z0_max_ohm=250.0
+    )
+    assert design.meta["realization"] == "shunt_stub_microstrip"
+    assert design.meta["passband_error_db"] <= 2.0
+    assert design.meta["min_stopband_db"] >= 20.0
+    assert design.meta["stopband_penalty_db"] <= 25.0
+    assert any("no series stubs" in warning for warning in design.warnings)
+    for element in design.circuit.elements:
+        if isinstance(element, MicrostripStubElement):
+            assert element.role is ElementRole.SHUNT
+            assert element.stub_kind is MicrostripStubKind.SHORT
+        else:
+            assert isinstance(element, MicrostripLineElement)
+            assert element.role is ElementRole.SERIES
+    net = spice_netlist(design.circuit)
+    assert "TST1" in net and "TTL1" in net
+
+
+def test_shunt_highpass_rejects_unsupported_order() -> None:
+    with pytest.raises(DistributedSynthesisError, match="order 3 only"):
+        design_distributed_highpass_shunt(_spec(order=5), "FR4")
+
+
 def test_highpass_validation() -> None:
     with pytest.raises(DistributedSynthesisError):
         design_distributed_highpass(
@@ -199,3 +226,37 @@ def test_cli_distributed_highpass(
     assert payload["lines"][1]["stub_kind"] == "short"
     assert out.is_file()
     assert read_sparameters(out).n_ports == 2
+
+
+def test_cli_distributed_highpass_shunt(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    out = tmp_path / "highpass_shunt.s2p"
+    code = main(
+        [
+            "distributed",
+            "--family",
+            "chebyshev_type_i",
+            "--response",
+            "high_pass",
+            "--order",
+            "3",
+            "--cutoff",
+            "100M",
+            "--ripple",
+            "0.1",
+            "--substrate",
+            "FR4",
+            "--realization",
+            "shunt",
+            "--export-s2p",
+            str(out),
+            "--json",
+        ]
+    )
+    assert code == 0
+    payload = json.loads(capsys.readouterr().out)
+    assert payload["realization"] == "shunt_stub_microstrip"
+    assert any(line["ref"].startswith("ST") for line in payload["lines"])
+    assert any(line["ref"].startswith("TL") for line in payload["lines"])
+    assert out.is_file()

@@ -29,6 +29,19 @@ validated HP layout is therefore out of scope for this phase.
   radiation/coupling or hardware validation. Series stubs require
   Kuroda/coplanar/slotline/EM before fabrication.
 
+### All-shunt microstrip prototype (phase 1.5)
+
+- Add an optional `--realization shunt` for order-3 HP designs:
+  - only series lines and shunt short stubs, so the topology is
+    microstrip-realizable;
+  - common electrical length and all Z0s are numerically fitted to the lumped
+    HP response;
+  - acceptance: passband error <= 2 dB, at least 20 dB stopband attenuation at
+    `0.5 f_c`, and no more than 25 dB worse than the lumped stopband.
+- This is a numerical fit in the Kuroda-style all-shunt topology, **not the
+  symbolic Kuroda identity**. Exact Kuroda, order-5 support and EM/hardware
+  validation remain future work.
+
 ## Validation
 
 - Butterworth and Chebyshev-I HP orders 3 and 5 match the lumped HP within the

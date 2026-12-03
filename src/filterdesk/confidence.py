@@ -204,6 +204,15 @@ ITEMS: tuple[ConfidenceItem, ...] = (
         "Kuroda/coplanar/EM and hardware validation remain open.",
     ),
     ConfidenceItem(
+        "distributed_hp_shunt",
+        "All-shunt microstrip HP prototype",
+        ConfidenceLevel.EXPERIMENTAL,
+        "Order-3 series-line/shunt-short-stub fit with passband and stopband "
+        "gates; ABCD/skrf/SPICE checks.",
+        "Numerical fit in the Kuroda-style topology, not the symbolic Kuroda "
+        "identity. Order 3 only; no EM or hardware validation.",
+    ),
+    ConfidenceItem(
         "cavity",
         "Cavity coupling-matrix filter",
         ConfidenceLevel.CROSS_CHECKED,

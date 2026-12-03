@@ -480,6 +480,15 @@ def build_parser() -> argparse.ArgumentParser:
     dist.add_argument("--z0-min", type=float, default=10.0, help="Minimum line Z0")
     dist.add_argument("--z0-max", type=float, default=250.0, help="Maximum line Z0")
     dist.add_argument(
+        "--realization",
+        choices=["series", "shunt"],
+        default="series",
+        help=(
+            "HP realization: series stubs (ideal) or all-shunt microstrip "
+            "(Kuroda-style, order <= 3)"
+        ),
+    )
+    dist.add_argument(
         "--export-s2p",
         type=Path,
         default=None,

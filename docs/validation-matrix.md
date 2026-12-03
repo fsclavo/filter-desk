@@ -55,10 +55,14 @@ dispersion/discontinuities/radiation, and no hardware validation yet.
 - passband/stopband gates against the lumped HP response;
 - ABCD vs scikit-rf agreement on the series-stub circuit;
 - SPICE `T`-element export with open/short terminations;
-- CLI JSON/Touchstone and invalid-request handling.
+- CLI JSON/Touchstone and invalid-request handling;
+- an order-3 all-shunt microstrip realization (`--realization shunt`) with
+  only series lines and shunt short stubs, passband error <= 2 dB, >= 20 dB
+  stopband attenuation at `0.5 f_c`, and a <= 25 dB stopband penalty.
 
-The HP design is an **ideal TEM stub prototype**. Series stubs are not directly
-microstrip-realizable; Kuroda/coplanar/slotline/EM validation remain future
+The series-stub HP design is an **ideal TEM stub prototype**. The all-shunt
+variant is a numerical fit in the Kuroda-style topology, not the symbolic
+Kuroda identity; exact Kuroda, order 5 and EM/hardware validation remain future
 work (ADR-055).
 
 ## 4-port asymmetry metrics

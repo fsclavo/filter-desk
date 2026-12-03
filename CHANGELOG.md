@@ -27,8 +27,10 @@ scheme while the public CLI/GUI stabilizes.
 - Distributed high-pass stub synthesis (`filterdesk distributed --response
   high_pass` and the distributed dialog): λ/8 series-open/shunt-short stubs
   fitted to the lumped HP with pass/stop gates, ABCD/skrf/SPICE checks and
-  BOM/Touchstone export (ADR-055). Ideal TEM; series-stub microstrip/Kuroda and
-  EM validation remain future work.
+  BOM/Touchstone export (ADR-055). An order-3 `--realization shunt` adds an
+  all-shunt microstrip prototype (series lines + shunt short stubs,
+  numerically fitted in the Kuroda-style topology). Ideal TEM; exact
+  Kuroda/order-5 and EM validation remain future work.
 
 ### Changed
 

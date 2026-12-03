@@ -119,9 +119,10 @@ comunidad de homebrew y RF.
 - **Experimental distributed LP/HP synthesis**: order 1–5
   Butterworth/Chebyshev-I low-pass stepped-impedance lines (orders 4–5 use a
   gated numerical fit) and a high-pass series-open/shunt-short λ/8 stub
-  prototype fitted to the lumped HP. Includes BOM geometry, microstrip
-  dispersion/open-end fringing and explicit model limits; HP series stubs need
-  Kuroda/coplanar/EM before fabrication.
+  prototype fitted to the lumped HP, plus an order-3 all-shunt microstrip
+  realization (series lines + shunt short stubs). Includes BOM geometry,
+  microstrip dispersion/open-end fringing and explicit model limits; exact
+  Kuroda/coplanar/EM validation remains future work.
 - **Coupled-line BPF synthesis**: narrowband Butterworth / odd-order Chebyshev-I
   bandpass, J-inverter values, even/odd impedance table, first-pass coupled
   microstrip width/gap, SVG/DXF sketches, routed edge-coupled/hairpin and

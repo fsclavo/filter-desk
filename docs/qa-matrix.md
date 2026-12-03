@@ -19,7 +19,7 @@ limit. It complements the model-confidence registry and the validation matrix.
 | Balun/TLT | Guanella multi-line, Ruthroff 1:4, mixed-mode 3-port, choke CM sweep, DCR/option persistence, Guanella + Ruthroff 1:4 SPICE/ngspice | Block-diagonal mixed-mode; no asymmetric 4-port/EM |
 | 4-port asymmetry | `test_four_port.py`: imbalance, CMRR, mode conversion, differential IL/RL; `test_four_port_gui.py`: Asymmetry tab | Data diagnostic; no physical asymmetric model |
 | Microstrip/stub/calculators | Unit tests and boundary cases | First-order models; no field solver |
-| Distributed LP/HP | LP analytic order 1–3 + gated order 4–5; HP λ/8 series/shunt-stub fit with pass/stop gates; ABCD/skrf/SPICE | HP series stubs are ideal TEM; Kuroda/microstrip, step discontinuities and hardware remain |
+| Distributed LP/HP | LP analytic order 1–3 + gated order 4–5; HP λ/8 series/shunt-stub fit; order-3 all-shunt microstrip fit; ABCD/skrf/SPICE | HP series stubs are ideal TEM; exact Kuroda/order 5, step discontinuities and hardware remain |
 | Monte Carlo/optimization | Unit/property tests | Model-limited by the underlying circuit |
 
 ## Test-strategy QA
