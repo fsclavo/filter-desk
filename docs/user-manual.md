@@ -1404,13 +1404,19 @@ filters, not for arbitrary distributed networks.
   microstrip layout. Use Kuroda transforms, coplanar/slotline structures or EM
   before fabrication. No bends, tees, dispersion, radiation, coupling or
   hardware validation are included.
-- `--realization shunt` (HP order 3 only) produces an **all-shunt microstrip**
-  prototype: series lines plus shunt short stubs, numerically fitted in the
-  Kuroda-style topology. The distributed dialog exposes the same choice and
-  requires specification order 3; it explains the current order and disables
-  Compute otherwise. The fit runs in the background and **Compute** starts it.
-  This is not the symbolic Kuroda identity and still needs EM/hardware
-  validation; order 5 and exact Kuroda remain future work.
+- `--realization shunt` produces an **all-shunt microstrip** prototype with
+  only series lines and shunt short stubs:
+  - **Order 3** uses the bounded numerical Kuroda-style fit, with a wide
+    `Z0` range recommended (default 10–250 Ω).
+  - **Order 5** uses the exact Hong & Lancaster **optimum-distributed** table
+    (Chebyshev-I, 0.1 dB): five shunt short stubs of electrical length
+    `theta_c = 35°` and four series lines of `2 theta_c`, giving a
+    commensurate response of order 9. It requires equal ports.
+  - A symbolic Kuroda transform for a high-pass series capacitor would need an
+    ideal transformer, so it is not used for the microstrip all-shunt path.
+  - The distributed dialog exposes the same choice, explains unsupported
+    order/family/ripple combinations before Compute, and runs the synthesis in
+    a background worker. Both variants still need EM/hardware validation.
 - **SPICE netlist** export now represents series lines and shunt stubs with
   ideal lossless `T` elements (open/short stub terminated). Integer-ratio
   Guanella TLTs export as parallel/series `T` lines with an optional center-node
@@ -1431,6 +1437,10 @@ filterdesk distributed --family chebyshev_type_i --ripple 0.1 --response low_pas
 filterdesk distributed --family chebyshev_type_i --response high_pass \
   --order 3 --cutoff 100M --ripple 0.1 --substrate FR4 \
   --realization shunt --export-s2p highpass_microstrip.s2p --json
+filterdesk distributed --family chebyshev_type_i --response high_pass \
+  --order 5 --cutoff 100M --ripple 0.1 --substrate FR4 \
+  --realization shunt --z0-min 10 --z0-max 250 \
+  --export-s2p highpass_order5.s2p --json
 ```
 
 ### Coupled-line bandpass filter (experimental)

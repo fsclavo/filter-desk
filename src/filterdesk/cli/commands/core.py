@@ -571,15 +571,23 @@ def run_distributed(args: argparse.Namespace) -> int:
                 else "HP"
             )
         )
-        length_text = (
-            "stub Z0 fitted, theta=45 deg"
-            if spec.response == FilterResponse.HIGH_PASS
-            else (
+        if spec.response == FilterResponse.HIGH_PASS:
+            if (
+                dist_design.meta.get("realization")
+                == "optimum_distributed_highpass"
+            ):
+                length_text = (
+                    "optimum-distributed exact, "
+                    f"theta={dist_design.electrical_length_deg:g} deg"
+                )
+            else:
+                length_text = "stub Z0 fitted, theta=45 deg"
+        else:
+            length_text = (
                 "per-section lengths optimized"
                 if dist_design.optimized
                 else f"theta={dist_design.electrical_length_deg:g} deg"
             )
-        )
         print(
             f"Distributed {response_label}: {spec.family.value}, "
             f"order {spec.order}, {dist_design.substrate.name}, {length_text}"

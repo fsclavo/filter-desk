@@ -59,13 +59,20 @@ dispersion/discontinuities/radiation, and no hardware validation yet.
 - an order-3 all-shunt microstrip realization (`--realization shunt`) with
   only series lines and shunt short stubs, passband error <= 2 dB, >= 20 dB
   stopband attenuation at `0.5 f_c`, and a <= 25 dB stopband penalty;
-- the dialog realization selector and background worker path
-  (`test_distributed_gui.py`).
+- an order-5 **optimum-distributed** all-shunt realization (five shunt short
+  stubs, four lines of `2 theta_c`, exact Hong & Lancaster 0.1 dB table):
+  passband error <= 2 dB against the lumped order-5 HP, >= 20 dB at
+  `0.5 f_c`, passband ripple <= 1 dB and return loss >= 10 dB with microstrip
+  loss included;
+- the dialog realization selector, order-3/order-5 background worker paths and
+  the order-5 unsupported-ripple error (`test_distributed_gui.py`).
 
-The series-stub HP design is an **ideal TEM stub prototype**. The all-shunt
-variant is a numerical fit in the Kuroda-style topology, not the symbolic
-Kuroda identity; exact Kuroda, order 5 and EM/hardware validation remain future
-work (ADR-055).
+The series-stub HP design is an **ideal TEM stub prototype**. The order-3
+all-shunt variant is a numerical fit in the Kuroda-style topology. The order-5
+variant is an exact commensurate-line **optimum-distributed** synthesis, not a
+numerical fit. A symbolic Kuroda transform for a series capacitor requires an
+ideal transformer and is not used for the all-shunt microstrip path; EM and
+hardware validation remain future work (ADR-055).
 
 ## 4-port asymmetry metrics
 

@@ -150,9 +150,90 @@ def test_shunt_highpass_is_microstrip_realizable() -> None:
     assert "TST1" in net and "TTL1" in net
 
 
+def test_shunt_highpass_order5_is_exact_optimum_distributed() -> None:
+    design = design_distributed_highpass_shunt(
+        _spec(order=5), "FR4", z0_min_ohm=10.0, z0_max_ohm=250.0
+    )
+    assert design.meta["realization"] == "optimum_distributed_highpass"
+    assert design.meta["stub_count"] == 5
+    assert design.meta["response_order"] == 9
+    assert design.meta["passband_error_db"] <= 2.0
+    assert design.meta["min_stopband_db"] >= 20.0
+    assert design.meta["passband_ripple_db"] <= 1.0
+    assert design.meta["min_return_loss_db"] >= 10.0
+    assert design.electrical_length_deg == pytest.approx(35.0)
+    assert len(design.circuit.elements) == 9
+    stubs = [
+        element
+        for element in design.circuit.elements
+        if isinstance(element, MicrostripStubElement)
+    ]
+    lines = [
+        element
+        for element in design.circuit.elements
+        if isinstance(element, MicrostripLineElement)
+    ]
+    assert len(stubs) == 5
+    assert len(lines) == 4
+    assert all(element.role is ElementRole.SHUNT for element in stubs)
+    assert all(
+        element.stub_kind is MicrostripStubKind.SHORT for element in stubs
+    )
+    assert all(element.role is ElementRole.SERIES for element in lines)
+    assert all(element.angle_deg == pytest.approx(70.0) for element in lines)
+    assert any(
+        "optimum-distributed" in warning.lower()
+        for warning in design.warnings
+    )
+    net = spice_netlist(design.circuit)
+    assert all(f"TST{index}" in net for index in range(1, 6))
+    assert all(f"TTL{index}" in net for index in range(1, 5))
+
+
+def test_shunt_highpass_order5_warns_on_narrow_z0_range() -> None:
+    design = design_distributed_highpass_shunt(
+        _spec(order=5), "FR4", z0_min_ohm=50.0, z0_max_ohm=250.0
+    )
+    assert design.meta["realization"] == "optimum_distributed_highpass"
+    assert any("outside the requested" in warning for warning in design.warnings)
+
+
+def test_shunt_highpass_order5_stress_is_finite() -> None:
+    design = design_distributed_highpass_shunt(
+        _spec(order=5), "FR4", z0_min_ohm=10.0, z0_max_ohm=250.0
+    )
+    report = compute_stress(design.circuit, frequency_hz=150e6, power_w=10.0)
+    assert len(report.entries) == 9
+    for entry in report.entries:
+        assert np.isfinite(entry.v_peak_v)
+        assert np.isfinite(entry.i_peak_a)
+        assert entry.v_peak_v >= 0.0
+        assert entry.i_peak_a >= 0.0
+
+
+def test_shunt_highpass_order5_abcd_and_skrf_agree() -> None:
+    design = design_distributed_highpass_shunt(
+        _spec(order=5), "FR4", z0_min_ohm=10.0, z0_max_ohm=250.0
+    )
+    sweep = SweepConfig(10e6, 250e6, 201, SweepSpacing.LOGARITHMIC)
+    abcd = analyze_circuit(design.circuit, sweep, backend="abcd")
+    skrf = analyze_circuit(design.circuit, sweep, backend="skrf")
+    assert abcd.s21 == pytest.approx(skrf.s21, abs=1e-8)
+    assert abcd.s11 == pytest.approx(skrf.s11, abs=1e-8)
+
+
 def test_shunt_highpass_rejects_unsupported_order() -> None:
-    with pytest.raises(DistributedSynthesisError, match="order 3 only"):
-        design_distributed_highpass_shunt(_spec(order=5), "FR4")
+    with pytest.raises(DistributedSynthesisError, match="order 3.*order 5"):
+        design_distributed_highpass_shunt(_spec(order=7), "FR4")
+
+
+def test_shunt_highpass_order5_requires_chebyshev_ripple() -> None:
+    with pytest.raises(DistributedSynthesisError, match="Chebyshev-I"):
+        design_distributed_highpass_shunt(
+            _spec(ApproximationFamily.BUTTERWORTH, 5, None), "FR4"
+        )
+    with pytest.raises(DistributedSynthesisError, match="0.1 dB"):
+        design_distributed_highpass_shunt(_spec(order=5, ripple=0.01), "FR4")
 
 
 def test_highpass_validation() -> None:
@@ -260,3 +341,42 @@ def test_cli_distributed_highpass_shunt(
     assert any(line["ref"].startswith("ST") for line in payload["lines"])
     assert any(line["ref"].startswith("TL") for line in payload["lines"])
     assert out.is_file()
+
+
+def test_cli_distributed_highpass_shunt_order5(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    out = tmp_path / "highpass_shunt_order5.s2p"
+    code = main(
+        [
+            "distributed",
+            "--family",
+            "chebyshev_type_i",
+            "--response",
+            "high_pass",
+            "--order",
+            "5",
+            "--cutoff",
+            "100M",
+            "--ripple",
+            "0.1",
+            "--substrate",
+            "FR4",
+            "--realization",
+            "shunt",
+            "--z0-min",
+            "10",
+            "--z0-max",
+            "250",
+            "--export-s2p",
+            str(out),
+            "--json",
+        ]
+    )
+    assert code == 0
+    payload = json.loads(capsys.readouterr().out)
+    assert payload["realization"] == "optimum_distributed_highpass"
+    assert sum(line["ref"].startswith("ST") for line in payload["lines"]) == 5
+    assert sum(line["ref"].startswith("TL") for line in payload["lines"]) == 4
+    assert out.is_file()
+    assert read_sparameters(out).n_ports == 2

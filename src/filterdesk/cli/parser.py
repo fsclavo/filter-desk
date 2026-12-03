@@ -485,7 +485,8 @@ def build_parser() -> argparse.ArgumentParser:
         default="series",
         help=(
             "HP realization: series stubs (ideal) or all-shunt microstrip "
-            "(Kuroda-style, order <= 3)"
+            "(order 3 numerical, order 5 exact optimum-distributed "
+            "Chebyshev-I 0.1 dB)"
         ),
     )
     dist.add_argument(

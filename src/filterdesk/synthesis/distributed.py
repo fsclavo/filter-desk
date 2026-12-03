@@ -51,6 +51,31 @@ _HP_STUB_ANGLE_DEG = 45.0
 _MAX_HP_PASSBAND_ERROR_DB = 1.0
 _MAX_HP_STOPBAND_PENALTY_DB = 6.0
 
+# Hong & Lancaster optimum-distributed high-pass table (0.1 dB ripple).
+# Each entry is (normalized stub admittances, normalized unit-element
+# admittances) for five shunt short stubs.  The commensurate response is
+# order 2*N-1 = 9.  The table is interpolated linearly in theta_c.
+_OPTIMUM_HP_STUB_COUNT = 5
+_OPTIMUM_HP_THETA_DEG = 35.0
+_OPTIMUM_HP_TABLE: dict[float, tuple[tuple[float, ...], tuple[float, ...]]] = {
+    25.0: (
+        (0.24068, 0.27110, 0.29659, 0.27110, 0.24068),
+        (1.10540, 1.09317, 1.09317, 1.10540),
+    ),
+    30.0: (
+        (0.34252, 0.43985, 0.48284, 0.43985, 0.34252),
+        (1.07119, 1.05095, 1.05095, 1.07119),
+    ),
+    35.0: (
+        (0.46895, 0.66089, 0.72424, 0.66089, 0.46895),
+        (1.02790, 0.99884, 0.99884, 1.02790),
+    ),
+}
+_MAX_OPTIMUM_HP_PASSBAND_ERROR_DB = 2.0
+_MIN_OPTIMUM_HP_STOPBAND_DB = 20.0
+_MAX_OPTIMUM_HP_RIPPLE_DB = 1.0
+_MIN_OPTIMUM_HP_RETURN_LOSS_DB = 10.0
+
 
 class DistributedSynthesisError(ValueError):
     """The requested filter cannot be realized by the distributed method."""
@@ -518,6 +543,293 @@ def design_distributed_highpass(
     )
 
 
+def _optimum_hp_admittances(theta_c_deg: float) -> tuple[list[float], list[float]]:
+    """Return normalized stub/unit-element admittances for the exact table."""
+    if not 25.0 <= theta_c_deg <= 35.0:
+        raise DistributedSynthesisError(
+            "optimum-distributed HP needs theta_c between 25 and 35 degrees"
+        )
+    keys = sorted(_OPTIMUM_HP_TABLE)
+    for lower, upper in zip(keys, keys[1:], strict=True):
+        if lower <= theta_c_deg <= upper:
+            fraction = (theta_c_deg - lower) / (upper - lower)
+            lower_stubs, lower_lines = _OPTIMUM_HP_TABLE[lower]
+            upper_stubs, upper_lines = _OPTIMUM_HP_TABLE[upper]
+            stubs = [
+                low + (high - low) * fraction
+                for low, high in zip(lower_stubs, upper_stubs, strict=True)
+            ]
+            lines = [
+                low + (high - low) * fraction
+                for low, high in zip(lower_lines, upper_lines, strict=True)
+            ]
+            return stubs, lines
+    raise DistributedSynthesisError(  # pragma: no cover - range checked above
+        "optimum-distributed HP table has no entry for this theta_c"
+    )
+
+
+def _optimum_highpass_circuit(
+    spec: FilterSpec,
+    substrate: Substrate,
+    theta_c_deg: float,
+    y_stubs: list[float],
+    y_lines: list[float],
+) -> Circuit:
+    """Build the all-shunt optimum-distributed HP network from admittances."""
+    stub_count = len(y_stubs)
+    if stub_count != _OPTIMUM_HP_STUB_COUNT:
+        raise DistributedSynthesisError("optimum-distributed HP needs five stubs")
+    if len(y_lines) != stub_count - 1:
+        raise DistributedSynthesisError(
+            "optimum-distributed HP line count mismatch"
+        )
+    if not math.isclose(
+        spec.z_source_ohm, spec.z_load_ohm, rel_tol=0.0, abs_tol=1e-9
+    ):
+        raise DistributedSynthesisError(
+            "optimum-distributed HP requires equal source and load impedances"
+        )
+    z_ref = spec.z_source_ohm
+    nodes = ["in", *[f"n{index}" for index in range(1, stub_count - 1)], "out"]
+    elements: list[Element] = []
+    for index in range(stub_count):
+        stub = design_microstrip(
+            z_ref / y_stubs[index], substrate, spec.cutoff_hz
+        )
+        stub_length_m = (
+            theta_c_deg
+            / 360.0
+            * _C0
+            / (spec.cutoff_hz * math.sqrt(stub.eeff))
+        )
+        elements.append(
+            MicrostripStubElement(
+                id=f"ST{index + 1}",
+                z0_ohm=stub.z0_ohm,
+                length_m=stub_length_m,
+                eeff=stub.eeff,
+                stub_kind=MicrostripStubKind.SHORT,
+                node_a=nodes[index],
+                node_b="gnd",
+                role=ElementRole.SHUNT,
+                loss_db_per_m=stub.loss_db_per_m,
+                substrate=substrate.name,
+                width_mm=stub.width_mm,
+                angle_deg=theta_c_deg,
+                er=substrate.er,
+                height_mm=substrate.h_mm,
+            )
+        )
+        if index < stub_count - 1:
+            line = design_microstrip(
+                z_ref / y_lines[index], substrate, spec.cutoff_hz
+            )
+            line_length_m = (
+                2.0
+                * theta_c_deg
+                / 360.0
+                * _C0
+                / (spec.cutoff_hz * math.sqrt(line.eeff))
+            )
+            elements.append(
+                MicrostripLineElement(
+                    id=f"TL{index + 1}",
+                    z0_ohm=line.z0_ohm,
+                    length_m=line_length_m,
+                    eeff=line.eeff,
+                    node_a=nodes[index],
+                    node_b=nodes[index + 1],
+                    loss_db_per_m=line.loss_db_per_m,
+                    substrate=substrate.name,
+                    width_mm=line.width_mm,
+                    angle_deg=2.0 * theta_c_deg,
+                    er=substrate.er,
+                    height_mm=substrate.h_mm,
+                )
+            )
+    return Circuit(
+        elements=elements,
+        port_in=Port("in", "in", spec.z_source_ohm),
+        port_out=Port("out", "out", spec.z_load_ohm),
+        ground="gnd",
+        topology_id=spec.topology_id,
+        meta={
+            "realization": "optimum_distributed_highpass",
+            "substrate": substrate.name,
+        },
+    )
+
+
+def design_distributed_highpass_optimum(
+    spec: FilterSpec,
+    substrate: Substrate | str = "FR4",
+    *,
+    theta_c_deg: float = _OPTIMUM_HP_THETA_DEG,
+    z0_min_ohm: float = 5.0,
+    z0_max_ohm: float = 300.0,
+) -> DistributedDesign:
+    """Synthesize the exact optimum-distributed all-shunt high-pass filter.
+
+    This is the transformer-free microstrip HP route.  A series-capacitor
+    Kuroda transform would require an ideal transformer, so it cannot produce
+    an all-shunt microstrip network.  Instead the Hong & Lancaster
+    optimum-distributed prototype uses five shunt short stubs (electrical
+    length ``theta_c``) separated by four unit elements (length ``2 theta_c``)
+    and gives a commensurate response of order nine.  The normalized
+    admittances come from the published 0.1 dB table and are interpolated in
+    ``theta_c``.
+    """
+    sub = find_substrate(substrate) if isinstance(substrate, str) else substrate
+    validate_spec(spec)
+    if spec.response != FilterResponse.HIGH_PASS:
+        raise DistributedSynthesisError(
+            "optimum-distributed HP requires a high-pass spec"
+        )
+    if spec.family != ApproximationFamily.CHEBYSHEV_TYPE_I:
+        raise DistributedSynthesisError(
+            "optimum-distributed HP supports Chebyshev-I only"
+        )
+    if spec.order != _OPTIMUM_HP_STUB_COUNT:
+        raise DistributedSynthesisError(
+            "optimum-distributed HP currently supports order 5 only"
+        )
+    ripple = spec.passband_ripple_db
+    if ripple is None or not math.isclose(
+        float(ripple), 0.1, rel_tol=0.0, abs_tol=1e-9
+    ):
+        raise DistributedSynthesisError(
+            "optimum-distributed HP requires 0.1 dB passband ripple"
+        )
+    if sub.er < 1.0 or sub.h_mm <= 0.0:
+        raise DistributedSynthesisError("invalid substrate")
+    if z0_min_ohm <= 0.0 or z0_max_ohm <= z0_min_ohm:
+        raise DistributedSynthesisError("require 0 < z0_min_ohm < z0_max_ohm")
+
+    y_stubs, y_lines = _optimum_hp_admittances(theta_c_deg)
+    circuit = _optimum_highpass_circuit(
+        spec, sub, theta_c_deg, y_stubs, y_lines
+    )
+    sweep = SweepConfig(
+        f_start_hz=spec.cutoff_hz / 20.0,
+        f_stop_hz=2.5 * spec.cutoff_hz,
+        n_points=400,
+        spacing=SweepSpacing.LOGARITHMIC,
+    )
+    frequencies = sweep.frequencies_hz()
+    target_db = 20.0 * np.log10(
+        np.maximum(
+            np.abs(
+                analyze_circuit(
+                    synthesize(spec).circuit, sweep, backend="abcd"
+                ).s21
+            ),
+            1e-15,
+        )
+    )
+    response = analyze_circuit(circuit, sweep, backend="abcd")
+    response_db = 20.0 * np.log10(
+        np.maximum(np.abs(response.s21), 1e-15)
+    )
+    s11_db = 20.0 * np.log10(np.maximum(np.abs(response.s11), 1e-15))
+    passband = (frequencies >= spec.cutoff_hz) & (
+        frequencies <= 2.0 * spec.cutoff_hz
+    )
+    stopband = frequencies <= 0.5 * spec.cutoff_hz
+    passband_error = float(
+        np.max(np.abs(response_db[passband] - target_db[passband]))
+    )
+    min_stopband_db = float(-np.max(response_db[stopband]))
+    passband_ripple_db = float(np.ptp(response_db[passband]))
+    min_return_loss_db = float(-np.max(s11_db[passband]))
+    if (
+        passband_error > _MAX_OPTIMUM_HP_PASSBAND_ERROR_DB
+        or min_stopband_db < _MIN_OPTIMUM_HP_STOPBAND_DB
+        or passband_ripple_db > _MAX_OPTIMUM_HP_RIPPLE_DB
+        or min_return_loss_db < _MIN_OPTIMUM_HP_RETURN_LOSS_DB
+    ):
+        raise DistributedSynthesisError(
+            "optimum-distributed HP rejected: "
+            f"passband error {passband_error:.2f} dB "
+            f"(max {_MAX_OPTIMUM_HP_PASSBAND_ERROR_DB:g}), "
+            f"min stopband {min_stopband_db:.1f} dB "
+            f"(min {_MIN_OPTIMUM_HP_STOPBAND_DB:g}), "
+            f"ripple {passband_ripple_db:.2f} dB "
+            f"(max {_MAX_OPTIMUM_HP_RIPPLE_DB:g}), "
+            f"return loss {min_return_loss_db:.1f} dB "
+            f"(min {_MIN_OPTIMUM_HP_RETURN_LOSS_DB:g})"
+        )
+
+    warnings = [
+        "Optimum-distributed all-shunt prototype: five shunt short stubs and "
+        "four series lines; no series stubs.",
+        "Exact commensurate-line table synthesis (Hong & Lancaster, 0.1 dB); "
+        "not a numerical Kuroda fit.",
+        "The specification order selects five stubs; the commensurate "
+        "response is order 9 (2N-1).",
+        "Ideal TEM; no bends, tees, dispersion, radiation, coupling or "
+        "hardware validation. Verify with EM/VNA.",
+    ]
+    for element in circuit.elements:
+        if not isinstance(element, (MicrostripLineElement, MicrostripStubElement)):
+            continue
+        if element.width_mm < 0.15:
+            warnings.append(
+                f"{element.id}: narrow trace ({element.width_mm:.3f} mm); "
+                "verify fabrication tolerance"
+            )
+        elif element.width_mm > 20.0:
+            warnings.append(
+                f"{element.id}: very wide trace ({element.width_mm:.2f} mm); "
+                "check the substrate/connector transition"
+            )
+        if element.z0_ohm < z0_min_ohm or element.z0_ohm > z0_max_ohm:
+            warnings.append(
+                f"{element.id}: exact Z0 {element.z0_ohm:.3g} ohm is outside "
+                f"the requested [{z0_min_ohm:g}, {z0_max_ohm:g}] range; "
+                "using the table value"
+            )
+    circuit.meta["electrical_length_deg"] = theta_c_deg
+    circuit.meta["line_electrical_length_deg"] = 2.0 * theta_c_deg
+    circuit.meta["z0_ohm"] = [
+        element.z0_ohm
+        for element in circuit.elements
+        if isinstance(element, (MicrostripLineElement, MicrostripStubElement))
+    ]
+    circuit.meta["optimized"] = False
+    return DistributedDesign(
+        spec=spec,
+        circuit=circuit,
+        substrate=sub,
+        electrical_length_deg=theta_c_deg,
+        warnings=tuple(warnings),
+        meta={
+            "z0_ohm": circuit.meta["z0_ohm"],
+            "angles_deg": [
+                element.angle_deg
+                for element in circuit.elements
+                if isinstance(
+                    element, (MicrostripLineElement, MicrostripStubElement)
+                )
+            ],
+            "approximation": "optimum-distributed Chebyshev-I 0.1 dB (2N-1)",
+            "confidence": "experimental",
+            "optimized": False,
+            "exact": True,
+            "stub_count": _OPTIMUM_HP_STUB_COUNT,
+            "response_order": 2 * _OPTIMUM_HP_STUB_COUNT - 1,
+            "electrical_length_deg": theta_c_deg,
+            "line_electrical_length_deg": 2.0 * theta_c_deg,
+            "passband_error_db": passband_error,
+            "min_stopband_db": min_stopband_db,
+            "passband_ripple_db": passband_ripple_db,
+            "min_return_loss_db": min_return_loss_db,
+            "stopband_penalty_db": None,
+            "realization": "optimum_distributed_highpass",
+        },
+    )
+
+
 def _shunt_highpass_circuit(
     spec: FilterSpec,
     substrate: Substrate,
@@ -528,7 +840,11 @@ def _shunt_highpass_circuit(
     stub_count = order + 1
     if len(z0s) != 2 * stub_count + 1:
         raise DistributedSynthesisError("shunt high-pass impedance count mismatch")
-    nodes = ["in", *[f"n{index}" for index in range(1, stub_count + 1)], "out"]
+    nodes = [
+        "in",
+        *[f"n{index}" for index in range(1, stub_count)],
+        "out",
+    ]
     elements: list[Element] = []
     for index in range(stub_count):
         line = design_microstrip(z0s[index], substrate, spec.cutoff_hz)
@@ -601,12 +917,13 @@ def design_distributed_highpass_shunt(
     z0_min_ohm: float = 5.0,
     z0_max_ohm: float = 300.0,
 ) -> DistributedDesign:
-    """Fit an all-shunt microstrip HP prototype (Kuroda-style topology).
+    """Realize a microstrip HP with only series lines and shunt short stubs.
 
-    Only series lines and shunt short stubs are used, so the result is
-    microstrip-realizable. The stub/line impedances and the common electrical
-    length are numerically fitted to the lumped HP; this is not the symbolic
-    Kuroda identity and is currently limited to order 3.
+    Order 3 uses the bounded numerical Kuroda-style fit.  Order 5 uses the
+    exact optimum-distributed Hong & Lancaster table (Chebyshev-I, 0.1 dB),
+    which is transformer-free and therefore microstrip-realizable.  A symbolic
+    Kuroda transform for a series capacitor would require an ideal transformer
+    and is not used here.
     """
     from scipy.optimize import least_squares
 
@@ -618,9 +935,30 @@ def design_distributed_highpass_shunt(
         raise DistributedSynthesisError(
             "shunt high-pass supports Butterworth and Chebyshev-I"
         )
+    if spec.order == 5:
+        if spec.family != ApproximationFamily.CHEBYSHEV_TYPE_I:
+            raise DistributedSynthesisError(
+                "order-5 all-shunt HP uses the exact optimum-distributed "
+                "table and requires Chebyshev-I"
+            )
+        ripple = spec.passband_ripple_db
+        if ripple is None or not math.isclose(
+            float(ripple), 0.1, rel_tol=0.0, abs_tol=1e-9
+        ):
+            raise DistributedSynthesisError(
+                "order-5 all-shunt HP uses the exact optimum-distributed "
+                "table and requires 0.1 dB passband ripple"
+            )
+        return design_distributed_highpass_optimum(
+            spec,
+            sub,
+            z0_min_ohm=z0_min_ohm,
+            z0_max_ohm=z0_max_ohm,
+        )
     if spec.order != 3:
         raise DistributedSynthesisError(
-            "all-shunt microstrip HP prototype currently supports order 3 only"
+            "all-shunt microstrip HP supports order 3 (numerical fit) or "
+            "order 5 (exact optimum-distributed, Chebyshev-I 0.1 dB)"
         )
     if sub.er < 1.0 or sub.h_mm <= 0.0:
         raise DistributedSynthesisError("invalid substrate")
@@ -861,6 +1199,7 @@ __all__ = [
     "OPTIMIZE_MIN_ORDER",
     "SUPPORTED_FAMILIES",
     "design_distributed_highpass",
+    "design_distributed_highpass_optimum",
     "design_distributed_highpass_shunt",
     "design_distributed_lowpass",
 ]

@@ -3,6 +3,30 @@
 All notable changes to FilterDesk. The project follows a `0.x` versioning
 scheme while the public CLI/GUI stabilizes.
 
+## Unreleased
+
+### Added
+
+- All-shunt microstrip high-pass **order 5** using the exact Hong & Lancaster
+  optimum-distributed 0.1 dB table (Chebyshev-I, equal ports): five shunt
+  short stubs, four `2 theta_c` lines and an order-9 commensurate response.
+  Gate: passband error <= 2 dB against the lumped order-5 HP, >= 20 dB at
+  `0.5 f_c`, passband ripple <= 1 dB and return loss >= 10 dB with microstrip
+  loss included. Order 3 keeps the numerical fit.
+- The distributed dialog and CLI now accept order 5 through
+  `--realization shunt`, show the exact/optimum-distributed mode in the
+  preview and explain unsupported order, family or ripple combinations before
+  Compute.
+- A symbolic Kuroda transform for a high-pass series capacitor is documented
+  as requiring an ideal transformer and is not used for the microstrip
+  all-shunt path; the exact transformer-free route is optimum-distributed.
+
+### Tests
+
+- Added order-5 service, CLI, GUI/background-worker, Z0-range warning and
+  stress coverage; the order-5 design is checked for five short stubs, four
+  series lines and the passband/stopband/ripple/return-loss gates.
+
 ## v0.88.0 — 2026-12-03
 
 Minor release adding cavity synthesis and calibration tooling, 4-port

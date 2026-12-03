@@ -140,12 +140,13 @@ def test_distributed_dialog_shunt_explains_unsupported_order() -> None:
     from filterdesk.gui.widgets import DistributedSynthesisDialog
 
     _ = QApplication.instance() or QApplication([])
-    spec = replace(_highpass_spec(), order=5)
+    spec = replace(_highpass_spec(), order=4)
     dialog = DistributedSynthesisDialog(spec)  # type: ignore[arg-type]
     dialog._realization.setCurrentIndex(1)
     assert dialog.design() is None
     assert "order 3" in dialog._preview.text()
-    assert "5" in dialog._preview.text()
+    assert "order 5" in dialog._preview.text()
+    assert "4" in dialog._preview.text()
     assert not dialog._compute_button.isEnabled()
     assert not dialog._buttons.button(
         QDialogButtonBox.StandardButton.Ok
@@ -154,6 +155,61 @@ def test_distributed_dialog_shunt_explains_unsupported_order() -> None:
     dialog._realization.setCurrentIndex(0)
     assert dialog._compute_button.isEnabled()
     assert dialog.design() is not None
+    dialog.close()
+
+
+def test_distributed_dialog_shunt_order5_rejects_wrong_ripple() -> None:
+    from dataclasses import replace
+
+    from PySide6.QtWidgets import QApplication
+
+    from filterdesk.gui.widgets import DistributedSynthesisDialog
+
+    _ = QApplication.instance() or QApplication([])
+    spec = replace(_highpass_spec(), order=5, passband_ripple_db=0.01)
+    dialog = DistributedSynthesisDialog(spec)  # type: ignore[arg-type]
+    dialog._realization.setCurrentIndex(1)
+    assert dialog.design() is None
+    assert "0.1 dB" in dialog._preview.text()
+    assert not dialog._compute_button.isEnabled()
+    dialog.close()
+
+
+def test_distributed_dialog_shunt_order5_uses_exact_synthesis() -> None:
+    from dataclasses import replace
+
+    from PySide6.QtTest import QTest
+    from PySide6.QtWidgets import QApplication, QDialogButtonBox
+
+    from filterdesk.gui.widgets import DistributedSynthesisDialog
+
+    app = QApplication.instance() or QApplication([])
+    spec = replace(_highpass_spec(), order=5)
+    dialog = DistributedSynthesisDialog(spec)  # type: ignore[arg-type]
+    dialog._realization.setCurrentIndex(1)
+    assert "optimum-distributed" in dialog._preview.text()
+    assert dialog._compute_button.isEnabled()
+    assert not dialog._buttons.button(
+        QDialogButtonBox.StandardButton.Ok
+    ).isEnabled()
+    assert dialog._signals is None
+    dialog._z_min.setText("50")
+    dialog._compute_button.click()
+    for _ in range(500):
+        app.processEvents()
+        if dialog.design() is not None:
+            break
+        QTest.qWait(10)
+    design = dialog.design()
+    assert design is not None, dialog._preview.text()
+    assert design.meta["realization"] == "optimum_distributed_highpass"
+    assert design.meta["stub_count"] == 5
+    assert design.meta["response_order"] == 9
+    assert "outside the requested" in dialog._preview.text()
+    assert not dialog._busy
+    assert dialog._buttons.button(
+        QDialogButtonBox.StandardButton.Ok
+    ).isEnabled()
     dialog.close()
 
 

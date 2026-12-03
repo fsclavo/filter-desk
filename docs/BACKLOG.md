@@ -10,7 +10,7 @@ count or release changes.
 [v0.87.1](https://github.com/fsclavo/filter-desk/releases/tag/v0.87.1) ·
 **Next:** TBD (backlog-driven).
 
-**Verification:** local suite **1552 passed**, 5 skipped (ngspice/Qucs-S
+**Verification:** local suite **1560 passed**, 5 skipped (ngspice/Qucs-S
 unavailable). CI matrix: Linux/Windows 3.12 + Linux 3.13.
 Main CI: https://github.com/fsclavo/filter-desk/actions/workflows/test.yml
 Release workflow: https://github.com/fsclavo/filter-desk/actions/runs/47134036133
@@ -1236,7 +1236,7 @@ tracked under P1 so it does not block a software release.
         in the covered module makes at least one property fail; the suite stays
         within the current CI time budget.
       - 2026-12-02: added `tests/unit/test_properties_io.py` (5 properties,
-        100 examples each; project round-trip at 30). Full suite 1552 passed,
+        100 examples each; project round-trip at 30). Full suite 1560 passed,
         5 skipped.
 
 - [x] **Expand mutation-testing scope:** add I/O/parsing and numerical modules
@@ -1383,7 +1383,7 @@ tracked under P1 so it does not block a software release.
         asymmetric model yet.
 - [x] **Distributed netlist v1:** line/stub elements are integrated into the
       domain, ABCD/skrf, project v2, BOM and an experimental order-1–3 LP
-      synthesis. Full response coverage, higher orders, stub-only/Kuroda
+      synthesis. Full response coverage, higher orders, stub-only LP/Kuroda
       topologies and EM remain future work. (L)
 - [x] **Installed-package regression:** CI now exercises Linux bundle/AppImage
       and the installed Windows app headlessly; see `docs/packaging.md`. (M)
@@ -1526,8 +1526,18 @@ tracked under P1 so it does not block a software release.
       short stubs, numerically fitted in the Kuroda-style topology and exposed
       through `--realization shunt` and the distributed-dialog realization
       selector (background worker).
-- [ ] **Exact Kuroda / order-5 microstrip HP:** symbolic transform, higher
-      orders, and EM/hardware validation. (L)
+- [x] **All-shunt HP order 5 (exact optimum-distributed):** five shunt short
+      stubs `theta_c = 35°`, four lines `2 theta_c`, Hong & Lancaster 0.1 dB
+      table with linear interpolation; passband error <= 2 dB, >= 20 dB at
+      `0.5 f_c`, ripple <= 1 dB and RL >= 10 dB with microstrip loss. GUI/CLI
+      selector and background worker; order-3 numerical fit retained.
+      - 2026-12-03 implemented. A symbolic Kuroda transform for a high-pass
+        series capacitor requires an ideal transformer, so the exact
+        transformer-free route is optimum-distributed, not Kuroda.
+- [ ] **Distributed HP EM/hardware validation:** validate the order-3 and
+      order-5 all-shunt boards with EM/VNA, including via/tee discontinuities,
+      substrate tolerances and harmonic passbands. Do not claim hardware
+      validation from the ideal TEM model. (L)
 - [ ] **Distributed synthesis depth (phase 2):** all-response distributed
       design, step discontinuities, hairpin/interdigital layout and hardware
       validation. (L)
@@ -1538,8 +1548,9 @@ tracked under P1 so it does not block a software release.
       - 2026-10-28: deferred. The analytic lambda/4 shunt-stub BP also failed the
         stopband gate (lower selectivity than the lumped BP); IL limits do not
         fix it. Revisit only with coupled-line or lambda/2 resonator synthesis.
-      - 2026-12-03: series-stub support and a validated HP stub prototype landed;
-        microstrip/Kuroda realization and EM/hardware validation remain.
+      - 2026-12-03: series-stub support, order-3 numerical all-shunt and
+        order-5 exact optimum-distributed all-shunt landed; EM/hardware
+        validation remains.
 
 - [x] Confirm the estimated FT114/FT140-31 AL values and add more 31/52/61 core
       sizes with vendor-consistent material data. (M)

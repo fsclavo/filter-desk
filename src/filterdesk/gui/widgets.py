@@ -3326,14 +3326,26 @@ class DistributedSynthesisDialog(QDialog):
                 tr("Series stubs (ideal TEM)"), "series"
             )
             self._realization.addItem(
-                tr("All-shunt microstrip (order 3)"), "shunt"
+                tr("All-shunt microstrip (order 3 or 5)"), "shunt"
             )
-            if spec.order != 3:
+            if spec.order not in (3, 5):
                 self._realization.setToolTip(
                     tr(
-                        "All-shunt microstrip requires order 3 "
-                        "(current order: {order}).",
+                        "All-shunt microstrip supports order 3 (numerical "
+                        "fit) or order 5 (exact optimum-distributed, "
+                        "Chebyshev-I 0.1 dB); current order: {order}.",
                         order=spec.order,
+                    )
+                )
+            elif spec.order == 5 and (
+                spec.family != ApproximationFamily.CHEBYSHEV_TYPE_I
+                or spec.passband_ripple_db is None
+                or abs(float(spec.passband_ripple_db) - 0.1) > 1e-9
+            ):
+                self._realization.setToolTip(
+                    tr(
+                        "Order-5 all-shunt microstrip requires Chebyshev-I "
+                        "with 0.1 dB ripple."
                     )
                 )
             self._angle.setText("45")
@@ -3400,33 +3412,52 @@ class DistributedSynthesisDialog(QDialog):
     def _mode(self) -> str:
         return str(self._realization.currentData())
 
+    def _shunt_issue(self) -> str | None:
+        """Return why the all-shunt mode is unavailable, or ``None``."""
+        if self._spec.response != FilterResponse.HIGH_PASS:
+            return None
+        if self._spec.order == 3:
+            return None
+        if self._spec.order == 5:
+            ripple = self._spec.passband_ripple_db
+            if (
+                self._spec.family != ApproximationFamily.CHEBYSHEV_TYPE_I
+                or ripple is None
+                or abs(float(ripple) - 0.1) > 1e-9
+            ):
+                return tr(
+                    "Order-5 all-shunt microstrip requires Chebyshev-I "
+                    "with 0.1 dB ripple."
+                )
+            return None
+        return tr(
+            "All-shunt microstrip supports order 3 (numerical fit) or "
+            "order 5 (exact optimum-distributed, Chebyshev-I 0.1 dB); "
+            "current order: {order}.",
+            order=self._spec.order,
+        )
+
+    def _shunt_ready_text(self) -> str:
+        if self._spec.order == 5:
+            return tr(
+                "Press Compute to synthesize the exact optimum-distributed "
+                "prototype (five stubs, order-9 commensurate response)."
+            )
+        return tr(
+            "Press Compute to fit the all-shunt prototype. A wide "
+            "Z0 range is recommended (e.g. 10–250 Ω)."
+        )
+
     def _on_realization_changed(self) -> None:
         if self._mode() == "shunt":
-            if self._spec.response == FilterResponse.HIGH_PASS and (
-                self._spec.order != 3
-            ):
-                self._design = None
-                self._preview.setText(
-                    tr(
-                        "All-shunt microstrip requires order 3 "
-                        "(current order: {order}). Change the specification "
-                        "order or use Series stubs.",
-                        order=self._spec.order,
-                    )
-                )
-                self._buttons.button(
-                    QDialogButtonBox.StandardButton.Ok
-                ).setEnabled(False)
+            issue = self._shunt_issue()
+            if issue is not None:
+                self._set_error(issue)
                 self._compute_button.setEnabled(False)
                 self._confidence.set_key("distributed_hp_shunt")
                 return
             self._design = None
-            self._preview.setText(
-                tr(
-                    "Press Compute to fit the all-shunt prototype. A wide "
-                    "Z0 range is recommended (e.g. 10–250 Ω)."
-                )
-            )
+            self._preview.setText(self._shunt_ready_text())
             self._buttons.button(
                 QDialogButtonBox.StandardButton.Ok
             ).setEnabled(False)
@@ -3444,30 +3475,13 @@ class DistributedSynthesisDialog(QDialog):
         if self._busy:
             return
         if self._mode() == "shunt":
-            if self._spec.response == FilterResponse.HIGH_PASS and (
-                self._spec.order != 3
-            ):
-                self._design = None
-                self._preview.setText(
-                    tr(
-                        "All-shunt microstrip requires order 3 "
-                        "(current order: {order}). Change the specification "
-                        "order or use Series stubs.",
-                        order=self._spec.order,
-                    )
-                )
-                self._buttons.button(
-                    QDialogButtonBox.StandardButton.Ok
-                ).setEnabled(False)
+            issue = self._shunt_issue()
+            if issue is not None:
+                self._set_error(issue)
                 self._compute_button.setEnabled(False)
                 return
             self._design = None
-            self._preview.setText(
-                tr(
-                    "Press Compute to fit the all-shunt prototype. A wide "
-                    "Z0 range is recommended (e.g. 10–250 Ω)."
-                )
-            )
+            self._preview.setText(self._shunt_ready_text())
             self._buttons.button(
                 QDialogButtonBox.StandardButton.Ok
             ).setEnabled(False)
@@ -3513,7 +3527,10 @@ class DistributedSynthesisDialog(QDialog):
             rows.extend(f"Warning: {warning}" for warning in design.warnings)
         self._preview.setText("\n".join(rows))
         self._buttons.button(QDialogButtonBox.StandardButton.Ok).setEnabled(True)
-        if design.meta.get("realization") == "shunt_stub_microstrip":
+        if design.meta.get("realization") in {
+            "shunt_stub_microstrip",
+            "optimum_distributed_highpass",
+        }:
             self._confidence.set_key("distributed_hp_shunt")
         elif self._spec.response == FilterResponse.HIGH_PASS:
             self._confidence.set_key("distributed_hp")
@@ -3528,25 +3545,12 @@ class DistributedSynthesisDialog(QDialog):
     def _recompute(self) -> None:
         if self._busy:
             return
-        if (
-            self._spec.response == FilterResponse.HIGH_PASS
-            and self._mode() == "shunt"
-            and self._spec.order != 3
-        ):
-            self._design = None
-            self._preview.setText(
-                tr(
-                    "All-shunt microstrip requires order 3 "
-                    "(current order: {order}). Change the specification "
-                    "order or use Series stubs.",
-                    order=self._spec.order,
-                )
-            )
-            self._buttons.button(
-                QDialogButtonBox.StandardButton.Ok
-            ).setEnabled(False)
-            self._compute_button.setEnabled(False)
-            return
+        if self._mode() == "shunt":
+            issue = self._shunt_issue()
+            if issue is not None:
+                self._set_error(issue)
+                self._compute_button.setEnabled(False)
+                return
         try:
             z_min = float(self._z_min.text().strip() or "0")
             z_max = float(self._z_max.text().strip() or "0")
@@ -3565,7 +3569,7 @@ class DistributedSynthesisDialog(QDialog):
                     self._design = None
                     self._set_busy(True)
                     self._preview.setText(
-                        tr("Fitting all-shunt microstrip prototype…")
+                        tr("Synthesizing all-shunt microstrip prototype…")
                     )
                     self._signals = start_distributed_design(
                         self._spec,

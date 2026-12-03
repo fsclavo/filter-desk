@@ -409,19 +409,23 @@ _ES.update(
         "Realization": "Realización",
         "Stepped impedance (microstrip)": "Impedancia escalonada (microstrip)",
         "Series stubs (ideal TEM)": "Stubs en serie (TEM ideal)",
-        "All-shunt microstrip (order 3)": "Microstrip todo-shunt (orden 3)",
-        "All-shunt microstrip requires order 3 (current order: {order}).": (
-            "La microstrip todo-shunt requiere orden 3 "
-            "(orden actual: {order})."
+        "All-shunt microstrip (order 3 or 5)": (
+            "Microstrip todo-shunt (orden 3 o 5)"
         ),
-        "All-shunt microstrip requires order 3 (current order: {order}). "
-        "Change the specification order or use Series stubs.": (
-            "La microstrip todo-shunt requiere orden 3 "
-            "(orden actual: {order}). Cambia el orden de la especificación "
-            "o usa stubs en serie."
+        "All-shunt microstrip supports order 3 (numerical fit) or "
+        "order 5 (exact optimum-distributed, Chebyshev-I 0.1 dB); "
+        "current order: {order}.": (
+            "La microstrip todo-shunt admite orden 3 (ajuste numérico) u "
+            "orden 5 (optimum-distributed exacto, Chebyshev-I 0.1 dB); "
+            "orden actual: {order}."
         ),
-        "Fitting all-shunt microstrip prototype…": (
-            "Ajustando prototipo microstrip todo-shunt…"
+        "Order-5 all-shunt microstrip requires Chebyshev-I "
+        "with 0.1 dB ripple.": (
+            "La microstrip todo-shunt de orden 5 requiere Chebyshev-I "
+            "con 0.1 dB de rizado."
+        ),
+        "Synthesizing all-shunt microstrip prototype…": (
+            "Sintetizando prototipo microstrip todo-shunt…"
         ),
         "Press Compute to fit the all-shunt prototype.": (
             "Pulsa Calcular para ajustar el prototipo todo-shunt."
@@ -430,6 +434,12 @@ _ES.update(
         "Z0 range is recommended (e.g. 10–250 Ω).": (
             "Pulsa Calcular para ajustar el prototipo todo-shunt. Se "
             "recomienda un rango amplio de Z0 (p. ej., 10–250 Ω)."
+        ),
+        "Press Compute to synthesize the exact optimum-distributed "
+        "prototype (five stubs, order-9 commensurate response).": (
+            "Pulsa Calcular para sintetizar el prototipo exacto "
+            "optimum-distributed (cinco stubs, respuesta conmutada de "
+            "orden 9)."
         ),
         "Please wait for the fit to finish.": (
             "Espera a que termine el ajuste."

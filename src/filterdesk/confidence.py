@@ -207,10 +207,13 @@ ITEMS: tuple[ConfidenceItem, ...] = (
         "distributed_hp_shunt",
         "All-shunt microstrip HP prototype",
         ConfidenceLevel.EXPERIMENTAL,
-        "Order-3 series-line/shunt-short-stub fit with passband and stopband "
-        "gates; ABCD/skrf/SPICE checks.",
-        "Numerical fit in the Kuroda-style topology, not the symbolic Kuroda "
-        "identity. Order 3 only; no EM or hardware validation.",
+        "Order-3 series-line/shunt-short-stub numerical fit and order-5 exact "
+        "optimum-distributed table synthesis (five stubs, order-9 response), "
+        "with passband/stopband/ripple/return-loss gates and ABCD/skrf/SPICE "
+        "checks.",
+        "Order 5 requires Chebyshev-I 0.1 dB and equal ports. This is not a "
+        "symbolic Kuroda transform (that needs an ideal transformer); no EM or "
+        "hardware validation.",
     ),
     ConfidenceItem(
         "cavity",
