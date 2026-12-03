@@ -46,6 +46,43 @@ def test_distributed_dialog_builds_preview() -> None:
     dialog.close()
 
 
+def _highpass_spec() -> object:
+    from filterdesk.domain.enums import (
+        ApproximationFamily,
+        CutoffDefinition,
+        FilterResponse,
+        TopologyId,
+    )
+    from filterdesk.domain.specs import FilterSpec
+
+    return FilterSpec(
+        family=ApproximationFamily.CHEBYSHEV_TYPE_I,
+        response=FilterResponse.HIGH_PASS,
+        order=3,
+        z_source_ohm=50.0,
+        z_load_ohm=50.0,
+        topology_id=TopologyId.LADDER_HP_SERIES_C_INPUT,
+        cutoff_definition=CutoffDefinition.RIPPLE_EDGE,
+        cutoff_hz=100e6,
+        passband_ripple_db=0.1,
+    )
+
+
+def test_distributed_dialog_builds_highpass_preview() -> None:
+    from PySide6.QtWidgets import QApplication
+
+    from filterdesk.gui.widgets import DistributedSynthesisDialog
+
+    _ = QApplication.instance() or QApplication([])
+    dialog = DistributedSynthesisDialog(_highpass_spec())  # type: ignore[arg-type]
+    design = dialog.design()
+    assert design is not None
+    assert len(design.circuit.elements) == 3
+    assert "series open stub" in dialog._preview.text()
+    assert not dialog._angle.isEnabled()
+    dialog.close()
+
+
 def test_component_table_and_schematic_accept_distributed() -> None:
     from PySide6.QtWidgets import QApplication
 

@@ -46,6 +46,33 @@ bounded numerical fit and are accepted only with passband error ≤ 1.5 dB and
 stopband penalty ≤ 6 dB at `2 f_c`. It is marked **experimental**; ideal TEM, no
 dispersion/discontinuities/radiation, and no hardware validation yet.
 
+## Distributed high-pass stubs
+
+`tests/unit/test_distributed_highpass.py` covers:
+
+- λ/8 series-open / shunt-short stub synthesis for Butterworth and
+  Chebyshev-I HP orders 3–5;
+- passband/stopband gates against the lumped HP response;
+- ABCD vs scikit-rf agreement on the series-stub circuit;
+- SPICE `T`-element export with open/short terminations;
+- CLI JSON/Touchstone and invalid-request handling.
+
+The HP design is an **ideal TEM stub prototype**. Series stubs are not directly
+microstrip-realizable; Kuroda/coplanar/slotline/EM validation remain future
+work (ADR-055).
+
+## 4-port asymmetry metrics
+
+`tests/unit/test_four_port.py` and `test_four_port_gui.py` cover:
+
+- ideal differential/common thru: zero amplitude/phase imbalance, 300 dB CMRR
+  floor;
+- synthetic asymmetric outputs: 1.02 dB amplitude and 5° phase imbalance;
+- differential IL/RL, common-mode IL, CMRR and mode-conversion arrays;
+- CLI JSON metrics and GUI Asymmetry tab.
+
+These are data diagnostics, not a physical asymmetric/EM model (ADR-054).
+
 ## Balun / TLT
 
 `tests/unit/test_balun.py` covers:

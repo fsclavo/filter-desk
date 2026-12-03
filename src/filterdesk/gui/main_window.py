@@ -1393,11 +1393,14 @@ class MainWindow(QMainWindow):
         MicrostripDialog(self).exec()
 
     def _run_distributed(self) -> None:
-        if self._session.spec.response != FilterResponse.LOW_PASS:
+        if self._session.spec.response not in (
+            FilterResponse.LOW_PASS,
+            FilterResponse.HIGH_PASS,
+        ):
             QMessageBox.information(
                 self,
                 tr("Distributed microstrip realization"),
-                tr("Choose a low-pass specification first."),
+                tr("Choose a low-pass or high-pass specification first."),
             )
             return
         dialog = DistributedSynthesisDialog(self._session.spec, self)

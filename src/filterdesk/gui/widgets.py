@@ -38,7 +38,9 @@ from PySide6.QtWidgets import (
 from filterdesk.analysis.common_mode import CommonModeError, common_mode_sweep
 from filterdesk.analysis.four_port import (
     FourPortError,
+    FourPortMetrics,
     FourPortMixedMode,
+    four_port_metrics,
     mixed_mode_4port,
 )
 from filterdesk.analysis.mixed_mode import MixedModeError, mixed_mode_balun
@@ -105,6 +107,7 @@ from filterdesk.domain.circuit import (
     Circuit,
     IdealInductor,
     MicrostripLineElement,
+    MicrostripStubElement,
     NonIdealInductor,
     physical_components,
 )
@@ -223,6 +226,7 @@ from filterdesk.services.vna_tuning import (
 from filterdesk.synthesis.distributed import (
     DistributedDesign,
     DistributedSynthesisError,
+    design_distributed_highpass,
     design_distributed_lowpass,
 )
 
@@ -3305,7 +3309,11 @@ class DistributedSynthesisDialog(QDialog):
         self._z_min.setText("10")
         self._z_max = EngineeringLineEdit()
         self._z_max.setText("250")
-        self._confidence = ConfidenceBadge("distributed")
+        self._confidence = ConfidenceBadge(
+            "distributed_hp"
+            if spec.response == FilterResponse.HIGH_PASS
+            else "distributed"
+        )
         self._preview = QLabel()
         self._preview.setWordWrap(True)
         self._preview.setTextInteractionFlags(
@@ -3331,6 +3339,9 @@ class DistributedSynthesisDialog(QDialog):
         self._substrate.currentIndexChanged.connect(self._recompute)
         for field in (self._angle, self._z_min, self._z_max):
             field.editingFinished.connect(self._recompute)
+        if self._spec.response == FilterResponse.HIGH_PASS:
+            self._angle.setText("45")
+            self._angle.setEnabled(False)
         self._recompute()
 
     def selected_substrate(self) -> Substrate:
@@ -3346,25 +3357,46 @@ class DistributedSynthesisDialog(QDialog):
 
     def _recompute(self) -> None:
         try:
-            design = design_distributed_lowpass(
-                self._spec,
-                self.selected_substrate(),
-                electrical_length_deg=float(self._angle.text().strip() or "0"),
-                z0_min_ohm=float(self._z_min.text().strip() or "0"),
-                z0_max_ohm=float(self._z_max.text().strip() or "0"),
-            )
+            if self._spec.response == FilterResponse.LOW_PASS:
+                design = design_distributed_lowpass(
+                    self._spec,
+                    self.selected_substrate(),
+                    electrical_length_deg=float(
+                        self._angle.text().strip() or "0"
+                    ),
+                    z0_min_ohm=float(self._z_min.text().strip() or "0"),
+                    z0_max_ohm=float(self._z_max.text().strip() or "0"),
+                )
+            elif self._spec.response == FilterResponse.HIGH_PASS:
+                design = design_distributed_highpass(
+                    self._spec,
+                    self.selected_substrate(),
+                    z0_min_ohm=float(self._z_min.text().strip() or "0"),
+                    z0_max_ohm=float(self._z_max.text().strip() or "0"),
+                )
+            else:
+                raise DistributedSynthesisError(
+                    "choose a low-pass or high-pass specification"
+                )
         except (DistributedSynthesisError, ValueError) as exc:
             self._design = None
             self._preview.setText(str(exc))
             self._buttons.button(QDialogButtonBox.StandardButton.Ok).setEnabled(False)
             return
         self._design = design
-        rows = [
-            f"{el.id}: Z0={el.z0_ohm:.4g} Ω, W={el.width_mm:.3g} mm, "
-            f"L={el.length_m * 1e3:.4g} mm, θ={el.angle_deg:.3g}°"
-            for el in design.circuit.elements
-            if isinstance(el, MicrostripLineElement)
-        ]
+        rows = []
+        for el in design.circuit.elements:
+            if isinstance(el, MicrostripLineElement):
+                rows.append(
+                    f"{el.id}: Z0={el.z0_ohm:.4g} Ω, W={el.width_mm:.3g} mm, "
+                    f"L={el.length_m * 1e3:.4g} mm, θ={el.angle_deg:.3g}°"
+                )
+            elif isinstance(el, MicrostripStubElement):
+                rows.append(
+                    f"{el.id}: {el.role.value} {el.stub_kind.value} stub, "
+                    f"Z0={el.z0_ohm:.4g} Ω, W={el.width_mm:.3g} mm, "
+                    f"L={el.length_m * 1e3:.4g} mm, θ={el.angle_deg:.3g}°"
+                )
         if design.warnings:
             rows.append("")
             rows.extend(f"Warning: {warning}" for warning in design.warnings)
@@ -3952,6 +3984,7 @@ class FourPortMixedModeDialog(QDialog):
         self._open_button = QPushButton(tr("Open .s4p…"))
         self._open_button.clicked.connect(self._choose_file)
         self._report: FourPortMixedMode | None = None
+        self._metrics: FourPortMetrics | None = None
         self._source: str | None = None
         self._export_csv_button = QPushButton(tr("Export CSV…"))
         self._export_json_button = QPushButton(tr("Export JSON…"))
@@ -3961,6 +3994,8 @@ class FourPortMixedModeDialog(QDialog):
         self._export_json_button.clicked.connect(self._export_json)
         self._summary = QLabel(tr("Open a 4-port Touchstone file to analyze."))
         self._summary.setWordWrap(True)
+        self._metrics_summary = QLabel("")
+        self._metrics_summary.setWordWrap(True)
         self._table = QTableWidget(0, 5)
         self._table.setHorizontalHeaderLabels(
             [
@@ -3974,6 +4009,22 @@ class FourPortMixedModeDialog(QDialog):
         self._table.verticalHeader().setVisible(False)
         self._table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
         self._table.horizontalHeader().setSectionResizeMode(
+            QHeaderView.ResizeMode.Stretch
+        )
+        self._asymmetry = QTableWidget(0, 4)
+        self._asymmetry.setHorizontalHeaderLabels(
+            [
+                tr("Frequency"),
+                tr("Amp imbalance (dB)"),
+                tr("Phase imbalance (°)"),
+                tr("CMRR (dB)"),
+            ]
+        )
+        self._asymmetry.verticalHeader().setVisible(False)
+        self._asymmetry.setEditTriggers(
+            QAbstractItemView.EditTrigger.NoEditTriggers
+        )
+        self._asymmetry.horizontalHeader().setSectionResizeMode(
             QHeaderView.ResizeMode.Stretch
         )
         self._plot = pg.PlotWidget(title=tr("Mixed-mode S (dB)"))
@@ -3997,6 +4048,7 @@ class FourPortMixedModeDialog(QDialog):
         )
         self._view_tabs = QTabWidget()
         self._view_tabs.addTab(self._table, tr("Table"))
+        self._view_tabs.addTab(self._asymmetry, tr("Asymmetry"))
         self._view_tabs.addTab(self._plot, tr("Plot"))
 
         top = QHBoxLayout()
@@ -4008,6 +4060,7 @@ class FourPortMixedModeDialog(QDialog):
         form = QFormLayout(self)
         form.addRow(top)
         form.addRow(self._summary)
+        form.addRow(self._metrics_summary)
         form.addRow(self._export_status)
         form.addRow(self._view_tabs)
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)
@@ -4060,7 +4113,11 @@ class FourPortMixedModeDialog(QDialog):
             path += ".json"
         try:
             Path(path).write_text(
-                mixed_mode_json(self._report, source=self._source),
+                mixed_mode_json(
+                    self._report,
+                    source=self._source,
+                    metrics=self._metrics,
+                ),
                 encoding="utf-8",
             )
         except OSError as exc:
@@ -4091,6 +4148,9 @@ class FourPortMixedModeDialog(QDialog):
             report = mixed_mode_4port(
                 data.s, data.frequency_hz, z0_ohm=data.z0_ohm
             )
+            metrics = four_port_metrics(
+                data.s, data.frequency_hz, z0_ohm=data.z0_ohm
+            )
         except (TouchstoneError, FourPortError, OSError, ValueError) as exc:
             self._table.setRowCount(0)
             empty = np.array([], dtype=float)
@@ -4102,17 +4162,22 @@ class FourPortMixedModeDialog(QDialog):
             ):
                 curve.setData(empty, empty)
             self._report = None
+            self._metrics = None
             self._source = None
             self._export_csv_button.setEnabled(False)
             self._export_json_button.setEnabled(False)
             self._export_status.setText("")
             self._summary.setText(str(exc))
+            self._metrics_summary.setText("")
+            self._asymmetry.setRowCount(0)
             self._path.setText(str(path))
             return False
 
         self._path.setText(str(path))
         self._report = report
+        self._metrics = metrics
         self._source = data.source
+        self._metrics_summary.setText(metrics.summary())
         self._export_csv_button.setEnabled(True)
         self._export_json_button.setEnabled(True)
         self._export_status.setText("")
@@ -4160,6 +4225,24 @@ class FourPortMixedModeDialog(QDialog):
         finally:
             self._table.setUpdatesEnabled(True)
         self._table.resizeRowsToContents()
+        self._asymmetry.setUpdatesEnabled(False)
+        try:
+            self._asymmetry.setRowCount(indices.size)
+            for row, index in enumerate(indices):
+                asymmetry_values = (
+                    format_engineering(
+                        float(metrics.frequency_hz[index]), "Hz", digits=5
+                    ),
+                    f"{metrics.amplitude_imbalance_db[index]:.3f}",
+                    f"{metrics.phase_imbalance_deg[index]:.2f}",
+                    f"{metrics.cmrr_db[index]:.2f}",
+                )
+                for column, text in enumerate(asymmetry_values):
+                    self._asymmetry.setItem(
+                        row, column, QTableWidgetItem(text)
+                    )
+        finally:
+            self._asymmetry.setUpdatesEnabled(True)
 
         freq = report.frequency_hz
         curves = (

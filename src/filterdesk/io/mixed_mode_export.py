@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 import math
 
-from filterdesk.analysis.four_port import FourPortMixedMode
+from filterdesk.analysis.four_port import FourPortMetrics, FourPortMixedMode
 
 _CSV_HEADER = "frequency_hz,sdd21_db,sdc21_db,scd21_db,scc21_db"
 
@@ -41,7 +41,10 @@ def mixed_mode_csv(report: FourPortMixedMode) -> str:
 
 
 def mixed_mode_json(
-    report: FourPortMixedMode, *, source: str | None = None
+    report: FourPortMixedMode,
+    *,
+    source: str | None = None,
+    metrics: FourPortMetrics | None = None,
 ) -> str:
     """Return a JSON document with references and per-frequency metrics."""
     payload: dict[str, object] = {
@@ -63,6 +66,8 @@ def mixed_mode_json(
     }
     if source is not None:
         payload["source"] = source
+    if metrics is not None:
+        payload["metrics"] = metrics.to_mapping()
     return json.dumps(payload, indent=2) + "\n"
 
 

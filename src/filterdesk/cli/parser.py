@@ -467,7 +467,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     dist = sub.add_parser(
         "distributed",
-        help="Microstrip stepped-impedance low-pass realization (experimental)",
+        help="Microstrip distributed LP (stepped) or HP (stub) realization",
     )
     _add_spec_args(dist)
     _add_microstrip_substrate(dist)
@@ -475,7 +475,7 @@ def build_parser() -> argparse.ArgumentParser:
         "--angle",
         type=float,
         default=30.0,
-        help="Electrical length at cutoff (degrees; auto-adjusted to fit Z0)",
+        help="LP electrical length at cutoff (degrees; HP uses 45 deg stubs)",
     )
     dist.add_argument("--z0-min", type=float, default=10.0, help="Minimum line Z0")
     dist.add_argument("--z0-max", type=float, default=250.0, help="Maximum line Z0")

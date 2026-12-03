@@ -471,7 +471,7 @@ class MicrostripLineElement:
 
 @dataclass(frozen=True, slots=True)
 class MicrostripStubElement:
-    """Ideal TEM open/short shunt stub (microstrip or equivalent line)."""
+    """Ideal TEM open/short series or shunt stub (microstrip or equivalent)."""
 
     id: str
     z0_ohm: float
@@ -506,8 +506,6 @@ class MicrostripStubElement:
             raise ValueError("microstrip stub eeff must be > 0")
         if self.loss_db_per_m < 0.0:
             raise ValueError("microstrip stub loss must be >= 0")
-        if self.role != ElementRole.SHUNT:
-            raise ValueError("microstrip stub elements are shunt arms")
         if self.width_mm < 0.0:
             raise ValueError("microstrip width must be >= 0")
         if self.er < 1.0 or self.height_mm < 0.0:

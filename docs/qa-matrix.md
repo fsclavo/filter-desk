@@ -17,8 +17,9 @@ limit. It complements the model-confidence registry and the validation matrix.
 | SPICE/MNA | Independent MNA parser, ngspice CI, transformer and distributed line tests | LTspice `.asc` opening is deferred (P2); `.net` is MNA/ngspice validated; Qucs-S is validated headlessly |
 | Stress | Analytic series-resistor, BPF 100 W, finite-Q, T1, distributed, edge cases | Linear frequency-domain model; no thermal/nonlinear stress |
 | Balun/TLT | Guanella multi-line, Ruthroff 1:4, mixed-mode 3-port, choke CM sweep, DCR/option persistence, Guanella + Ruthroff 1:4 SPICE/ngspice | Block-diagonal mixed-mode; no asymmetric 4-port/EM |
+| 4-port asymmetry | `test_four_port.py`: imbalance, CMRR, mode conversion, differential IL/RL; `test_four_port_gui.py`: Asymmetry tab | Data diagnostic; no physical asymmetric model |
 | Microstrip/stub/calculators | Unit tests and boundary cases | First-order models; no field solver |
-| Distributed LP | Analytic order 1–3; gated numerical order 4–5; dispersion + open-end fringing | LP only; step discontinuity/radiation/hardware remain |
+| Distributed LP/HP | LP analytic order 1–3 + gated order 4–5; HP λ/8 series/shunt-stub fit with pass/stop gates; ABCD/skrf/SPICE | HP series stubs are ideal TEM; Kuroda/microstrip, step discontinuities and hardware remain |
 | Monte Carlo/optimization | Unit/property tests | Model-limited by the underlying circuit |
 
 ## Test-strategy QA
@@ -54,7 +55,7 @@ packaged `--self-test` and package-acceptance jobs instead.
 - No hardware VNA validation for baluns, distributed filters or thermal estimates.
 - LTspice `.asc` external opening is deferred (P2); Qucs-S has an optional
   headless netlist/simulation check.
-- Full mixed-mode 3/4-port and EM modeling are out of scope.
+- Physical asymmetric 4-port/EM modeling and microstrip series-stub realization are out of scope.
 
 ## Commands
 

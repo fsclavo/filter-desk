@@ -21,6 +21,14 @@ scheme while the public CLI/GUI stabilizes.
   tables for the required `k`/`Qe` dimensions, with explicit extrapolation
   warnings, target/dimension table, curve plot and JSON export (ADR-053). Real
   EM/VNA validation remains open.
+- 4-port asymmetry metrics (`filterdesk mixed-mode` and the GUI **Asymmetry**
+  tab): amplitude/phase imbalance, CMRR, mode conversion and differential
+  IL/RL from imported `.s4p` data (ADR-054).
+- Distributed high-pass stub synthesis (`filterdesk distributed --response
+  high_pass` and the distributed dialog): λ/8 series-open/shunt-short stubs
+  fitted to the lumped HP with pass/stop gates, ABCD/skrf/SPICE checks and
+  BOM/Touchstone export (ADR-055). Ideal TEM; series-stub microstrip/Kuroda and
+  EM validation remain future work.
 
 ### Changed
 

@@ -40,6 +40,14 @@ def test_registry_has_expected_levels() -> None:
         confidence_for("cavity_calibration").level
         is ConfidenceLevel.ESTIMATED
     )
+    assert (
+        confidence_for("four_port_asymmetry").level
+        is ConfidenceLevel.CROSS_CHECKED
+    )
+    assert (
+        confidence_for("distributed_hp").level
+        is ConfidenceLevel.EXPERIMENTAL
+    )
     with pytest.raises(KeyError):
         confidence_for("nope")
 

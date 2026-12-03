@@ -78,7 +78,7 @@ projects**. A good first path is:
 | Toroid or air-core coil | **Tools → Coil calculator…** |
 | PCB microstrip/stub/quarter-wave | **Tools → Microstrip line…** |
 | Coax stub notch for VHF/UHF | **Tools → Coaxial stub notch…** |
-| Low-pass filter as microstrip lines | **Design → Distributed microstrip realization…** |
+| LP/HP distributed filter | **Design → Distributed microstrip realization…** |
 | Coupled-line bandpass filter | **Design → Coupled-line BPF…** |
 | Compare a built filter with a VNA | **File → Import → Touchstone…**, then **Design → Tune to VNA measurement…** |
 | Read a NanoVNA directly | **File → Import → NanoVNA sweep…** |
@@ -399,7 +399,7 @@ specification edits require an explicit **Synthesize**.
 | **Coupled-line BPF** | **Design → Coupled-line BPF…** | narrowband J-inverter BPF; Butterworth or odd-order Chebyshev-I, even/odd impedance and width/gap table, routed edge-coupled/hairpin/interdigital with DRC + Gerber/drill, `.s2p` export |
 | **Cavity filter** | **Design → Cavity filter…** | all-pole Butterworth/Chebyshev-I coupling matrix, `k`/`Qe` table, optional `Qu`, S11/S21 plot and `.s2p` export; **Physical dimensions…** adds a first-order coaxial λ/4/λ/2 geometry, tuning gap and Qu estimate; no coupling iris/loop or EM validation |
 | **Coaxial stub notch** | **Tools → Coaxial stub notch…** | cable presets, λ/4/λ/2 stub, response plot and CSV export, notch depth/bandwidth/Q |
-| **4-port mixed-mode** | **Tools → 4-port mixed-mode…** | imports an `.s4p`, shows Sdd/Sdc/Scd/Scc in a table and plot, and exports CSV/JSON; ports paired as (1,2)/(3,4) |
+| **4-port mixed-mode** | **Tools → 4-port mixed-mode…** | imports an `.s4p`, shows Sdd/Sdc/Scd/Scc in a table and plot, adds an **Asymmetry** tab with amplitude/phase imbalance, CMRR and mode conversion, and exports CSV/JSON; ports paired as (1,2)/(3,4) |
 | **Diplexer / multiplexer designer** | **Tools → Diplexer / multiplexer designer…** | LPF+HPF, BPF+BPF, TX/RX duplexer or N-band multiplexer; combined metrics, plots, schematics, BOM and `.sNp` exports |
 | **Component library** | **Tools → Component library…** | curated real MPNs, filter/search, import/export JSON and copy MPN; catalog-only, no vendor models |
 | **Circulator / isolator** | **Tools → Circulator / isolator…** | first-order ideal 3-port circulator or 2-port isolator; IL/isolation/RL fields and `.s3p`/`.s2p` export |
@@ -787,8 +787,10 @@ Most commands accept `--json` for machine-readable output.
   filterdesk isolator --isolation 25 --output isolator.s2p
   ```
 - **`mixed-mode`** — transform a 4-port `.s4p` into differential, common-mode
-  and cross-mode S-parameters. Ports are paired as (1,2) and (3,4); mixed-mode
-  references are `Zd = 2·Z0` and `Zc = Z0/2`. `--json` emits the full matrices.
+  and cross-mode S-parameters, and report amplitude/phase imbalance, CMRR,
+  mode conversion and differential IL/RL. Ports are paired as (1,2) and (3,4);
+  mixed-mode references are `Zd = 2·Z0` and `Zc = Z0/2`. `--json` emits the
+  full matrices and asymmetry metrics.
   ```bash
   filterdesk mixed-mode balun.s4p --json
   ```
@@ -1096,8 +1098,9 @@ previously split across two tools.
   `mixed_mode` and `common_mode_sweep`. These are block-diagonal boundary
   estimates: cross-mode terms are zero, and they are not a full asymmetric
   4-port/EM model. For measured or externally simulated asymmetric data, use
-  **Tools → 4-port mixed-mode…** to import an `.s4p` and inspect the real
-  cross-mode terms.
+  **Tools → 4-port mixed-mode…** to import an `.s4p`; the **Asymmetry** tab
+  reports amplitude/phase imbalance, CMRR and mode conversion. This is a
+  data diagnostic, not a physical asymmetric/EM model.
   Core loss uses Fair-Rite complex-permeability data for mixes 31/43/52/61;
   copper loss and a natural-convection thermal resistance give an estimated hot
   temperature. This is a sizing estimate, not a high-flux or thermal simulation.
@@ -1371,11 +1374,15 @@ effects are not modelled. Verify the layout with a 2-D/3-D field solver or VNA.
 
 ### Distributed microstrip realization (experimental)
 
-**Design → Distributed microstrip realization…** converts the current
-low-pass specification into a cascade of microstrip lines. It is intended for
-PCB low-pass filters, not for arbitrary distributed networks.
+**Design → Distributed microstrip realization…** converts the current low-pass
+specification into a cascade of microstrip lines, or the current high-pass
+specification into a series/shunt-stub prototype. It is intended for PCB
+filters, not for arbitrary distributed networks.
 
-- Supported: **Butterworth** and **Chebyshev-I low-pass**, order **1–5**.
+- Supported: **Butterworth** and **Chebyshev-I low-pass** (order **1–5**) and
+  **high-pass** (order **1–5**). High-pass uses λ/8 series-open and
+  shunt-short stubs whose `Z0` values are numerically fitted to the lumped HP
+  response; the CLI/GUI report the pass/stop gates.
 - Orders **1–3** use the analytical stepped-impedance formulas. Orders **4–5**
   use a bounded numerical fit and are accepted only if passband/stopband gates
   pass; otherwise the tool returns an explicit error instead of a questionable
@@ -1393,6 +1400,10 @@ PCB low-pass filters, not for arbitrary distributed networks.
   `er`/height/width are available. Step discontinuities, radiation, coupling and
   fabrication tolerances are not modeled. It is not a hardware-validated
   engine. Verify the board with Touchstone/VNA.
+- **High-pass series stubs are an ideal TEM prototype**, not a direct
+  microstrip layout. Use Kuroda transforms, coplanar/slotline structures or EM
+  before fabrication. No bends, tees, dispersion, radiation, coupling or
+  hardware validation are included.
 - **SPICE netlist** export now represents series lines and shunt stubs with
   ideal lossless `T` elements (open/short stub terminated). Integer-ratio
   Guanella TLTs export as parallel/series `T` lines with an optional center-node
@@ -1410,6 +1421,9 @@ filterdesk distributed --family butterworth --response low_pass --order 3 \
   --cutoff 100M --substrate FR4 --json
 filterdesk distributed --family chebyshev_type_i --ripple 0.1 --response low_pass \
   --order 5 --cutoff 100M --export-s2p out.s2p --export-build-sheet bom.csv
+filterdesk distributed --family chebyshev_type_i --response high_pass \
+  --order 3 --cutoff 100M --ripple 0.1 --substrate FR4 \
+  --export-s2p highpass.s2p --json
 ```
 
 ### Coupled-line bandpass filter (experimental)

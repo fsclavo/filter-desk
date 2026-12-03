@@ -242,7 +242,7 @@ def compute_stress(
         )
 
     line_models: dict[str, tuple[complex, complex, complex, complex]] = {}
-    stub_models: dict[str, complex] = {}
+    stub_models: dict[str, tuple[complex, bool]] = {}
     lumped_models: dict[str, tuple[complex, complex, bool]] = {}
     for element in circuit.elements:
         if isinstance(element, MicrostripLineElement):
@@ -269,16 +269,33 @@ def compute_stress(
         elif isinstance(element, MicrostripStubElement):
             omega = np.array([2.0 * math.pi * frequency_hz], dtype=float)
             abcd = _element_abcd(element, omega)[0]
-            admittance = complex(abcd[1, 0])
-            _stamp_admittance(
-                matrix,
-                index,
-                circuit.ground,
-                element.node_a,
-                element.node_b,
-                admittance,
-            )
-            stub_models[element.id] = admittance
+            series = element.role == ElementRole.SERIES
+            if series:
+                impedance = complex(abcd[0, 1])
+                admittance, _open = _safe_admittance(impedance)
+                _stamp_two_port(
+                    matrix,
+                    index,
+                    circuit.ground,
+                    element.node_a,
+                    element.node_b,
+                    admittance,
+                    -admittance,
+                    -admittance,
+                    admittance,
+                )
+                stub_models[element.id] = (impedance, True)
+            else:
+                admittance = complex(abcd[1, 0])
+                _stamp_admittance(
+                    matrix,
+                    index,
+                    circuit.ground,
+                    element.node_a,
+                    element.node_b,
+                    admittance,
+                )
+                stub_models[element.id] = (admittance, False)
         else:
             impedance = element_impedance_ohm(element, frequency_hz)
             admittance, open_circuit = _safe_admittance(impedance)
@@ -311,14 +328,22 @@ def compute_stress(
             i_peak = root2 * max(abs(i1), abs(i2))
             impedance = complex(element.z0_ohm)
         elif isinstance(element, MicrostripStubElement):
-            admittance = stub_models[element.id]
+            model, series = stub_models[element.id]
             voltage = va - vb
-            current = admittance * voltage
+            if series:
+                impedance = model
+                admittance, _open = _safe_admittance(impedance)
+                current = admittance * voltage
+            else:
+                admittance = model
+                current = admittance * voltage
+                impedance = (
+                    complex(math.inf)
+                    if abs(admittance) < _SHORT_ABS
+                    else 1.0 / admittance
+                )
             v_peak = root2 * abs(voltage)
             i_peak = root2 * abs(current)
-            impedance = (
-                complex(math.inf) if abs(admittance) < _SHORT_ABS else 1.0 / admittance
-            )
         else:
             impedance, admittance, open_circuit = lumped_models[element.id]
             voltage = va - vb

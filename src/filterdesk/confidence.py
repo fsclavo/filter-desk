@@ -174,6 +174,14 @@ ITEMS: tuple[ConfidenceItem, ...] = (
         "and dispersion are not exported.",
     ),
     ConfidenceItem(
+        "four_port_asymmetry",
+        "4-port asymmetry metrics",
+        ConfidenceLevel.CROSS_CHECKED,
+        "Mixed-mode transform plus amplitude/phase imbalance, CMRR and "
+        "mode-conversion checks against synthetic ideal/asymmetric data.",
+        "Metrics describe imported .s4p data; no physical asymmetric/EM model.",
+    ),
+    ConfidenceItem(
         "distributed",
         "Distributed microstrip synthesis",
         ConfidenceLevel.EXPERIMENTAL,
@@ -185,6 +193,15 @@ ITEMS: tuple[ConfidenceItem, ...] = (
         "when substrate geometry is available; step discontinuities, radiation, "
         "coupling and fabrication tolerances are not modeled. Verify the board "
         "with Touchstone/VNA.",
+    ),
+    ConfidenceItem(
+        "distributed_hp",
+        "Distributed high-pass stub synthesis",
+        ConfidenceLevel.EXPERIMENTAL,
+        "λ/8 series-open/shunt-short stubs fitted to the lumped HP; pass/stop "
+        "gates and ABCD/skrf/SPICE checks.",
+        "Ideal TEM only. Series stubs are not directly microstrip-realizable; "
+        "Kuroda/coplanar/EM and hardware validation remain open.",
     ),
     ConfidenceItem(
         "cavity",

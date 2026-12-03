@@ -116,10 +116,12 @@ comunidad de homebrew y RF.
   persisted.
 - **Microstrip / distributed calculators**: line width, `eeff`, quarter-wave
   transformer, open/short stubs, substrate presets and first-order loss.
-- **Experimental distributed LP synthesis**: order 1–5 Butterworth/Chebyshev-I
-  low-pass conversion to microstrip lines; orders 4–5 use a gated numerical fit.
-  Includes BOM geometry, microstrip dispersion/open-end fringing and explicit
-  model limits.
+- **Experimental distributed LP/HP synthesis**: order 1–5
+  Butterworth/Chebyshev-I low-pass stepped-impedance lines (orders 4–5 use a
+  gated numerical fit) and a high-pass series-open/shunt-short λ/8 stub
+  prototype fitted to the lumped HP. Includes BOM geometry, microstrip
+  dispersion/open-end fringing and explicit model limits; HP series stubs need
+  Kuroda/coplanar/EM before fabrication.
 - **Coupled-line BPF synthesis**: narrowband Butterworth / odd-order Chebyshev-I
   bandpass, J-inverter values, even/odd impedance table, first-pass coupled
   microstrip width/gap, SVG/DXF sketches, routed edge-coupled/hairpin and
@@ -164,6 +166,9 @@ comunidad de homebrew y RF.
 - **Recent projects** menu for the last ten opened/saved filter files.
 - **Multiport file tools**: inspect, renumber, terminate, parallel-combine,
   cascade and connect arbitrary port pairs in Touchstone `.sNp` networks.
+- **4-port mixed-mode and asymmetry**: import `.s4p`, view
+  Sdd/Sdc/Scd/Scc, differential IL/RL, amplitude/phase imbalance, CMRR and
+  mode conversion, with CSV/JSON export.
 - **Circulator / isolator models**: first-order 3-port/2-port non-reciprocal
   blocks with IL/isolation/RL fields, GUI export and CLI.
 - **Diplexer / multiplexer designer**: LPF+HPF or BPF+BPF branches, an LC

@@ -96,6 +96,7 @@ from filterdesk.synthesis import synthesis_note, synthesize
 from filterdesk.synthesis.api import SynthesisResult
 from filterdesk.synthesis.distributed import (
     DistributedSynthesisError,
+    design_distributed_highpass,
     design_distributed_lowpass,
 )
 from filterdesk.synthesis.order_estimate import (
@@ -467,13 +468,25 @@ def run_distributed(args: argparse.Namespace) -> int:
     try:
         spec = _spec_from_cli(args)
         dist_substrate = _microstrip_substrate(args)
-        dist_design = design_distributed_lowpass(
-            spec,
-            dist_substrate,
-            electrical_length_deg=float(args.angle),
-            z0_min_ohm=float(args.z0_min),
-            z0_max_ohm=float(args.z0_max),
-        )
+        if spec.response == FilterResponse.LOW_PASS:
+            dist_design = design_distributed_lowpass(
+                spec,
+                dist_substrate,
+                electrical_length_deg=float(args.angle),
+                z0_min_ohm=float(args.z0_min),
+                z0_max_ohm=float(args.z0_max),
+            )
+        elif spec.response == FilterResponse.HIGH_PASS:
+            dist_design = design_distributed_highpass(
+                spec,
+                dist_substrate,
+                z0_min_ohm=float(args.z0_min),
+                z0_max_ohm=float(args.z0_max),
+            )
+        else:
+            raise DistributedSynthesisError(
+                "distributed synthesis supports low-pass and high-pass only"
+            )
         dist_sweep = default_sweep_for_spec(spec)
         dist_result = analyze_circuit(
             dist_design.circuit, dist_sweep, backend="abcd"
@@ -505,6 +518,13 @@ def run_distributed(args: argparse.Namespace) -> int:
     dist_line_rows = [
         {
             "ref": el.id,
+            "role": el.role.value,
+            "type": el.element_type.value,
+            "stub_kind": (
+                el.stub_kind.value
+                if isinstance(el, MicrostripStubElement)
+                else None
+            ),
             "z0_ohm": el.z0_ohm,
             "width_mm": el.width_mm,
             "length_mm": el.length_m * 1e3,
@@ -528,14 +548,21 @@ def run_distributed(args: argparse.Namespace) -> int:
             )
         )
     else:
+        response_label = (
+            "LP" if spec.response == FilterResponse.LOW_PASS else "HP"
+        )
         length_text = (
-            "per-section lengths optimized"
-            if dist_design.optimized
-            else f"theta={dist_design.electrical_length_deg:g} deg"
+            "stub Z0 fitted, theta=45 deg"
+            if spec.response == FilterResponse.HIGH_PASS
+            else (
+                "per-section lengths optimized"
+                if dist_design.optimized
+                else f"theta={dist_design.electrical_length_deg:g} deg"
+            )
         )
         print(
-            f"Distributed LP: {spec.family.value}, order {spec.order}, "
-            f"{dist_design.substrate.name}, {length_text}"
+            f"Distributed {response_label}: {spec.family.value}, "
+            f"order {spec.order}, {dist_design.substrate.name}, {length_text}"
         )
         for dist_line in dist_line_rows:
             print(

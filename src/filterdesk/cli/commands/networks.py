@@ -12,7 +12,11 @@ from pathlib import Path
 import numpy as np
 from numpy.typing import NDArray
 
-from filterdesk.analysis.four_port import FourPortError, mixed_mode_4port
+from filterdesk.analysis.four_port import (
+    FourPortError,
+    four_port_metrics,
+    mixed_mode_4port,
+)
 from filterdesk.analysis.multiport import MultiportError, SParameters
 from filterdesk.analysis.types import SweepConfig, SweepSpacing
 from filterdesk.cli.options import (
@@ -211,6 +215,9 @@ def run_mixed_mode(args: argparse.Namespace) -> int:
         mixed_report = mixed_mode_4port(
             data.s, data.frequency_hz, z0_ohm=data.z0_ohm
         )
+        metrics = four_port_metrics(
+            data.s, data.frequency_hz, z0_ohm=data.z0_ohm
+        )
     except (TouchstoneError, FourPortError, OSError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
@@ -240,6 +247,7 @@ def run_mixed_mode(args: argparse.Namespace) -> int:
                     "sdc": _complex_matrix(mixed_report.sdc),
                     "scd": _complex_matrix(mixed_report.scd),
                     "scc": _complex_matrix(mixed_report.scc),
+                    "metrics": metrics.to_mapping(),
                 },
                 indent=2,
             )
@@ -250,6 +258,7 @@ def run_mixed_mode(args: argparse.Namespace) -> int:
             f"mixed-mode refs: Zd={mixed_report.z0_diff_ohm:g} ohm, "
             f"Zc={mixed_report.z0_common_ohm:g} ohm"
         )
+        print(metrics.summary())
         print("Frequency(Hz)  Sdd21(dB)  Sdc21(dB)  Scd21(dB)  Scc21(dB)")
         for index, freq in enumerate(mixed_report.frequency_hz):
             values = (

@@ -300,6 +300,10 @@ _ES.update(
             "Zd={zd} Ω, Zc={zc} Ω{suffix}"
         ),
         "Mixed-mode S (dB)": "S en modo mixto (dB)",
+        "Asymmetry": "Asimetría",
+        "Amp imbalance (dB)": "Desequilibrio de amplitud (dB)",
+        "Phase imbalance (°)": "Desequilibrio de fase (°)",
+        "CMRR (dB)": "CMRR (dB)",
         "Table": "Tabla",
         "Plot": "Gráfico",
         "Sdd21 (dB)": "Sdd21 (dB)",
@@ -395,6 +399,9 @@ _ES.update(
         ),
         "Choose a low-pass specification first.": (
             "Elige primero una especificación pasabajos."
+        ),
+        "Choose a low-pass or high-pass specification first.": (
+            "Elige primero una especificación pasabajos o pasaaltos."
         ),
         "Confidence": "Confianza",
         "Substrate": "Sustrato",

@@ -522,9 +522,11 @@ def _element_abcd_impl(
     if isinstance(el, MicrostripLineElement):
         return _microstrip_line_abcd(el, np.asarray(omega / (2.0 * np.pi), dtype=float))
     if isinstance(el, MicrostripStubElement):
-        if el.role != ElementRole.SHUNT:
-            raise AnalysisError("microstrip stubs must be shunt elements")
-        z = _stub_input_impedance(el, np.asarray(omega / (2.0 * np.pi), dtype=float))
+        z = _stub_input_impedance(
+            el, np.asarray(omega / (2.0 * np.pi), dtype=float)
+        )
+        if el.role == ElementRole.SERIES:
+            return _series_abcd(np.asarray(z, dtype=np.complex128))
         y = 1.0 / z
         return _shunt_abcd(np.asarray(y, dtype=np.complex128))
     raise AnalysisError(f"unsupported element type: {type(el)!r}")

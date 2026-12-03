@@ -25,9 +25,15 @@ from filterdesk.domain.circuit import (
     IdealCapacitor,
     IdealInductor,
     MicrostripLineElement,
+    MicrostripStubElement,
     series_node_path,
 )
-from filterdesk.domain.enums import ApproximationFamily, ElementRole, FilterResponse
+from filterdesk.domain.enums import (
+    ApproximationFamily,
+    ElementRole,
+    FilterResponse,
+    MicrostripStubKind,
+)
 from filterdesk.domain.specs import FilterSpec, validate_spec
 from filterdesk.synthesis.api import synthesize
 
@@ -39,6 +45,9 @@ MAX_ORDER = 5
 OPTIMIZE_MIN_ORDER = 4
 _MAX_PASSBAND_ERROR_DB = 1.5
 _MAX_STOPBAND_PENALTY_DB = 6.0
+_HP_STUB_ANGLE_DEG = 45.0
+_MAX_HP_PASSBAND_ERROR_DB = 1.0
+_MAX_HP_STOPBAND_PENALTY_DB = 6.0
 
 
 class DistributedSynthesisError(ValueError):
@@ -260,6 +269,253 @@ def _refine_high_order(
     return z0s, angles, warnings
 
 
+def _highpass_impedances(base: Circuit, cutoff_hz: float) -> list[float]:
+    omega = 2.0 * math.pi * cutoff_hz
+    values: list[float] = []
+    for element in base.elements:
+        if isinstance(element, IdealCapacitor) and element.role == ElementRole.SERIES:
+            values.append(1.0 / (omega * element.value_f))
+        elif isinstance(element, IdealInductor) and element.role == ElementRole.SHUNT:
+            values.append(omega * element.value_h)
+        else:
+            raise DistributedSynthesisError(
+                "distributed high-pass needs a series-C / shunt-L ladder"
+            )
+    if not values:
+        raise DistributedSynthesisError("high-pass prototype has no elements")
+    return values
+
+
+def _highpass_nodes(base: Circuit) -> list[str]:
+    series_count = sum(
+        1 for element in base.elements if element.role == ElementRole.SERIES
+    )
+    nodes = [base.port_in.node]
+    for index in range(1, series_count):
+        nodes.append(f"n{index}")
+    nodes.append(base.port_out.node)
+    return nodes
+
+
+def _highpass_circuit(
+    base: Circuit,
+    spec: FilterSpec,
+    substrate: Substrate,
+    z0s: list[float],
+) -> Circuit:
+    if len(z0s) != len(base.elements):
+        raise DistributedSynthesisError("high-pass impedance count mismatch")
+    nodes = _highpass_nodes(base)
+    series_index = 0
+    stubs: list[MicrostripStubElement] = []
+    for index, (element, z0) in enumerate(
+        zip(base.elements, z0s, strict=True), start=1
+    ):
+        line = design_microstrip(z0, substrate, spec.cutoff_hz)
+        length_m = (
+            _HP_STUB_ANGLE_DEG
+            / 360.0
+            * _C0
+            / (spec.cutoff_hz * math.sqrt(line.eeff))
+        )
+        if element.role == ElementRole.SERIES:
+            node_a = nodes[series_index]
+            node_b = nodes[series_index + 1]
+            series_index += 1
+            stub_kind = MicrostripStubKind.OPEN
+        else:
+            node_a = nodes[series_index]
+            node_b = base.ground
+            stub_kind = MicrostripStubKind.SHORT
+        stubs.append(
+            MicrostripStubElement(
+                id=f"ST{index}",
+                z0_ohm=line.z0_ohm,
+                length_m=length_m,
+                eeff=line.eeff,
+                stub_kind=stub_kind,
+                node_a=node_a,
+                node_b=node_b,
+                role=element.role,
+                loss_db_per_m=line.loss_db_per_m,
+                substrate=substrate.name,
+                width_mm=line.width_mm,
+                angle_deg=_HP_STUB_ANGLE_DEG,
+                er=substrate.er,
+                height_mm=substrate.h_mm,
+            )
+        )
+    return Circuit(
+        elements=list(stubs),
+        port_in=base.port_in,
+        port_out=base.port_out,
+        ground=base.ground,
+        topology_id=base.topology_id,
+        meta={
+            **base.meta,
+            "realization": "microstrip_series_shunt_stub_prototype",
+            "substrate": substrate.name,
+        },
+        output_transformer_ratio=base.output_transformer_ratio,
+        output_balun=None,
+    )
+
+
+def design_distributed_highpass(
+    spec: FilterSpec,
+    substrate: Substrate | str = "FR4",
+    *,
+    z0_min_ohm: float = 10.0,
+    z0_max_ohm: float = 250.0,
+) -> DistributedDesign:
+    """Fit an ideal TEM series/shunt-stub high-pass filter to a lumped HP.
+
+    The prototype uses λ/8 series-open and shunt-short stubs at the cutoff.
+    Stub impedances are numerically fitted to the lumped high-pass response.
+    Series stubs are not directly realizable in microstrip; use Kuroda,
+    coplanar/slotline or EM before fabrication.
+    """
+    from scipy.optimize import least_squares
+
+    sub = find_substrate(substrate) if isinstance(substrate, str) else substrate
+    validate_spec(spec)
+    if spec.response != FilterResponse.HIGH_PASS:
+        raise DistributedSynthesisError(
+            "distributed high-pass synthesis requires a high-pass spec"
+        )
+    if spec.family not in SUPPORTED_FAMILIES:
+        raise DistributedSynthesisError(
+            "distributed high-pass supports Butterworth and Chebyshev-I"
+        )
+    if spec.order > MAX_ORDER:
+        raise DistributedSynthesisError(
+            f"distributed high-pass supports order <= {MAX_ORDER}"
+        )
+    if sub.er < 1.0 or sub.h_mm <= 0.0:
+        raise DistributedSynthesisError("invalid substrate")
+    if z0_min_ohm <= 0.0 or z0_max_ohm <= z0_min_ohm:
+        raise DistributedSynthesisError("require 0 < z0_min_ohm < z0_max_ohm")
+
+    base = synthesize(spec).circuit
+    initial = [
+        min(max(value, z0_min_ohm), z0_max_ohm)
+        for value in _highpass_impedances(base, spec.cutoff_hz)
+    ]
+    sweep = SweepConfig(
+        f_start_hz=spec.cutoff_hz / 20.0,
+        f_stop_hz=2.5 * spec.cutoff_hz,
+        n_points=400,
+        spacing=SweepSpacing.LOGARITHMIC,
+    )
+    frequencies = sweep.frequencies_hz()
+    target_db = 20.0 * np.log10(
+        np.maximum(
+            np.abs(analyze_circuit(base, sweep, backend="abcd").s21),
+            1e-15,
+        )
+    )
+    weights = np.where(frequencies >= spec.cutoff_hz, 5.0, 1.0)
+
+    def residual(values: np.ndarray) -> np.ndarray:
+        trial = _highpass_circuit(
+            base, spec, sub, np.asarray(values, dtype=float).tolist()
+        )
+        response = 20.0 * np.log10(
+            np.maximum(
+                np.abs(analyze_circuit(trial, sweep, backend="abcd").s21),
+                1e-15,
+            )
+        )
+        return np.asarray((response - target_db) * weights, dtype=float)
+
+    solution = least_squares(
+        residual,
+        np.asarray(initial, dtype=float),
+        bounds=(z0_min_ohm, z0_max_ohm),
+        max_nfev=1200,
+        xtol=1e-8,
+        ftol=1e-8,
+        gtol=1e-8,
+    )
+    if not solution.success:
+        raise DistributedSynthesisError(
+            f"distributed high-pass fit failed: {solution.message}"
+        )
+    z0s = np.asarray(solution.x, dtype=float).tolist()
+    circuit = _highpass_circuit(base, spec, sub, z0s)
+    response_db = 20.0 * np.log10(
+        np.maximum(
+            np.abs(analyze_circuit(circuit, sweep, backend="abcd").s21),
+            1e-15,
+        )
+    )
+    passband = (frequencies >= spec.cutoff_hz) & (
+        frequencies <= 2.0 * spec.cutoff_hz
+    )
+    stopband = frequencies <= 0.9 * spec.cutoff_hz
+    passband_error = float(
+        np.max(np.abs(response_db[passband] - target_db[passband]))
+    )
+    stopband_penalty = float(
+        np.max(response_db[stopband] - target_db[stopband])
+    )
+    if (
+        passband_error > _MAX_HP_PASSBAND_ERROR_DB
+        or stopband_penalty > _MAX_HP_STOPBAND_PENALTY_DB
+    ):
+        raise DistributedSynthesisError(
+            "distributed high-pass fit rejected: "
+            f"passband error {passband_error:.2f} dB "
+            f"(max {_MAX_HP_PASSBAND_ERROR_DB:g}), "
+            f"stopband penalty {stopband_penalty:.2f} dB "
+            f"(max {_MAX_HP_STOPBAND_PENALTY_DB:g}); "
+            "widen the Z0 range, reduce the order or use a lumped design"
+        )
+
+    warnings = [
+        "Ideal TEM series/shunt stub prototype: series stubs are not directly "
+        "realizable in microstrip. Use Kuroda/coplanar/slotline and EM "
+        "validation before fabrication.",
+        "No bends, tees, dispersion, radiation, coupling or hardware "
+        "validation.",
+        "Stub Z0 values are numerically fitted to the lumped high-pass "
+        "prototype; the fit is accepted only inside the pass/stop gates.",
+    ]
+    for index, element in enumerate(circuit.elements, start=1):
+        if not isinstance(element, MicrostripStubElement):
+            continue
+        if element.width_mm < 0.15:
+            warnings.append(
+                f"ST{index}: narrow trace ({element.width_mm:.3f} mm); "
+                "verify fabrication tolerance"
+            )
+        elif element.width_mm > 20.0:
+            warnings.append(
+                f"ST{index}: very wide trace ({element.width_mm:.2f} mm); "
+                "check the substrate/connector transition"
+            )
+    circuit.meta["electrical_length_deg"] = _HP_STUB_ANGLE_DEG
+    circuit.meta["z0_ohm"] = z0s
+    circuit.meta["optimized"] = True
+    return DistributedDesign(
+        spec=spec,
+        circuit=circuit,
+        substrate=sub,
+        electrical_length_deg=_HP_STUB_ANGLE_DEG,
+        warnings=tuple(warnings),
+        meta={
+            "z0_ohm": z0s,
+            "angles_deg": [_HP_STUB_ANGLE_DEG] * len(z0s),
+            "approximation": "numerically fitted series/shunt stub high-pass TEM",
+            "confidence": "experimental",
+            "optimized": True,
+            "passband_error_db": passband_error,
+            "stopband_penalty_db": stopband_penalty,
+        },
+        optimized=True,
+    )
+
+
 def design_distributed_lowpass(
     spec: FilterSpec,
     substrate: Substrate | str = "FR4",
@@ -355,5 +611,6 @@ __all__ = [
     "MAX_ORDER",
     "OPTIMIZE_MIN_ORDER",
     "SUPPORTED_FAMILIES",
+    "design_distributed_highpass",
     "design_distributed_lowpass",
 ]

@@ -56,3 +56,5 @@
 - [ADR-051](ADR-051-cavity-coupling-matrix.md) — all-pole cavity coupling-matrix electrical model and external-Q table
 - [ADR-052](ADR-052-coaxial-cavity-geometry.md) — first-order coaxial cavity geometry, tuning gap and unloaded-Q estimate
 - [ADR-053](ADR-053-cavity-calibration-tables.md) — coupling calibration from user-supplied EM/VNA tables
+- [ADR-054](ADR-054-four-port-asymmetry-metrics.md) — 4-port asymmetry, CMRR and mode-conversion metrics
+- [ADR-055](ADR-055-distributed-highpass-stubs.md) — distributed high-pass series/shunt-stub prototype

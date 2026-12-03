@@ -672,7 +672,7 @@ class SchematicPanel(QWidget):
             lead_r.setPen(pen)
             group.track(lead_l)
             group.track(lead_r)
-        elif isinstance(el, MicrostripLineElement):
+        elif isinstance(el, (MicrostripLineElement, MicrostripStubElement)):
             for dy in (-4.0, 4.0):
                 rail = QGraphicsLineItem(left_end, y + dy, right_start, y + dy)
                 rail.setPen(pen)

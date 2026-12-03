@@ -8,7 +8,11 @@ import numpy as np
 import pytest
 
 from filterdesk.__main__ import main
-from filterdesk.analysis.four_port import FourPortError, mixed_mode_4port
+from filterdesk.analysis.four_port import (
+    FourPortError,
+    four_port_metrics,
+    mixed_mode_4port,
+)
 
 
 def _thru_pairs() -> np.ndarray:
@@ -75,9 +79,28 @@ def test_validation(s, freq, z0: float, message: str) -> None:
         mixed_mode_4port(s, freq, z0_ohm=z0)
 
 
+def test_metrics_ideal_and_asymmetric() -> None:
+    ideal = four_port_metrics(_thru_pairs(), [100e6])
+    assert ideal.differential_il_db[0] == pytest.approx(0.0, abs=1e-12)
+    assert ideal.amplitude_imbalance_db[0] == pytest.approx(0.0)
+    assert ideal.phase_imbalance_deg[0] == pytest.approx(0.0)
+    assert ideal.cmrr_db[0] == pytest.approx(300.0)
+    assert ideal.summary()
+    assert ideal.to_mapping()["worst"]["worst_cmrr_db"] == pytest.approx(300.0)
+
+    s = np.zeros((1, 4, 4), dtype=complex)
+    s[0, 2, 0] = 0.9
+    s[0, 3, 0] = 0.8 * np.exp(1j * np.radians(175.0))
+    metrics = four_port_metrics(s, [100e6])
+    assert metrics.amplitude_imbalance_db[0] == pytest.approx(1.02305, abs=1e-4)
+    assert metrics.phase_imbalance_deg[0] == pytest.approx(5.0, abs=1e-9)
+    assert metrics.cmrr_db[0] == pytest.approx(22.703, abs=0.01)
+    assert metrics.differential_il_db[0] > 1.0
+
+
 def test_cli_mixed_mode_json(tmp_path, capsys: pytest.CaptureFixture[str]) -> None:
     values = [100e6]
-    for row in np.eye(4).reshape(-1):
+    for row in _thru_pairs().reshape(-1):
         values.extend((float(row.real), float(row.imag)))
     path = tmp_path / "device.s4p"
     path.write_text(
@@ -91,6 +114,7 @@ def test_cli_mixed_mode_json(tmp_path, capsys: pytest.CaptureFixture[str]) -> No
     assert payload["z0_common_ohm"] == pytest.approx(25.0)
     assert payload["frequency_hz"] == pytest.approx([100e6])
     assert len(payload["sdd"]) == 1
+    assert payload["metrics"]["worst"]["worst_cmrr_db"] == pytest.approx(300.0)
 
 
 
@@ -105,8 +129,12 @@ def test_mixed_mode_csv_and_json_export() -> None:
     )
     assert ",0.000000" in csv_text
 
-    payload = json.loads(mixed_mode_json(report, source="device.s4p"))
+    metrics = four_port_metrics(_thru_pairs(), [100e6])
+    payload = json.loads(
+        mixed_mode_json(report, source="device.s4p", metrics=metrics)
+    )
     assert payload["n_ports"] == 4
+    assert payload["metrics"]["worst"]["worst_cmrr_db"] == pytest.approx(300.0)
     assert payload["n_points"] == 1
     assert payload["source"] == "device.s4p"
     assert payload["z0_diff_ohm"] == pytest.approx(100.0)

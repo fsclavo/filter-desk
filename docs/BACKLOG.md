@@ -10,7 +10,7 @@ count or release changes.
 [v0.87.0](https://github.com/fsclavo/filter-desk/releases/tag/v0.87.0) ·
 **Next:** TBD (backlog-driven).
 
-**Verification:** local suite **1536 passed**, 5 skipped (ngspice/Qucs-S
+**Verification:** local suite **1547 passed**, 5 skipped (ngspice/Qucs-S
 unavailable). CI matrix: Linux/Windows 3.12 + Linux 3.13.
 Main CI: https://github.com/fsclavo/filter-desk/actions/workflows/test.yml
 Release workflow: https://github.com/fsclavo/filter-desk/actions/runs/46923911955
@@ -25,11 +25,11 @@ Legend: **P0** blocks release/correctness · **P1** completes a shipped feature 
 - **Design** — filter-only workflow: Synthesize + Analyze, Band filter wizard,
   Snap to E-series, Apply parasitics/Q, Monte-Carlo, Scale response, Optimize to limits,
   Component sensitivity, Parameter sweep, Check spec compliance, Tune to VNA,
-  **Distributed microstrip realization**, **Coupled-line BPF**, **Cavity
-  filter**, Component submenu.
+  **Distributed microstrip realization (LP/HP)**, **Coupled-line BPF**,
+  **Cavity filter**, Component submenu.
 - **Tools** — independent calculators: Matching network, Attenuator pad, Coil
   calculator, **Transformer / balun / unun**, Microstrip line, **Circulator /
-  isolator**.
+  isolator**, **4-port mixed-mode + asymmetry**.
 - **File** — project/Touchstone/NanoVNA import and exports: BOM, SPICE,
   LTspice, Qucs, CSV and Smith chart; **Open example** and **Recent projects**
   for the last ten files.
@@ -1229,7 +1229,7 @@ Legend: **P0** blocks release/correctness · **P1** completes a shipped feature 
         in the covered module makes at least one property fail; the suite stays
         within the current CI time budget.
       - 2026-12-02: added `tests/unit/test_properties_io.py` (5 properties,
-        100 examples each; project round-trip at 30). Full suite 1536 passed,
+        100 examples each; project round-trip at 30). Full suite 1547 passed,
         5 skipped.
 
 - [x] **Expand mutation-testing scope:** add I/O/parsing and numerical modules
@@ -1365,11 +1365,15 @@ Legend: **P0** blocks release/correctness · **P1** completes a shipped feature 
       dimensions or claim validation. (L)
 - [x] **Ruthroff 1:4 SPICE:** single bootstrap TEM line, floating load and
       ngspice low-frequency check.
-- [ ] **Asymmetric 4-port/EM:** full cross-mode and 4-port behavior remain
-      future work. (L)
+- [x] **4-port asymmetry metrics (phase 1):** amplitude/phase imbalance,
+      CMRR, mode conversion and differential IL/RL from `.s4p` data, with a
+      CLI summary and GUI Asymmetry tab (ADR-054).
+- [ ] **Asymmetric 4-port physical/EM model (phase 2):** physical device model
+      and EM/VNA validation remain future work. (L)
       - 2026-10-29 v0.30.0: added the `.s4p` mixed-mode transform and CLI
-        (`Sdd/Sdc/Scd/Scc`); v0.31.0 adds the GUI import/table. A physical
-        asymmetric/EM device model remains future work.
+        (`Sdd/Sdc/Scd/Scc`); v0.31.0 adds the GUI import/table.
+      - 2026-12-03: asymmetry/mode-conversion metrics landed; no physical
+        asymmetric model yet.
 - [x] **Distributed netlist v1:** line/stub elements are integrated into the
       domain, ABCD/skrf, project v2, BOM and an experimental order-1–3 LP
       synthesis. Full response coverage, higher orders, stub-only/Kuroda
@@ -1508,9 +1512,12 @@ Legend: **P0** blocks release/correctness · **P1** completes a shipped feature 
       pending.
 - [x] **Routed edge-coupled layout:** staggered parallel half-wave lines with
       per-section gaps, DRC/Gerber/drill export, GUI/CLI and ADR-050.
-- [ ] **Distributed synthesis depth:** all-response distributed design,
-      stub-only/Kuroda topologies, hairpin/interdigital layout, step
-      discontinuities and hardware validation. (L)
+- [x] **Distributed high-pass stub synthesis (phase 1):** λ/8 series-open /
+      shunt-short stub prototype fitted to the lumped HP, with ABCD/skrf/SPICE
+      checks and CLI/GUI support (ADR-055).
+- [ ] **Distributed synthesis depth (phase 2):** all-response distributed
+      design, Kuroda/microstrip series-stub realization, step discontinuities,
+      hairpin/interdigital layout and hardware validation. (L)
       - 2026-10-28 spike: shunt-only unit-element/stub topologies reproduce a
         low-order BP passband numerically but not the stopband; HP/BS fail
         because they require series stubs (Kuroda) or coupled lines. Do not ship
@@ -1518,6 +1525,8 @@ Legend: **P0** blocks release/correctness · **P1** completes a shipped feature 
       - 2026-10-28: deferred. The analytic lambda/4 shunt-stub BP also failed the
         stopband gate (lower selectivity than the lumped BP); IL limits do not
         fix it. Revisit only with coupled-line or lambda/2 resonator synthesis.
+      - 2026-12-03: series-stub support and a validated HP stub prototype landed;
+        microstrip/Kuroda realization and EM/hardware validation remain.
 
 - [x] Confirm the estimated FT114/FT140-31 AL values and add more 31/52/61 core
       sizes with vendor-consistent material data. (M)
