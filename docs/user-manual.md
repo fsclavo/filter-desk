@@ -289,12 +289,11 @@ for the equivalent CLI workflow and an **Open example** button.
 **Design → Guided build…** opens the same dialog on the **Build guides**
 section. These are construction-oriented:
 
-- **40 m transmitter low-pass** — loads a Chebyshev-I LPF spec, then guides
-  through power, harmonics, Vpk/Ipk and the build sheet.
-- **40 m receiver preselector** — loads a 7.0–7.3 MHz BPF spec or opens the
-  built-in project.
-- **20 m receiver preselector** — loads a 14.0–14.35 MHz BPF spec with the
-  same loss/rejection/VNA workflow.
+- **80 m / 40 m / 20 m / 10 m transmitter low-pass** — loads the Chebyshev-I
+  LPF spec for that band, then guides through power, harmonics, Vpk/Ipk and
+  the build sheet. The 80 m guide can also open the bundled 100 W example.
+- **80 m / 40 m / 20 m receiver preselector** — loads the BPF spec for that
+  band or opens the bundled 40 m project, with loss/rejection/VNA checks.
 - **1:1 choke / 1:4 balun** — opens the transformer tool and summarizes core,
   winding and common-mode checks.
 - **2 m / 70 cm coax stub notch** — opens the coaxial-stub calculator and the

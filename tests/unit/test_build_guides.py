@@ -10,9 +10,13 @@ from filterdesk.io.build_sheet import write_build_sheet
 from filterdesk.services.bands import BandKind, band_preset_spec, find_band
 from filterdesk.services.build_guides import (
     GUIDE_2M_DIPLEXER,
+    GUIDE_10M_LPF,
     GUIDE_20M_BPF,
+    GUIDE_20M_LPF,
     GUIDE_40M_BPF,
     GUIDE_40M_LPF,
+    GUIDE_80M_BPF,
+    GUIDE_80M_LPF,
     build_guide_note,
     diplexer_guide_note,
     guide_for_spec,
@@ -34,7 +38,23 @@ def test_guide_for_spec_maps_common_ham_bands() -> None:
         is GUIDE_20M_BPF
     )
     assert (
+        guide_for_spec(band_preset_spec(find_band("80 m"), BandKind.LPF))
+        is GUIDE_80M_LPF
+    )
+    assert (
         guide_for_spec(band_preset_spec(find_band("20 m"), BandKind.LPF))
+        is GUIDE_20M_LPF
+    )
+    assert (
+        guide_for_spec(band_preset_spec(find_band("10 m"), BandKind.LPF))
+        is GUIDE_10M_LPF
+    )
+    assert (
+        guide_for_spec(band_preset_spec(find_band("80 m"), BandKind.BPF))
+        is GUIDE_80M_BPF
+    )
+    assert (
+        guide_for_spec(band_preset_spec(find_band("30 m"), BandKind.LPF))
         is None
     )
 
@@ -58,7 +78,7 @@ def test_build_guide_note_is_optional() -> None:
     assert build_guide_note(None) is None
     assert (
         build_guide_note(
-            band_preset_spec(find_band("20 m"), BandKind.LPF)
+            band_preset_spec(find_band("30 m"), BandKind.LPF)
         )
         is None
     )

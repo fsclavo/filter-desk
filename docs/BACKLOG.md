@@ -1580,9 +1580,9 @@ tracked under P1 so it does not block a software release.
 
 - [x] Bilingual **Help → Tutorials…** dialog with 40 m RX, 80 m TX LPF and
       2 m diplexer/VNA walkthroughs.
-- [x] **Design → Guided build…** section with construction guides: 40 m TX
-      LPF, 40/20 m RX BPF, 1:1 choke/1:4 balun, 2 m/70 cm coax stub and 2 m
-      LPF+HPF diplexer. Guides can load a specification, open an example or
+- [x] **Design → Guided build…** section with construction guides: 80/40/20/10
+      m TX LPF, 80/40/20 m RX BPF, 1:1 choke/1:4 balun, 2 m/70 cm coax stub and
+      2 m LPF+HPF diplexer. Guides can load a specification, open an example or
       open the matching tool, and export the build sheet when available.
 - [x] Build sheets link back to the matching guide (filter specs and the 2 m
       diplexer) with a **Build guide** note.

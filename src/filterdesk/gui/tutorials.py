@@ -182,7 +182,126 @@ cruce. La comparación de 2 puertos no es una medición de VNA de N puertos.</p>
 )
 
 
+def _tx_lpf_guide(
+    band_name: str,
+    *,
+    example: str | None = None,
+) -> BuildGuide:
+    band = find_band(band_name)
+    low_mhz = band.low_hz / 1e6
+    high_mhz = band.high_hz / 1e6
+    low_es = f"{low_mhz:.2f}".replace(".", ",")
+    high_es = f"{high_mhz:.2f}".replace(".", ",")
+    band_key = band_name.replace(" ", "")
+    return BuildGuide(
+        title=f"{band_name} transmitter low-pass",
+        title_es=f"Paso-bajo de transmisión {band_name}",
+        spec=band_preset_spec(band, BandKind.LPF),
+        example=example,
+        html=f"""
+<h2>{band_name} transmitter low-pass</h2>
+<p>Design and build a low-pass filter for a {band_name} transmitter or QRP
+rig ({low_mhz:.2f}–{high_mhz:.2f} MHz).</p>
+<ol>
+<li>Press <b>Load specification</b> to fill the design panel with a
+Chebyshev-I LPF and synthesize it.</li>
+<li>Set <b>TX Power</b> to the actual carrier power (for example 5 W or
+100 W).</li>
+<li>Open the <b>Harmonics</b> dock and check 2f/3f rejection.</li>
+<li>Inspect <b>Vpk/Ipk</b> and choose capacitor voltage and inductor current
+ratings with margin.</li>
+<li>Snap to <b>E24/E48</b>, inspect the degradation, then export the
+<b>build sheet/BOM</b>.</li>
+<li>Wind the toroids, keep the input/output apart, and measure S21/S11 with a
+VNA before connecting a transmitter.</li>
+</ol>
+<p><b>Check:</b> harmonic rejection, capacitor voltage, core saturation and
+power dissipation. The model is linear and frequency-domain; it does not
+validate thermal rise or saturation.</p>
+""",
+        html_es=f"""
+<h2>Paso-bajo de transmisión {band_name}</h2>
+<p>Diseñar y construir un filtro pasa-bajos para un transmisor o equipo QRP
+de {band_name} ({low_es}–{high_es} MHz).</p>
+<ol>
+<li>Pulsar <b>Cargar especificación</b> para completar el panel con un LPF
+Chebyshev-I y sintetizarlo.</li>
+<li>Poner <b>TX Power</b> en la potencia real de portadora (por ejemplo 5 W o
+100 W).</li>
+<li>Abrir el dock <b>Harmonics</b> y revisar el rechazo de 2f/3f.</li>
+<li>Revisar <b>Vpk/Ipk</b> y elegir tensión de capacitores y corriente de
+inductores con margen.</li>
+<li>Ajustar a <b>E24/E48</b>, revisar la degradación y exportar la
+<b>hoja de montaje/BOM</b>.</li>
+<li>Bobinar los toroides, separar entrada y salida, y medir S21/S11 con VNA
+antes de conectar un transmisor.</li>
+</ol>
+<p><b>Verificar:</b> rechazo de armónicos, tensión de capacitores, saturación
+del núcleo y disipación. El modelo es lineal y en frecuencia; no valida
+térmica ni saturación.</p>
+""",
+        commands=(
+            f"filterdesk analyze --band {band_key} --band-kind lpf "
+            f"--power 100 --harmonics --export-build-sheet tx{band_key}.md",
+        ),
+    )
+
+
+def _rx_bpf_guide(band_name: str) -> BuildGuide:
+    band = find_band(band_name)
+    low_mhz = band.low_hz / 1e6
+    high_mhz = band.high_hz / 1e6
+    low_es = f"{low_mhz:.2f}".replace(".", ",")
+    high_es = f"{high_mhz:.2f}".replace(".", ",")
+    band_key = band_name.replace(" ", "")
+    return BuildGuide(
+        title=f"{band_name} receiver preselector",
+        title_es=f"Preselector de recepción {band_name}",
+        spec=band_preset_spec(band, BandKind.BPF),
+        html=f"""
+<h2>{band_name} receiver preselector</h2>
+<p>Build a band-pass preselector for the {band_name} amateur band
+({low_mhz:.2f}–{high_mhz:.2f} MHz).</p>
+<ol>
+<li>Press <b>Load specification</b> for a Chebyshev-I BPF.</li>
+<li>Check passband insertion loss and input return loss in the
+<b>Magnitude</b> plot.</li>
+<li>Snap to E24/E48 and prefer low-loss toroids or air-core coils.</li>
+<li>Export the <b>build sheet/BOM</b> and note the expected rejection outside
+the band.</li>
+<li>Measure S21/S11 with the VNA and compare against the simulated curve.</li>
+</ol>
+<p><b>Check:</b> passband loss, return loss and rejection outside
+{low_mhz:.2f}–{high_mhz:.2f} MHz. A preselector should not overload the
+receiver front end.</p>
+""",
+        html_es=f"""
+<h2>Preselector de recepción {band_name}</h2>
+<p>Construir un preselector pasa-banda para la banda de {band_name}
+({low_es}–{high_es} MHz).</p>
+<ol>
+<li>Pulsar <b>Cargar especificación</b> para un BPF Chebyshev-I.</li>
+<li>Revisar pérdida en la banda de paso y adaptación de entrada en el gráfico
+<b>Magnitude</b>.</li>
+<li>Ajustar a E24/E48 y preferir toroides de bajas pérdidas o bobinas de
+aire.</li>
+<li>Exportar la <b>hoja de montaje/BOM</b> y anotar el rechazo esperado fuera
+de banda.</li>
+<li>Medir S21/S11 con el VNA y comparar con la curva simulada.</li>
+</ol>
+<p><b>Verificar:</b> pérdida en banda, adaptación y rechazo fuera de
+{low_es}–{high_es} MHz. Un preselector no debe sobrecargar la entrada del
+receptor.</p>
+""",
+        commands=(
+            f"filterdesk analyze --band {band_key} --band-kind bpf "
+            f"--export-build-sheet rx{band_key}.md",
+        ),
+    )
+
+
 BUILD_GUIDES: tuple[BuildGuide, ...] = (
+    _tx_lpf_guide("80 m", example="tx80m"),
     BuildGuide(
         title=GUIDE_40M_LPF.title,
         title_es=GUIDE_40M_LPF.title_es,
@@ -233,6 +352,9 @@ térmica ni saturación.</p>
             "--harmonics --export-build-sheet tx40m.md",
         ),
     ),
+    _tx_lpf_guide("20 m"),
+    _tx_lpf_guide("10 m"),
+    _rx_bpf_guide("80 m"),
     BuildGuide(
         title=GUIDE_40M_BPF.title,
         title_es=GUIDE_40M_BPF.title_es,

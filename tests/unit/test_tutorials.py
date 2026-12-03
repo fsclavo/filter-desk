@@ -12,7 +12,14 @@ from filterdesk.gui.tutorials import (
     TUTORIALS,
     TutorialDialog,
 )
-from filterdesk.services.build_guides import GUIDE_2M_DIPLEXER, GUIDE_20M_BPF
+from filterdesk.services.build_guides import (
+    GUIDE_2M_DIPLEXER,
+    GUIDE_10M_LPF,
+    GUIDE_20M_BPF,
+    GUIDE_20M_LPF,
+    GUIDE_80M_BPF,
+    GUIDE_80M_LPF,
+)
 from filterdesk.services.examples import (
     BUILTIN_EXAMPLES,
     get_example,
@@ -33,7 +40,7 @@ def test_tutorial_catalog_is_bilingual_and_complete() -> None:
 
 
 def test_build_guides_are_bilingual_and_actionable() -> None:
-    assert len(BUILD_GUIDES) >= 4
+    assert len(BUILD_GUIDES) >= 10
     assert len({guide.title for guide in BUILD_GUIDES}) == len(BUILD_GUIDES)
     for guide in BUILD_GUIDES:
         assert guide.title_es
@@ -43,6 +50,10 @@ def test_build_guides_are_bilingual_and_actionable() -> None:
     assert any(guide.spec is not None for guide in BUILD_GUIDES)
     assert any(guide.tool is not None for guide in BUILD_GUIDES)
     titles = {guide.title for guide in BUILD_GUIDES}
+    assert GUIDE_80M_LPF.title in titles
+    assert GUIDE_20M_LPF.title in titles
+    assert GUIDE_10M_LPF.title in titles
+    assert GUIDE_80M_BPF.title in titles
     assert GUIDE_20M_BPF.title in titles
     assert GUIDE_2M_DIPLEXER.title in titles
 
