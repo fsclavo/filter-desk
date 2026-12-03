@@ -1,0 +1,86 @@
+"""Links from a synthesized design to the in-app build guides.
+
+The guide content lives in the GUI; this small service only maps a filter
+specification to a guide title so the build sheet can point the builder to the
+right walkthrough without importing GUI code.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+from filterdesk.domain.enums import FilterResponse
+from filterdesk.domain.specs import FilterSpec
+
+
+@dataclass(frozen=True, slots=True)
+class BuildGuideLink:
+    title: str
+    title_es: str
+
+    def note(self) -> str:
+        return (
+            f"Build guide: Design → Guided build… → {self.title}. "
+            "Open the guide for construction and VNA checks."
+        )
+
+
+GUIDE_40M_LPF = BuildGuideLink(
+    "40 m transmitter low-pass",
+    "Paso-bajo de transmisión 40 m",
+)
+GUIDE_40M_BPF = BuildGuideLink(
+    "40 m receiver preselector",
+    "Preselector de recepción 40 m",
+)
+GUIDE_20M_BPF = BuildGuideLink(
+    "20 m receiver preselector",
+    "Preselector de recepción 20 m",
+)
+GUIDE_2M_DIPLEXER = BuildGuideLink(
+    "2 m LPF + HPF diplexer",
+    "Diplexer LPF + HPF de 2 m",
+)
+
+
+def guide_for_spec(spec: FilterSpec) -> BuildGuideLink | None:
+    """Return the build guide that matches a filter specification."""
+    if spec.response is FilterResponse.LOW_PASS:
+        cutoff = spec.cutoff_hz or 0.0
+        if 7.0e6 <= cutoff <= 8.5e6:
+            return GUIDE_40M_LPF
+        return None
+    if spec.response is FilterResponse.BAND_PASS:
+        center = spec.f_center_hz or 0.0
+        if 7.0e6 <= center <= 7.3e6:
+            return GUIDE_40M_BPF
+        if 14.0e6 <= center <= 14.35e6:
+            return GUIDE_20M_BPF
+    return None
+
+
+def build_guide_note(spec: FilterSpec | None) -> str | None:
+    """Return the build-sheet note for ``spec``, or ``None``."""
+    if spec is None:
+        return None
+    guide = guide_for_spec(spec)
+    return None if guide is None else guide.note()
+
+
+def diplexer_guide_note(low_hz: float, high_hz: float) -> str | None:
+    """Return the 2 m diplexer guide note when the cutoffs match that band."""
+    if 130e6 <= low_hz <= 160e6 and 130e6 <= high_hz <= 160e6:
+        return GUIDE_2M_DIPLEXER.note()
+    return None
+
+
+__all__ = [
+    "BuildGuideLink",
+    "GUIDE_20M_BPF",
+    "GUIDE_2M_DIPLEXER",
+    "GUIDE_40M_BPF",
+    "GUIDE_40M_LPF",
+    "build_guide_note",
+    "diplexer_guide_note",
+    "guide_for_spec",
+]

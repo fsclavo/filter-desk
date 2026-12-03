@@ -30,6 +30,7 @@ from filterdesk.domain.circuit import (
 )
 from filterdesk.domain.specs import FilterSpec
 from filterdesk.domain.units import format_engineering
+from filterdesk.services.build_guides import build_guide_note
 
 
 class BuildSheetError(ValueError):
@@ -1021,6 +1022,9 @@ def write_build_sheet(
             f"Practicality suggestion: {suggestion}"
             for suggestion in practicality.suggestions
         )
+    guide_note = build_guide_note(spec)
+    if guide_note is not None:
+        note_items.append(guide_note)
     suffix = target.suffix.lower()
     if suffix == ".csv":
         text = render_bom_csv(rows, columns=columns)

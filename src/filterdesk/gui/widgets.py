@@ -140,6 +140,7 @@ from filterdesk.services.bands import (
     BandKind,
     band_preset_spec,
 )
+from filterdesk.services.build_guides import diplexer_guide_note
 from filterdesk.services.compare import CompareError, compare_results
 from filterdesk.services.design_sweep import DesignSweepRow, SweepAxis
 from filterdesk.services.diplexer import (
@@ -5441,6 +5442,16 @@ class DiplexerDialog(QDialog):
         self._status.setText(status)
         return True
 
+    def _guide_note(self) -> str | None:
+        if self._design is None:
+            return None
+        config = getattr(self._design, "config", None)
+        low = getattr(config, "low_cutoff_hz", None)
+        high = getattr(config, "high_cutoff_hz", None)
+        if isinstance(low, (int, float)) and isinstance(high, (int, float)):
+            return diplexer_guide_note(float(low), float(high))
+        return None
+
     def export_report(self, path: str | Path) -> bool:
         if self._design is None:
             return False
@@ -5519,6 +5530,9 @@ class DiplexerDialog(QDialog):
         report = system_report(self._design)
         branches = [(branch.label, branch.circuit) for branch in report.branches]
         notes = list(report.notes)
+        guide_note = self._guide_note()
+        if guide_note is not None:
+            notes.append(guide_note)
         if self._snap_info is not None:
             notes.append(
                 "Component values snapped to "

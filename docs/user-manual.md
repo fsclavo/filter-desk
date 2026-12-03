@@ -293,10 +293,14 @@ section. These are construction-oriented:
   through power, harmonics, Vpk/Ipk and the build sheet.
 - **40 m receiver preselector** — loads a 7.0–7.3 MHz BPF spec or opens the
   built-in project.
+- **20 m receiver preselector** — loads a 14.0–14.35 MHz BPF spec with the
+  same loss/rejection/VNA workflow.
 - **1:1 choke / 1:4 balun** — opens the transformer tool and summarizes core,
   winding and common-mode checks.
 - **2 m / 70 cm coax stub notch** — opens the coaxial-stub calculator and the
   trimming/measurement workflow.
+- **2 m LPF + HPF diplexer** — opens the diplexer designer or the bundled
+  144/148 MHz project, with isolation/crossover checks.
 
 A guide can **Load specification**, **Open example**, **Open tool** and
 **Build sheet…** when applicable. The buttons are contextual: for example,
@@ -998,6 +1002,10 @@ The format follows the extension:
 - For microstrip circuits, the Markdown/HTML sheet adds **Practicality** notes:
   estimated board size, grounded via count, narrowest trace, warnings and
   alternatives. This is a construction guide, not a layout, DRC or EM result.
+- When the specification matches a known guide (40 m TX LPF, 40/20 m RX BPF,
+  etc.), the sheet adds a **Build guide** note pointing to
+  **Design → Guided build…**. The 2 m diplexer system build sheet does the
+  same for its guide.
 - `.md` / `.html` — printable build sheet with the specification summary, the
   BOM table (values, tolerance, parasitics, DCR/SRF, winding, peak V/I) and
   optional notes. Peak V/I are marked as worst-case over the stress sweep when

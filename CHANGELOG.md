@@ -8,11 +8,14 @@ scheme while the public CLI/GUI stabilizes.
 ### Added
 
 - **Design → Guided build…** adds ham-oriented construction guides to the
-  existing **Help → Tutorials…** dialog. Initial guides cover a 40 m
-  transmitter LPF, a 40 m receiver preselector, a 1:1 choke/1:4 balun and a
-  2 m/70 cm coax-stub notch. Each guide can load a specification, open an
-  example or open the matching tool, and export the build sheet when a
-  circuit is available.
+  existing **Help → Tutorials…** dialog. Guides cover a 40 m transmitter LPF,
+  40 m and 20 m receiver preselectors, a 1:1 choke/1:4 balun, a 2 m/70 cm
+  coax-stub notch and a 2 m LPF + HPF diplexer. Each guide can load a
+  specification, open an example or open the matching tool, and export the
+  build sheet when a circuit is available.
+- Filter build sheets now include a **Build guide** note when the
+  specification matches a known guide; the 2 m diplexer system build sheet
+  includes the same link.
 - All-shunt microstrip high-pass **order 5** using the exact Hong & Lancaster
   optimum-distributed 0.1 dB table (Chebyshev-I, equal ports): five shunt
   short stubs, four `2 theta_c` lines and an order-9 commensurate response.

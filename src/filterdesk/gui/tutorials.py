@@ -21,6 +21,12 @@ from PySide6.QtWidgets import (
 from filterdesk.domain.specs import FilterSpec
 from filterdesk.gui.i18n import Language, current_language, tr
 from filterdesk.services.bands import BandKind, band_preset_spec, find_band
+from filterdesk.services.build_guides import (
+    GUIDE_2M_DIPLEXER,
+    GUIDE_20M_BPF,
+    GUIDE_40M_BPF,
+    GUIDE_40M_LPF,
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -178,8 +184,8 @@ cruce. La comparación de 2 puertos no es una medición de VNA de N puertos.</p>
 
 BUILD_GUIDES: tuple[BuildGuide, ...] = (
     BuildGuide(
-        title="40 m transmitter low-pass",
-        title_es="Paso-bajo de transmisión 40 m",
+        title=GUIDE_40M_LPF.title,
+        title_es=GUIDE_40M_LPF.title_es,
         spec=band_preset_spec(find_band("40 m"), BandKind.LPF),
         html="""
 <h2>40 m transmitter low-pass</h2>
@@ -228,8 +234,8 @@ térmica ni saturación.</p>
         ),
     ),
     BuildGuide(
-        title="40 m receiver preselector",
-        title_es="Preselector de recepción 40 m",
+        title=GUIDE_40M_BPF.title,
+        title_es=GUIDE_40M_BPF.title_es,
         spec=band_preset_spec(find_band("40 m"), BandKind.BPF),
         example="rx40m",
         html="""
@@ -270,6 +276,91 @@ medir.</p>
         commands=(
             "filterdesk analyze --band 40m --band-kind bpf "
             "--export-build-sheet rx40m.md",
+        ),
+    ),
+    BuildGuide(
+        title=GUIDE_20M_BPF.title,
+        title_es=GUIDE_20M_BPF.title_es,
+        spec=band_preset_spec(find_band("20 m"), BandKind.BPF),
+        html="""
+<h2>20 m receiver preselector</h2>
+<p>Build a band-pass preselector for the 20 m amateur band.</p>
+<ol>
+<li>Press <b>Load specification</b> for a 14.0–14.35 MHz Chebyshev-I BPF.</li>
+<li>Check passband insertion loss and input return loss in the
+<b>Magnitude</b> plot.</li>
+<li>Snap to E24/E48 and prefer low-loss toroids or air-core coils.</li>
+<li>Export the <b>build sheet/BOM</b> and note the expected rejection outside
+the band.</li>
+<li>Measure S21/S11 with the VNA and compare against the simulated curve.</li>
+</ol>
+<p><b>Check:</b> passband loss, return loss and rejection outside
+14.0–14.35 MHz. A preselector should not overload the receiver front end.</p>
+""",
+        html_es="""
+<h2>Preselector de recepción 20 m</h2>
+<p>Construir un preselector pasa-banda para la banda de 20 m.</p>
+<ol>
+<li>Pulsar <b>Cargar especificación</b> para un BPF Chebyshev-I de
+14,0–14,35 MHz.</li>
+<li>Revisar pérdida en la banda de paso y adaptación de entrada en el gráfico
+<b>Magnitude</b>.</li>
+<li>Ajustar a E24/E48 y preferir toroides de bajas pérdidas o bobinas de
+aire.</li>
+<li>Exportar la <b>hoja de montaje/BOM</b> y anotar el rechazo esperado fuera
+de banda.</li>
+<li>Medir S21/S11 con el VNA y comparar con la curva simulada.</li>
+</ol>
+<p><b>Verificar:</b> pérdida en banda, adaptación y rechazo fuera de
+14,0–14,35 MHz. Un preselector no debe sobrecargar la entrada del
+receptor.</p>
+""",
+        commands=(
+            "filterdesk analyze --band 20m --band-kind bpf "
+            "--export-build-sheet rx20m.md",
+        ),
+    ),
+    BuildGuide(
+        title=GUIDE_2M_DIPLEXER.title,
+        title_es=GUIDE_2M_DIPLEXER.title_es,
+        example="diplexer2m",
+        tool="diplexer",
+        html="""
+<h2>2 m LPF + HPF diplexer</h2>
+<p>Split a 2 m antenna between a low and a high sub-band.</p>
+<ol>
+<li>Press <b>Open tool</b> for the diplexer designer or <b>Open example</b>
+to inspect the bundled 144/148 MHz project.</li>
+<li>Choose <b>LPF + HPF</b>, set the cutoffs and design both branches.</li>
+<li>Check insertion loss, return loss, isolation and crossover in the
+<b>Magnitude</b> plot and metrics table.</li>
+<li>Export the <b>.s3p</b> and the combined build sheet/BOM.</li>
+<li>Measure common→low and common→high with the VNA, terminating the unused
+port in 50 Ω.</li>
+</ol>
+<p><b>Check:</b> branch insertion loss/return loss, isolation and crossover.
+The 2-port VNA comparison is not a true 3-port measurement.</p>
+""",
+        html_es="""
+<h2>Diplexer LPF + HPF de 2 m</h2>
+<p>Dividir una antena de 2 m entre una sub-banda baja y una alta.</p>
+<ol>
+<li>Pulsar <b>Abrir herramienta</b> para el diseñador de diplexores o
+<b>Abrir ejemplo</b> para ver el proyecto 144/148 MHz incluido.</li>
+<li>Elegir <b>LPF + HPF</b>, definir los cortes y diseñar ambas ramas.</li>
+<li>Revisar pérdida de inserción, adaptación, aislamiento y cruce en el gráfico
+<b>Magnitude</b> y la tabla de métricas.</li>
+<li>Exportar el <b>.s3p</b> y la hoja de montaje/BOM combinada.</li>
+<li>Medir común→baja y común→alta con el VNA, terminando el puerto no usado en
+50 Ω.</li>
+</ol>
+<p><b>Verificar:</b> pérdida/adaptación por rama, aislamiento y cruce. La
+comparación de 2 puertos no es una medición real de 3 puertos.</p>
+""",
+        commands=(
+            "filterdesk diplexer --low-cutoff 144M --high-cutoff 148M "
+            "--order 5 --ripple 0.1 --f-start 100M --f-stop 200M "
+            "--output diplexer.s3p --export-build-sheet diplexer_bom.md",
         ),
     ),
     BuildGuide(

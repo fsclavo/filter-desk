@@ -2435,6 +2435,8 @@ class MainWindow(QMainWindow):
             self._run_transformer()
         elif tool == "coax_stub":
             self._run_coax_stub()
+        elif tool == "diplexer":
+            self._run_diplexer()
         elif tool == "distributed":
             self._run_distributed()
 

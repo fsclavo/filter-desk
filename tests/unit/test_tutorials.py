@@ -12,6 +12,7 @@ from filterdesk.gui.tutorials import (
     TUTORIALS,
     TutorialDialog,
 )
+from filterdesk.services.build_guides import GUIDE_2M_DIPLEXER, GUIDE_20M_BPF
 from filterdesk.services.examples import (
     BUILTIN_EXAMPLES,
     get_example,
@@ -41,6 +42,9 @@ def test_build_guides_are_bilingual_and_actionable() -> None:
         assert guide.spec is not None or guide.example is not None or guide.tool
     assert any(guide.spec is not None for guide in BUILD_GUIDES)
     assert any(guide.tool is not None for guide in BUILD_GUIDES)
+    titles = {guide.title for guide in BUILD_GUIDES}
+    assert GUIDE_20M_BPF.title in titles
+    assert GUIDE_2M_DIPLEXER.title in titles
 
 
 def test_build_guide_dialog_loads_specification() -> None:
@@ -146,6 +150,22 @@ def test_main_window_loads_guide_spec(monkeypatch: pytest.MonkeyPatch) -> None:
     window._load_guide_spec(spec)
     assert window._session.spec == spec
     assert window._session.circuit is not None
+    window.close()
+    assert app is not None
+
+
+def test_main_window_opens_diplexer_guide_tool(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from filterdesk.gui import main_window as mw
+    from filterdesk.services.session import DesignSession
+
+    app = QApplication.instance() or QApplication([])
+    window = mw.MainWindow(DesignSession(), auto_run=False)
+    opened: list[bool] = []
+    monkeypatch.setattr(window, "_run_diplexer", lambda: opened.append(True))
+    window._open_guide_tool("diplexer")
+    assert opened == [True]
     window.close()
     assert app is not None
 

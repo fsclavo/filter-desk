@@ -10,7 +10,7 @@ count or release changes.
 [v0.87.1](https://github.com/fsclavo/filter-desk/releases/tag/v0.87.1) ·
 **Next:** TBD (backlog-driven).
 
-**Verification:** local suite **1570 passed**, 5 skipped (ngspice/Qucs-S
+**Verification:** local suite **1576 passed**, 5 skipped (ngspice/Qucs-S
 unavailable). CI matrix: Linux/Windows 3.12 + Linux 3.13.
 Main CI: https://github.com/fsclavo/filter-desk/actions/workflows/test.yml
 Release workflow: https://github.com/fsclavo/filter-desk/actions/runs/47134036133
@@ -1237,7 +1237,7 @@ tracked under P1 so it does not block a software release.
         in the covered module makes at least one property fail; the suite stays
         within the current CI time budget.
       - 2026-12-02: added `tests/unit/test_properties_io.py` (5 properties,
-        100 examples each; project round-trip at 30). Full suite 1570 passed,
+        100 examples each; project round-trip at 30). Full suite 1576 passed,
         5 skipped.
 
 - [x] **Expand mutation-testing scope:** add I/O/parsing and numerical modules
@@ -1581,9 +1581,11 @@ tracked under P1 so it does not block a software release.
 - [x] Bilingual **Help → Tutorials…** dialog with 40 m RX, 80 m TX LPF and
       2 m diplexer/VNA walkthroughs.
 - [x] **Design → Guided build…** section with construction guides: 40 m TX
-      LPF, 40 m RX BPF, 1:1 choke/1:4 balun and 2 m/70 cm coax stub. Guides can
-      load a specification, open an example or open the matching tool, and
-      export the build sheet when a circuit is available.
+      LPF, 40/20 m RX BPF, 1:1 choke/1:4 balun, 2 m/70 cm coax stub and 2 m
+      LPF+HPF diplexer. Guides can load a specification, open an example or
+      open the matching tool, and export the build sheet when available.
+- [x] Build sheets link back to the matching guide (filter specs and the 2 m
+      diplexer) with a **Build guide** note.
 - [x] Copyable CLI commands per tutorial.
 - [x] Ready-to-open example projects with **Open example**.
 - [x] **File → Open example** submenu with bilingual titles.
