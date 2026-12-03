@@ -58,7 +58,9 @@ dispersion/discontinuities/radiation, and no hardware validation yet.
 - CLI JSON/Touchstone and invalid-request handling;
 - an order-3 all-shunt microstrip realization (`--realization shunt`) with
   only series lines and shunt short stubs, passband error <= 2 dB, >= 20 dB
-  stopband attenuation at `0.5 f_c`, and a <= 25 dB stopband penalty.
+  stopband attenuation at `0.5 f_c`, and a <= 25 dB stopband penalty;
+- the dialog realization selector and background worker path
+  (`test_distributed_gui.py`).
 
 The series-stub HP design is an **ideal TEM stub prototype**. The all-shunt
 variant is a numerical fit in the Kuroda-style topology, not the symbolic

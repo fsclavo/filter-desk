@@ -406,6 +406,19 @@ _ES.update(
         "Confidence": "Confianza",
         "Substrate": "Sustrato",
         "Electrical length (deg)": "Longitud eléctrica (grados)",
+        "Realization": "Realización",
+        "Stepped impedance (microstrip)": "Impedancia escalonada (microstrip)",
+        "Series stubs (ideal TEM)": "Stubs en serie (TEM ideal)",
+        "All-shunt microstrip (order 3)": "Microstrip todo-shunt (orden 3)",
+        "Fitting all-shunt microstrip prototype…": (
+            "Ajustando prototipo microstrip todo-shunt…"
+        ),
+        "Press Compute to fit the all-shunt prototype.": (
+            "Pulsa Calcular para ajustar el prototipo todo-shunt."
+        ),
+        "Please wait for the fit to finish.": (
+            "Espera a que termine el ajuste."
+        ),
         "Minimum Z0 (Ohm)": "Z0 mínima (Ohm)",
         "Maximum Z0 (Ohm)": "Z0 máxima (Ohm)",
         "Preview": "Vista previa",

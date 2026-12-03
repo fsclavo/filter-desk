@@ -118,6 +118,10 @@ from filterdesk.gui.i18n import family_label, tr
 from filterdesk.gui.panels.schematic_view import SchematicPanel
 from filterdesk.gui.plot_axes import freq_plot
 from filterdesk.gui.report_pdf import write_system_report_pdf
+from filterdesk.gui.workers import (
+    DistributedDesignSignals,
+    start_distributed_design,
+)
 from filterdesk.io.build_sheet import write_multiplexer_build_sheet
 from filterdesk.io.coax_export import coax_notch_csv
 from filterdesk.io.mixed_mode_export import mixed_mode_csv, mixed_mode_json
@@ -3288,7 +3292,7 @@ class CoaxStubDialog(QDialog):
 
 
 class DistributedSynthesisDialog(QDialog):
-    """Convert the current low-pass spec into microstrip line sections."""
+    """Convert a low-pass or high-pass spec into a microstrip realization."""
 
     def __init__(self, spec: FilterSpec, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -3296,6 +3300,8 @@ class DistributedSynthesisDialog(QDialog):
         self._spec = spec
         self._substrates = list_substrates()
         self._design: DistributedDesign | None = None
+        self._busy = False
+        self._signals: DistributedDesignSignals | None = None
 
         self._substrate = QComboBox()
         for substrate in self._substrates:
@@ -3309,6 +3315,21 @@ class DistributedSynthesisDialog(QDialog):
         self._z_min.setText("10")
         self._z_max = EngineeringLineEdit()
         self._z_max.setText("250")
+        self._realization = QComboBox()
+        if spec.response == FilterResponse.LOW_PASS:
+            self._realization.addItem(
+                tr("Stepped impedance (microstrip)"), "lowpass"
+            )
+            self._realization.setEnabled(False)
+        elif spec.response == FilterResponse.HIGH_PASS:
+            self._realization.addItem(
+                tr("Series stubs (ideal TEM)"), "series"
+            )
+            self._realization.addItem(
+                tr("All-shunt microstrip (order 3)"), "shunt"
+            )
+            self._angle.setText("45")
+            self._angle.setEnabled(False)
         self._confidence = ConfidenceBadge(
             "distributed_hp"
             if spec.response == FilterResponse.HIGH_PASS
@@ -3323,26 +3344,33 @@ class DistributedSynthesisDialog(QDialog):
         form = QFormLayout(self)
         form.addRow(tr("Confidence"), self._confidence)
         form.addRow(tr("Substrate"), self._substrate)
+        form.addRow(tr("Realization"), self._realization)
         form.addRow(tr("Electrical length (deg)"), self._angle)
         form.addRow(tr("Minimum Z0 (Ohm)"), self._z_min)
         form.addRow(tr("Maximum Z0 (Ohm)"), self._z_max)
         form.addRow(tr("Preview"), self._preview)
 
+        self._compute_button = QPushButton(tr("Compute"))
+        self._compute_button.clicked.connect(self._recompute)
         buttons = QDialogButtonBox(
-            QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel
+            QDialogButtonBox.StandardButton.Ok
+            | QDialogButtonBox.StandardButton.Cancel
         )
         buttons.accepted.connect(self.accept)
         buttons.rejected.connect(self.reject)
+        buttons.addButton(
+            self._compute_button, QDialogButtonBox.ButtonRole.ActionRole
+        )
         form.addRow(buttons)
         self._buttons = buttons
 
-        self._substrate.currentIndexChanged.connect(self._recompute)
+        self._substrate.currentIndexChanged.connect(self._schedule_recompute)
         for field in (self._angle, self._z_min, self._z_max):
-            field.editingFinished.connect(self._recompute)
-        if self._spec.response == FilterResponse.HIGH_PASS:
-            self._angle.setText("45")
-            self._angle.setEnabled(False)
-        self._recompute()
+            field.editingFinished.connect(self._schedule_recompute)
+        self._realization.currentIndexChanged.connect(
+            self._on_realization_changed
+        )
+        self._on_realization_changed()
 
     def selected_substrate(self) -> Substrate:
         return self._substrates[self._substrate.currentIndex()]
@@ -3351,38 +3379,68 @@ class DistributedSynthesisDialog(QDialog):
         return self._design
 
     def accept(self) -> None:
-        if self._design is None:
+        if self._design is None or self._busy:
             return
         super().accept()
 
-    def _recompute(self) -> None:
-        try:
-            if self._spec.response == FilterResponse.LOW_PASS:
-                design = design_distributed_lowpass(
-                    self._spec,
-                    self.selected_substrate(),
-                    electrical_length_deg=float(
-                        self._angle.text().strip() or "0"
-                    ),
-                    z0_min_ohm=float(self._z_min.text().strip() or "0"),
-                    z0_max_ohm=float(self._z_max.text().strip() or "0"),
-                )
-            elif self._spec.response == FilterResponse.HIGH_PASS:
-                design = design_distributed_highpass(
-                    self._spec,
-                    self.selected_substrate(),
-                    z0_min_ohm=float(self._z_min.text().strip() or "0"),
-                    z0_max_ohm=float(self._z_max.text().strip() or "0"),
-                )
-            else:
-                raise DistributedSynthesisError(
-                    "choose a low-pass or high-pass specification"
-                )
-        except (DistributedSynthesisError, ValueError) as exc:
-            self._design = None
-            self._preview.setText(str(exc))
-            self._buttons.button(QDialogButtonBox.StandardButton.Ok).setEnabled(False)
+    def reject(self) -> None:
+        if self._busy:
+            self._preview.setText(tr("Please wait for the fit to finish."))
             return
+        super().reject()
+
+    def _mode(self) -> str:
+        return str(self._realization.currentData())
+
+    def _on_realization_changed(self) -> None:
+        if self._mode() == "shunt":
+            self._design = None
+            self._preview.setText(
+                tr("Press Compute to fit the all-shunt prototype.")
+            )
+            self._buttons.button(
+                QDialogButtonBox.StandardButton.Ok
+            ).setEnabled(False)
+            self._confidence.set_key("distributed_hp_shunt")
+            return
+        if self._spec.response == FilterResponse.HIGH_PASS:
+            self._confidence.set_key("distributed_hp")
+        else:
+            self._confidence.set_key("distributed")
+        self._recompute()
+
+    def _schedule_recompute(self) -> None:
+        if self._busy:
+            return
+        if self._mode() == "shunt":
+            self._design = None
+            self._preview.setText(
+                tr("Press Compute to fit the all-shunt prototype.")
+            )
+            self._buttons.button(
+                QDialogButtonBox.StandardButton.Ok
+            ).setEnabled(False)
+            return
+        self._recompute()
+
+    def _set_busy(self, busy: bool) -> None:
+        self._busy = busy
+        self._substrate.setEnabled(not busy)
+        self._realization.setEnabled(
+            not busy and self._spec.response == FilterResponse.HIGH_PASS
+        )
+        self._angle.setEnabled(
+            not busy and self._spec.response == FilterResponse.LOW_PASS
+        )
+        self._z_min.setEnabled(not busy)
+        self._z_max.setEnabled(not busy)
+        self._compute_button.setEnabled(not busy)
+        if busy:
+            self._buttons.button(
+                QDialogButtonBox.StandardButton.Ok
+            ).setEnabled(False)
+
+    def _apply_design(self, design: DistributedDesign) -> None:
         self._design = design
         rows = []
         for el in design.circuit.elements:
@@ -3402,6 +3460,80 @@ class DistributedSynthesisDialog(QDialog):
             rows.extend(f"Warning: {warning}" for warning in design.warnings)
         self._preview.setText("\n".join(rows))
         self._buttons.button(QDialogButtonBox.StandardButton.Ok).setEnabled(True)
+        if design.meta.get("realization") == "shunt_stub_microstrip":
+            self._confidence.set_key("distributed_hp_shunt")
+        elif self._spec.response == FilterResponse.HIGH_PASS:
+            self._confidence.set_key("distributed_hp")
+        else:
+            self._confidence.set_key("distributed")
+
+    def _set_error(self, message: str) -> None:
+        self._design = None
+        self._preview.setText(message)
+        self._buttons.button(QDialogButtonBox.StandardButton.Ok).setEnabled(False)
+
+    def _recompute(self) -> None:
+        if self._busy:
+            return
+        try:
+            z_min = float(self._z_min.text().strip() or "0")
+            z_max = float(self._z_max.text().strip() or "0")
+            if self._spec.response == FilterResponse.LOW_PASS:
+                design = design_distributed_lowpass(
+                    self._spec,
+                    self.selected_substrate(),
+                    electrical_length_deg=float(
+                        self._angle.text().strip() or "0"
+                    ),
+                    z0_min_ohm=z_min,
+                    z0_max_ohm=z_max,
+                )
+            elif self._spec.response == FilterResponse.HIGH_PASS:
+                if self._mode() == "shunt":
+                    self._design = None
+                    self._set_busy(True)
+                    self._preview.setText(
+                        tr("Fitting all-shunt microstrip prototype…")
+                    )
+                    self._signals = start_distributed_design(
+                        self._spec,
+                        self.selected_substrate(),
+                        "shunt",
+                        0.0,
+                        z_min,
+                        z_max,
+                        self._on_distributed_finished,
+                        self._on_distributed_failed,
+                        parent=self,
+                    )
+                    return
+                design = design_distributed_highpass(
+                    self._spec,
+                    self.selected_substrate(),
+                    z0_min_ohm=z_min,
+                    z0_max_ohm=z_max,
+                )
+            else:
+                raise DistributedSynthesisError(
+                    "choose a low-pass or high-pass specification"
+                )
+        except (DistributedSynthesisError, ValueError) as exc:
+            self._set_error(str(exc))
+            return
+        self._apply_design(design)
+
+    def _on_distributed_finished(self, design: object) -> None:
+        self._signals = None
+        self._set_busy(False)
+        if isinstance(design, DistributedDesign):
+            self._apply_design(design)
+        else:  # pragma: no cover - defensive
+            self._set_error("distributed synthesis returned an invalid result")
+
+    def _on_distributed_failed(self, message: str) -> None:
+        self._signals = None
+        self._set_busy(False)
+        self._set_error(message)
 
 
 class VnaTuningDialog(QDialog):

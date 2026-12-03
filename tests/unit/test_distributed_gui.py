@@ -83,6 +83,55 @@ def test_distributed_dialog_builds_highpass_preview() -> None:
     dialog.close()
 
 
+def test_distributed_dialog_shunt_uses_background_worker(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from dataclasses import replace
+
+    from PySide6.QtTest import QTest
+    from PySide6.QtWidgets import QApplication, QDialogButtonBox
+
+    from filterdesk.gui import workers
+    from filterdesk.gui.widgets import DistributedSynthesisDialog
+    from filterdesk.synthesis.distributed import (
+        design_distributed_highpass,
+    )
+
+    def _fake_shunt(spec, substrate, **kwargs):
+        design = design_distributed_highpass(spec, substrate, **kwargs)
+        return replace(
+            design,
+            meta={**design.meta, "realization": "shunt_stub_microstrip"},
+        )
+
+    monkeypatch.setattr(
+        workers, "design_distributed_highpass_shunt", _fake_shunt
+    )
+    app = QApplication.instance() or QApplication([])
+    dialog = DistributedSynthesisDialog(_highpass_spec())  # type: ignore[arg-type]
+    dialog._realization.setCurrentIndex(1)
+    assert dialog.design() is None
+    assert not dialog._buttons.button(
+        QDialogButtonBox.StandardButton.Ok
+    ).isEnabled()
+    dialog._compute_button.click()
+    for _ in range(500):
+        app.processEvents()
+        if dialog.design() is not None:
+            break
+        QTest.qWait(10)
+    assert dialog.design() is not None, (
+        dialog._preview.text(),
+        dialog._busy,
+        dialog._signals,
+    )
+    assert dialog.design().meta["realization"] == "shunt_stub_microstrip"
+    assert not dialog._busy
+    assert not dialog._angle.isEnabled()
+    assert dialog._realization.isEnabled()
+    dialog.close()
+
+
 def test_component_table_and_schematic_accept_distributed() -> None:
     from PySide6.QtWidgets import QApplication
 

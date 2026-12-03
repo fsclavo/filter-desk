@@ -38,6 +38,9 @@ validated HP layout is therefore out of scope for this phase.
     HP response;
   - acceptance: passband error <= 2 dB, at least 20 dB stopband attenuation at
     `0.5 f_c`, and no more than 25 dB worse than the lumped stopband.
+- Expose the realization through the CLI and the distributed dialog's
+  realization selector; the fit runs in a background `QThreadPool` worker so
+  the UI stays responsive.
 - This is a numerical fit in the Kuroda-style all-shunt topology, **not the
   symbolic Kuroda identity**. Exact Kuroda, order-5 support and EM/hardware
   validation remain future work.

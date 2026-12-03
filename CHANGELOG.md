@@ -29,8 +29,9 @@ scheme while the public CLI/GUI stabilizes.
   fitted to the lumped HP with pass/stop gates, ABCD/skrf/SPICE checks and
   BOM/Touchstone export (ADR-055). An order-3 `--realization shunt` adds an
   all-shunt microstrip prototype (series lines + shunt short stubs,
-  numerically fitted in the Kuroda-style topology). Ideal TEM; exact
-  Kuroda/order-5 and EM validation remain future work.
+  numerically fitted in the Kuroda-style topology). The distributed dialog now
+  exposes a realization selector and runs the all-shunt fit in a background
+  worker. Ideal TEM; exact Kuroda/order-5 and EM validation remain future work.
 
 ### Changed
 

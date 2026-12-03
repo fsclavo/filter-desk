@@ -5,12 +5,14 @@ from __future__ import annotations
 from collections.abc import Callable
 from pathlib import Path
 
-from PySide6.QtCore import QObject, QThread, Signal
+from PySide6.QtCore import QObject, QRunnable, Qt, QThread, QThreadPool, Signal, Slot
 
 from filterdesk.analysis.service import analyze_circuit
 from filterdesk.analysis.types import AnalysisResult, SweepConfig
+from filterdesk.components_std.microstrip import Substrate
 from filterdesk.domain.circuit import Circuit
 from filterdesk.domain.overlays import LimitRegion
+from filterdesk.domain.specs import FilterSpec
 from filterdesk.io.touchstone import TouchstoneData, read_touchstone
 from filterdesk.montecarlo import (
     MonteCarloCancelled,
@@ -23,6 +25,12 @@ from filterdesk.optimization import (
     optimize_circuit,
 )
 from filterdesk.services.nanovna import read_nanovna_sweep
+from filterdesk.synthesis.distributed import (
+    DistributedDesign,
+    design_distributed_highpass,
+    design_distributed_highpass_shunt,
+    design_distributed_lowpass,
+)
 
 
 class AnalyzeWorker(QObject):
@@ -62,8 +70,10 @@ def start_analyze_thread(
     worker = AnalyzeWorker(circuit, sweep, backend)
     worker.moveToThread(thread)
     thread.started.connect(worker.run)
-    worker.finished.connect(on_finished)
-    worker.failed.connect(on_failed)
+    worker.finished.connect(
+        on_finished, Qt.ConnectionType.QueuedConnection
+    )
+    worker.failed.connect(on_failed, Qt.ConnectionType.QueuedConnection)
     worker.finished.connect(thread.quit)
     worker.failed.connect(thread.quit)
     thread.finished.connect(worker.deleteLater)
@@ -121,8 +131,10 @@ def start_monte_carlo_thread(
     worker = MonteCarloWorker(circuit, sweep, config, limits)
     worker.moveToThread(thread)
     thread.started.connect(worker.run)
-    worker.finished.connect(on_finished)
-    worker.failed.connect(on_failed)
+    worker.finished.connect(
+        on_finished, Qt.ConnectionType.QueuedConnection
+    )
+    worker.failed.connect(on_failed, Qt.ConnectionType.QueuedConnection)
     worker.finished.connect(thread.quit)
     worker.failed.connect(thread.quit)
     worker.cancelled.connect(thread.quit)
@@ -178,8 +190,10 @@ def start_optimize_thread(
     worker = OptimizeWorker(circuit, sweep, limits, config)
     worker.moveToThread(thread)
     thread.started.connect(worker.run)
-    worker.finished.connect(on_finished)
-    worker.failed.connect(on_failed)
+    worker.finished.connect(
+        on_finished, Qt.ConnectionType.QueuedConnection
+    )
+    worker.failed.connect(on_failed, Qt.ConnectionType.QueuedConnection)
     worker.finished.connect(thread.quit)
     worker.failed.connect(thread.quit)
     worker.cancelled.connect(thread.quit)
@@ -215,8 +229,10 @@ def start_import_thread(
     worker = ImportTouchstoneWorker(path)
     worker.moveToThread(thread)
     thread.started.connect(worker.run)
-    worker.finished.connect(on_finished)
-    worker.failed.connect(on_failed)
+    worker.finished.connect(
+        on_finished, Qt.ConnectionType.QueuedConnection
+    )
+    worker.failed.connect(on_failed, Qt.ConnectionType.QueuedConnection)
     worker.finished.connect(thread.quit)
     worker.failed.connect(thread.quit)
     thread.finished.connect(worker.deleteLater)
@@ -273,8 +289,10 @@ def start_nanovna_thread(
     worker = NanoVnaWorker(port, baudrate, start_hz, stop_hz, points)
     worker.moveToThread(thread)
     thread.started.connect(worker.run)
-    worker.finished.connect(on_finished)
-    worker.failed.connect(on_failed)
+    worker.finished.connect(
+        on_finished, Qt.ConnectionType.QueuedConnection
+    )
+    worker.failed.connect(on_failed, Qt.ConnectionType.QueuedConnection)
     worker.finished.connect(thread.quit)
     worker.failed.connect(thread.quit)
     thread.finished.connect(worker.deleteLater)
@@ -282,15 +300,117 @@ def start_nanovna_thread(
     return thread, worker
 
 
+
+
+class DistributedDesignSignals(QObject):
+    """Signals for the asynchronous distributed-synthesis worker."""
+
+    finished = Signal(object)  # DistributedDesign
+    failed = Signal(str)
+
+
+class DistributedDesignWorker(QRunnable):
+    """Run distributed synthesis off the UI thread."""
+
+    def __init__(
+        self,
+        spec: FilterSpec,
+        substrate: Substrate,
+        mode: str,
+        angle_deg: float,
+        z0_min_ohm: float,
+        z0_max_ohm: float,
+        signals: DistributedDesignSignals,
+    ) -> None:
+        super().__init__()
+        self._spec = spec
+        self._substrate = substrate
+        self._mode = mode
+        self._angle_deg = angle_deg
+        self._z0_min_ohm = z0_min_ohm
+        self._z0_max_ohm = z0_max_ohm
+        self.signals = signals
+
+    @Slot()
+    def run(self) -> None:
+        try:
+            design: DistributedDesign
+            if self._mode == "lowpass":
+                design = design_distributed_lowpass(
+                    self._spec,
+                    self._substrate,
+                    electrical_length_deg=self._angle_deg,
+                    z0_min_ohm=self._z0_min_ohm,
+                    z0_max_ohm=self._z0_max_ohm,
+                )
+            elif self._mode == "series":
+                design = design_distributed_highpass(
+                    self._spec,
+                    self._substrate,
+                    z0_min_ohm=self._z0_min_ohm,
+                    z0_max_ohm=self._z0_max_ohm,
+                )
+            elif self._mode == "shunt":
+                design = design_distributed_highpass_shunt(
+                    self._spec,
+                    self._substrate,
+                    z0_min_ohm=self._z0_min_ohm,
+                    z0_max_ohm=self._z0_max_ohm,
+                )
+            else:  # pragma: no cover - guarded by the dialog
+                raise ValueError(f"unknown distributed realization: {self._mode}")
+            self.signals.finished.emit(design)
+        except Exception as exc:  # noqa: BLE001 — surface to UI
+            self.signals.failed.emit(str(exc))
+
+
+def start_distributed_design(
+    spec: FilterSpec,
+    substrate: Substrate,
+    mode: str,
+    angle_deg: float,
+    z0_min_ohm: float,
+    z0_max_ohm: float,
+    on_finished: Callable[[object], None],
+    on_failed: Callable[[str], None],
+    parent: QObject | None = None,
+) -> DistributedDesignSignals:
+    """Start distributed synthesis in ``QThreadPool`` and return its signals.
+
+    The signals object is parented to ``parent`` (normally the dialog), so it
+    survives the runnable and the queued callback.
+    """
+    signals = DistributedDesignSignals(parent)
+    signals.finished.connect(
+        on_finished, Qt.ConnectionType.QueuedConnection
+    )
+    signals.failed.connect(on_failed, Qt.ConnectionType.QueuedConnection)
+    QThreadPool.globalInstance().start(
+        DistributedDesignWorker(
+            spec,
+            substrate,
+            mode,
+            angle_deg,
+            z0_min_ohm,
+            z0_max_ohm,
+            signals,
+        )
+    )
+    return signals
+
+
 __all__ = [
     "AnalyzeWorker",
     "AnalysisResult",
     "ImportTouchstoneWorker",
+    "DistributedDesignSignals",
+    "DistributedDesignWorker",
     "NanoVnaWorker",
     "MonteCarloWorker",
     "OptimizeWorker",
     "TouchstoneData",
     "start_analyze_thread",
+    "start_distributed_design",
     "start_import_thread",
     "start_nanovna_thread",
     "start_monte_carlo_thread",
