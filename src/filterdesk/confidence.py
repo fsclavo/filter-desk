@@ -206,6 +206,15 @@ ITEMS: tuple[ConfidenceItem, ...] = (
         "surface roughness, radiation or thermal effects. No EM/VNA "
         "validation; do not fabricate without verification.",
     ),
+    ConfidenceItem(
+        "cavity_calibration",
+        "Cavity coupling calibration",
+        ConfidenceLevel.ESTIMATED,
+        "Monotonic table inversion with synthetic round-trip and "
+        "extrapolation tests.",
+        "Quality depends entirely on the user-supplied EM/VNA table; no real "
+        "calibration data is included and extrapolated dimensions are flagged.",
+    ),
 )
 
 _BY_KEY = {item.key: item for item in ITEMS}

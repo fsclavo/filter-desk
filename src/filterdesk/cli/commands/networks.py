@@ -42,6 +42,12 @@ from filterdesk.services.cavity import (
     CavityFilterError,
     design_cavity_filter,
 )
+from filterdesk.services.cavity_calibration import (
+    CalibrationError,
+    calibrate,
+    read_calibration_csv,
+    requests_from_mapping,
+)
 from filterdesk.services.cavity_physical import (
     CavityPhysicalError,
     CavityWave,
@@ -692,6 +698,38 @@ def run_cavity(args: argparse.Namespace) -> int:
         print(f"Wrote {args.output}", file=sys.stderr)
         if physical is not None and args.physical_output is not None:
             print(f"Wrote {args.physical_output}", file=sys.stderr)
+    return 0
+
+
+def run_cavity_calibrate(args: argparse.Namespace) -> int:
+    try:
+        curves = read_calibration_csv(args.csv)
+        target_data = json.loads(args.target.read_text(encoding="utf-8"))
+        if not isinstance(target_data, dict):
+            raise CalibrationError("target JSON must be an object")
+        result = calibrate(curves, requests_from_mapping(target_data))
+    except (CalibrationError, OSError, ValueError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+
+    if args.json:
+        print(json.dumps(result.to_mapping(), indent=2))
+    else:
+        print(result.summary())
+        for target in result.targets:
+            if target.dimension_mm is None:
+                dimension = "-"
+            else:
+                dimension = f"{target.dimension_mm:.6g} mm"
+            suffix = " (extrapolated)" if target.extrapolated else ""
+            print(
+                f"  {target.label}: target {target.target:.6g} -> "
+                f"{dimension}{suffix}"
+            )
+        for warning in result.warnings:
+            print(f"warning: {warning}", file=sys.stderr)
+    if any(target.dimension_mm is None for target in result.targets):
+        return 2
     return 0
 
 

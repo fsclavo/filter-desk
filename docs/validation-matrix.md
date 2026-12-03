@@ -107,6 +107,19 @@ This is a first-order TEM estimate. Coupling iris/loop dimensions, connectors,
 surface roughness, radiation and thermal effects are not modeled, and no
 EM/VNA validation is claimed (ADR-052).
 
+## Cavity coupling calibration
+
+`tests/unit/test_cavity_calibration.py` covers:
+
+- CSV comments/header handling and duplicate-dimension median;
+- strictly increasing and decreasing curve inversion;
+- in-range interpolation and flagged extrapolation;
+- missing curves and invalid/non-monotonic tables;
+- `cavity-calibrate` JSON/text/error paths.
+
+The calibration data is user-supplied; no real EM/VNA curve or hardware
+validation is included (ADR-053).
+
 ## Diagram QA
 
 `tests/unit/test_visual_qa.py` checks:

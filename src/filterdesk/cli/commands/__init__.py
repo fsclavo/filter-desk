@@ -16,6 +16,7 @@ HANDLERS: dict[str, Handler] = {
     "band-diplexer": systems.run_band_diplexer,
     "bands": core.run_bands,
     "cavity": networks.run_cavity,
+    "cavity-calibrate": networks.run_cavity_calibrate,
     "circulator": networks.run_circulator,
     "coax-stub": calculators.run_coax_stub,
     "compare": core.run_compare,

@@ -55,3 +55,4 @@
 - [ADR-050](ADR-050-routed-edge-coupled-drc-gerber.md) — routed edge-coupled geometry, DRC and Gerber/drill handoff
 - [ADR-051](ADR-051-cavity-coupling-matrix.md) — all-pole cavity coupling-matrix electrical model and external-Q table
 - [ADR-052](ADR-052-coaxial-cavity-geometry.md) — first-order coaxial cavity geometry, tuning gap and unloaded-Q estimate
+- [ADR-053](ADR-053-cavity-calibration-tables.md) — coupling calibration from user-supplied EM/VNA tables

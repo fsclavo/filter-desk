@@ -130,9 +130,10 @@ comunidad de homebrew y RF.
   with an inter-resonator `k`/external-`Qe` table, optional finite unloaded Q,
   insertion-loss estimate, S11/S21 plot and `.s2p` export. A **Physical
   dimensions…** view / `--physical` adds first-order coaxial λ/4 or λ/2
-  dimensions, tuning gap, conductor/dielectric Q and estimated insertion loss;
-  coupling iris/loop dimensions and EM/VNA validation remain explicit future
-  work.
+  dimensions, tuning gap, conductor/dielectric Q and estimated insertion loss.
+  `filterdesk cavity-calibrate` inverts user-supplied EM/VNA tables for
+  coupling dimensions; coupling hardware and EM/VNA validation remain explicit
+  future work.
 - **VNA-guided tuning**: import a measured `.s2p` and trim L/C/R values to the
   measured S11/S21 magnitude with bounded least squares.
 - **Measurement history**: store multiple captures per project, keep their

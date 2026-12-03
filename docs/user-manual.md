@@ -565,9 +565,9 @@ filterdesk {synthesize,analyze,gui,bands,attenuator,match,toroid,air-coil,
             transformer,microstrip,qwt,stub,coax-stub,distributed,snap,
             montecarlo,optimize,sensitivity,sweep,to-csv,estimate-order,
             components,component-curve,component-compare,touchstone-info,
-            network,circulator,isolator,coupled-line,cavity,diplexer,
-            band-diplexer,duplexer,triplexer,multiplexer,mixed-mode,compare,
-            tune-vna} ...
+            network,circulator,isolator,coupled-line,cavity,cavity-calibrate,
+            diplexer,band-diplexer,duplexer,triplexer,multiplexer,mixed-mode,
+            compare,tune-vna} ...
 ```
 
 Global options: `-h/--help`, `--version`.
@@ -1513,6 +1513,42 @@ is aligned with the lumped ladder analysis; magnitudes and group delay are the
 design outputs. The models are documented in
 [ADR-051](adr/ADR-051-cavity-coupling-matrix.md) and
 [ADR-052](adr/ADR-052-coaxial-cavity-geometry.md).
+
+### Cavity coupling calibration (EM/VNA table inversion)
+
+When you have EM or VNA data for the coupling hardware, `filterdesk
+cavity-calibrate` inverts a monotonic table to the dimension needed for each
+required `k` or external `Qe`. The table is user-supplied; FilterDesk does not
+include a validated iris/loop model.
+
+CSV format:
+
+```csv
+dimension_mm,quantity,value
+1.0,k,0.004
+1.5,k,0.006
+2.0,k,0.008
+5.0,qe_in,200
+6.0,qe_in,150
+5.0,qe_out,200
+6.0,qe_out,150
+```
+
+`quantity` is `k`, `qe_in` or `qe_out`; duplicate dimensions are reduced by the
+median and each curve must be strictly monotonic. Generate the target JSON with
+`filterdesk cavity --json` (or use the physical geometry JSON):
+
+```bash
+filterdesk cavity --center 145M --bandwidth 1M --order 3 \
+  --output cavity.s2p --json > cavity_targets.json
+filterdesk cavity-calibrate --csv coupling.csv \
+  --target cavity_targets.json --json
+```
+
+The result lists the required dimension for each target. Targets outside the
+table are linearly extrapolated and flagged; a missing quantity curve is an
+error. The calibration is only as good as the supplied EM/VNA data, and no
+fabrication or validation claim is made.
 
 ### VNA-guided tuning
 

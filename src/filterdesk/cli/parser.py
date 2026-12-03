@@ -1071,6 +1071,24 @@ def build_parser() -> argparse.ArgumentParser:
     )
     cavity.add_argument("--json", action="store_true")
 
+    calibrate = sub.add_parser(
+        "cavity-calibrate",
+        help="Invert a coupling/Q calibration table for cavity targets",
+    )
+    calibrate.add_argument(
+        "--csv",
+        type=Path,
+        required=True,
+        help="CSV with dimension_mm,quantity,value (k, qe_in, qe_out)",
+    )
+    calibrate.add_argument(
+        "--target",
+        type=Path,
+        required=True,
+        help="JSON from 'filterdesk cavity --json' or physical output",
+    )
+    calibrate.add_argument("--json", action="store_true")
+
     diplexer = sub.add_parser(
         "diplexer",
         help="Design an LPF+HPF diplexer and write its 3-port network",
