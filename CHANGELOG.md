@@ -10,8 +10,12 @@ scheme while the public CLI/GUI stabilizes.
 - Cavity coupling-matrix filter synthesis (`filterdesk cavity` and
   **Design → Cavity filter…**): all-pole Butterworth/Chebyshev-I bandpass,
   inter-resonator `k`/external-`Qe` table, optional uniform unloaded Q,
-  S11/S21 plot and `.s2p` export. Electrical model only; physical cavity
-  dimensions and EM/VNA validation remain phase 2 (ADR-051).
+  S11/S21 plot and `.s2p` export (ADR-051).
+- First-order coaxial cavity geometry (`filterdesk cavity --physical` and the
+  cavity dialog's **Physical dimensions…**): quarter/half-wave inner/outer
+  diameters, length, tuning gap, conductor/dielectric Q and estimated
+  insertion loss (ADR-052). Coupling irises/loops, EM coupling and VNA
+  validation remain phase 2B.
 
 ### Changed
 

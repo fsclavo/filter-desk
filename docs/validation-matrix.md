@@ -90,6 +90,23 @@ is independent of the project's g-value synthesis and backend.
 The model is electrical only: physical cavity dimensions, tuning, EM coupling
 and VNA/EM validation remain future work (ADR-051).
 
+## Coaxial cavity geometry
+
+`tests/unit/test_cavity_physical.py` covers:
+
+- quarter- and half-wave inner-conductor length formulas;
+- length ↔ tuning-gap round-trip through the shared capacitance model;
+- conductor/dielectric Q and the estimated insertion loss;
+- inner-diameter/Z0 warnings and invalid geometry;
+- `--physical` CLI JSON/text and `--physical-output`.
+
+`tests/unit/test_cavity_physical_gui.py` covers the physical-dimensions dialog,
+the estimated-Qu apply action and JSON export.
+
+This is a first-order TEM estimate. Coupling iris/loop dimensions, connectors,
+surface roughness, radiation and thermal effects are not modeled, and no
+EM/VNA validation is claimed (ADR-052).
+
 ## Diagram QA
 
 `tests/unit/test_visual_qa.py` checks:

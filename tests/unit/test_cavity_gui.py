@@ -23,6 +23,7 @@ def test_cavity_dialog_design_plot_and_export(
     assert dialog.design.config.order == 3
     assert dialog._table.rowCount() == 2
     assert dialog._export_button.isEnabled()
+    assert dialog._physical_button.isEnabled()
     x_data, y_data = dialog._s21_curve.getData()
     assert x_data is not None and len(x_data) > 0
     assert y_data is not None and len(y_data) == len(x_data)
@@ -53,6 +54,7 @@ def test_cavity_dialog_design_plot_and_export(
     dialog._run_design()
     assert dialog.design is None
     assert not dialog._export_button.isEnabled()
+    assert not dialog._physical_button.isEnabled()
     x_data, _ = dialog._s21_curve.getData()
     assert x_data is None or len(x_data) == 0
 

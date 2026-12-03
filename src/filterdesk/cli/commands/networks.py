@@ -42,6 +42,12 @@ from filterdesk.services.cavity import (
     CavityFilterError,
     design_cavity_filter,
 )
+from filterdesk.services.cavity_physical import (
+    CavityPhysicalError,
+    CavityWave,
+    CoaxialCavityConfig,
+    design_coaxial_cavity,
+)
 from filterdesk.services.circulator import (
     CirculatorConfig,
     CirculatorError,
@@ -550,8 +556,63 @@ def run_cavity(args: argparse.Namespace) -> int:
             spacing=SweepSpacing(str(args.spacing)),
         )
         design = design_cavity_filter(config, sweep)
+        physical = None
+        physical_requested = bool(
+            args.physical
+            or args.physical_output is not None
+            or args.inner_diameter is not None
+            or args.tuning_gap is not None
+            or args.length is not None
+            or args.wave != "quarter"
+            or args.outer_diameter not in (None, "50")
+            or args.metal_conductivity not in (None, "5.8e7")
+            or args.dielectric_er not in (None, "1.0")
+            or args.loss_tangent not in (None, "0.0")
+        )
+        if physical_requested:
+            physical = design_coaxial_cavity(
+                design,
+                CoaxialCavityConfig(
+                    wave=CavityWave(str(args.wave)),
+                    outer_diameter_mm=parse_si(str(args.outer_diameter)),
+                    inner_diameter_mm=(
+                        parse_si(str(args.inner_diameter))
+                        if args.inner_diameter is not None
+                        else None
+                    ),
+                    z0_ohm=parse_si(str(args.z0)),
+                    conductivity_s_m=parse_si(
+                        str(args.metal_conductivity)
+                    ),
+                    dielectric_er=parse_si(str(args.dielectric_er)),
+                    loss_tangent=parse_si(str(args.loss_tangent)),
+                    tuning_gap_mm=(
+                        parse_si(str(args.tuning_gap))
+                        if args.tuning_gap is not None
+                        else None
+                    ),
+                    length_mm=(
+                        parse_si(str(args.length))
+                        if args.length is not None
+                        else None
+                    ),
+                ),
+            )
+            if config.qu is None:
+                design = physical.estimated_design
         write_sparameters(design.network, args.output)
-    except (CavityFilterError, MultiportError, OSError, ValueError) as exc:
+        if args.physical_output is not None and physical is not None:
+            args.physical_output.write_text(
+                json.dumps(physical.to_mapping(), indent=2) + "\n",
+                encoding="utf-8",
+            )
+    except (
+        CavityFilterError,
+        CavityPhysicalError,
+        MultiportError,
+        OSError,
+        ValueError,
+    ) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
 
@@ -571,6 +632,7 @@ def run_cavity(args: argparse.Namespace) -> int:
                         else None
                     ),
                     "qu": config.qu,
+                    "s2p_qu": design.config.qu,
                     "z0_ohm": config.z0_ohm,
                     "fbw": design.meta["fbw"],
                     "g_values": list(design.g_values),
@@ -589,7 +651,14 @@ def run_cavity(args: argparse.Namespace) -> int:
                     "qe_out": design.qe_out,
                     "center_il_db": design.center_il_db,
                     "n_points": design.network.n_points,
-                    "warnings": list(design.warnings),
+                    "warnings": list(
+                        design.warnings
+                        if physical is None
+                        else physical.warnings
+                    ),
+                    "physical": (
+                        None if physical is None else physical.to_mapping()
+                    ),
                 },
                 indent=2,
             )
@@ -603,9 +672,26 @@ def run_cavity(args: argparse.Namespace) -> int:
             )
         if not design.couplings:
             print("  single resonator: no inter-resonator coupling")
-        for warning in design.warnings:
-            print(f"warning: {warning}", file=sys.stderr)
+        if physical is not None:
+            print(physical.summary())
+            for target in physical.coupling_targets:
+                print(
+                    f"  coupling {target.index}-{target.index + 1}: "
+                    f"k={target.k:.6g}, "
+                    f"BW={target.coupling_bandwidth_hz / 1e6:.6g} MHz"
+                )
+            if config.qu is None:
+                print(
+                    "  using the estimated physical Qu for the exported .s2p"
+                )
+            for warning in physical.warnings:
+                print(f"warning: {warning}", file=sys.stderr)
+        else:
+            for warning in design.warnings:
+                print(f"warning: {warning}", file=sys.stderr)
         print(f"Wrote {args.output}", file=sys.stderr)
+        if physical is not None and args.physical_output is not None:
+            print(f"Wrote {args.physical_output}", file=sys.stderr)
     return 0
 
 

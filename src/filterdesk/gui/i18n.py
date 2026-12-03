@@ -860,6 +860,44 @@ _ES.update(
         "Single resonator: no inter-resonator coupling.": (
             "Resonador único: sin acoplamiento entre resonadores."
         ),
+        "Cavity physical dimensions": "Dimensiones físicas de la cavidad",
+        "Physical dimensions…": "Dimensiones físicas…",
+        "Use estimated Qu": "Usar Qu estimada",
+        "Export JSON…": "Exportar JSON…",
+        "Compute": "Calcular",
+        "Item": "Elemento",
+        "BW (MHz)": "BW (MHz)",
+        "Quarter-wave (tunable gap)": "Cuarto de onda (gap sintonizable)",
+        "Half-wave": "Media onda",
+        "auto from Z0": "automático desde Z0",
+        "ideal λ/4": "λ/4 ideal",
+        "First-order estimate; no EM or VNA validation. Provide a tuning "
+        "gap or a length, not both.": (
+            "Estimación de primer orden; sin validación EM ni VNA. Indique "
+            "un gap de sintonía o una longitud, no ambos."
+        ),
+        "Physical estimate ready.": "Estimación física lista.",
+        "Export cavity physical estimate": (
+            "Exportar estimación física de cavidad"
+        ),
+        "Wave": "Onda",
+        "Inner diameter (mm)": "Diámetro interior (mm)",
+        "Outer diameter (mm)": "Diámetro exterior (mm)",
+        "Inner conductor length (mm)": "Longitud del conductor interior (mm)",
+        "Overall height (mm)": "Altura total (mm)",
+        "Tuning gap (mm)": "Gap de sintonía (mm)",
+        "Tuning capacitance (pF)": "Capacidad de sintonía (pF)",
+        "Characteristic impedance (Ohm)": "Impedancia característica (Ohm)",
+        "Conductor Q": "Q del conductor",
+        "Dielectric Q": "Q del dieléctrico",
+        "Unloaded Q": "Q sin carga",
+        "Estimated center IL (dB)": "IL central estimada (dB)",
+        "External Q in": "Q externa de entrada",
+        "External Q out": "Q externa de salida",
+        "Conductivity (S/m)": "Conductividad (S/m)",
+        "Dielectric er": "er del dieléctrico",
+        "Loss tangent": "Tangente de pérdidas",
+        "Length (mm)": "Longitud (mm)",
         "Chebyshev I": "Chebyshev I",
         "Center frequency": "Frecuencia central",
         "Bandwidth": "Ancho de banda",

@@ -192,9 +192,19 @@ ITEMS: tuple[ConfidenceItem, ...] = (
         ConfidenceLevel.CROSS_CHECKED,
         "All-pole Butterworth/Chebyshev-I S-parameters match the lumped BPF "
         "reference to machine precision; finite-Qu loss is included.",
-        "Electrical coupling matrix only: no physical cavity dimensions, "
-        "tuning, EM coupling or thermal model. Verify the physical realization "
-        "with EM/VNA.",
+        "Electrical coupling matrix only: no physical cavity dimensions or "
+        "EM coupling. Use the coaxial geometry estimate for a first-pass "
+        "mechanical worksheet, then verify with EM/VNA.",
+    ),
+    ConfidenceItem(
+        "cavity_physical",
+        "Coaxial cavity geometry / Q",
+        ConfidenceLevel.ESTIMATED,
+        "TEM coaxial λ/4/λ/2 dimensions, gap/length consistency and "
+        "conductor/dielectric Q formulas.",
+        "First-order model: no coupling iris/loop geometry, connectors, "
+        "surface roughness, radiation or thermal effects. No EM/VNA "
+        "validation; do not fabricate without verification.",
     ),
 )
 

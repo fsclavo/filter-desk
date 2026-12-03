@@ -1025,6 +1025,50 @@ def build_parser() -> argparse.ArgumentParser:
         "--spacing", choices=[s.value for s in SweepSpacing], default="linear"
     )
     cavity.add_argument("--output", type=Path, required=True)
+    cavity.add_argument(
+        "--physical",
+        action="store_true",
+        help="Add first-order coaxial cavity dimensions and estimated Qu",
+    )
+    cavity.add_argument(
+        "--wave",
+        choices=["quarter", "half"],
+        default="quarter",
+        help="Quarter-wave (tunable gap) or half-wave coaxial resonator",
+    )
+    cavity.add_argument(
+        "--outer-diameter",
+        default="50",
+        help="Outer conductor inner diameter in mm",
+    )
+    cavity.add_argument(
+        "--inner-diameter",
+        default=None,
+        help="Inner conductor diameter in mm (default: derive from --z0)",
+    )
+    cavity.add_argument(
+        "--metal-conductivity",
+        default="5.8e7",
+        help="Conductor conductivity in S/m (default: copper)",
+    )
+    cavity.add_argument("--dielectric-er", default="1.0")
+    cavity.add_argument("--loss-tangent", default="0.0")
+    cavity.add_argument(
+        "--tuning-gap",
+        default=None,
+        help="Top tuning gap in mm (quarter-wave only)",
+    )
+    cavity.add_argument(
+        "--length",
+        default=None,
+        help="Inner conductor length in mm (quarter-wave only)",
+    )
+    cavity.add_argument(
+        "--physical-output",
+        type=Path,
+        default=None,
+        help="Write the physical geometry/Q estimate as JSON",
+    )
     cavity.add_argument("--json", action="store_true")
 
     diplexer = sub.add_parser(

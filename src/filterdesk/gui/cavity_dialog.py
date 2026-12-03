@@ -26,6 +26,7 @@ from PySide6.QtWidgets import (
 from filterdesk.analysis.types import SweepConfig, SweepSpacing
 from filterdesk.domain.enums import ApproximationFamily
 from filterdesk.domain.units import format_engineering, parse_si
+from filterdesk.gui.cavity_physical_dialog import CavityPhysicalDialog
 from filterdesk.gui.i18n import tr
 from filterdesk.gui.plot_axes import freq_plot
 from filterdesk.gui.widgets import ConfidenceBadge, EngineeringLineEdit
@@ -124,6 +125,9 @@ class CavityDialog(QDialog):
         self._export_button = QPushButton(tr("Export Touchstone…"))
         self._export_button.setEnabled(False)
         self._export_button.clicked.connect(self._export)
+        self._physical_button = QPushButton(tr("Physical dimensions…"))
+        self._physical_button.setEnabled(False)
+        self._physical_button.clicked.connect(self._open_physical)
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)
         buttons.rejected.connect(self.reject)
         buttons.accepted.connect(self.accept)
@@ -132,6 +136,9 @@ class CavityDialog(QDialog):
         )
         buttons.addButton(
             self._export_button, QDialogButtonBox.ButtonRole.ActionRole
+        )
+        buttons.addButton(
+            self._physical_button, QDialogButtonBox.ButtonRole.ActionRole
         )
 
         form = QFormLayout()
@@ -244,6 +251,7 @@ class CavityDialog(QDialog):
             )
         self._status.setText(tr("Design ready."))
         self._export_button.setEnabled(True)
+        self._physical_button.setEnabled(True)
         self._update_plot()
 
     def _clear_design(self) -> None:
@@ -252,6 +260,7 @@ class CavityDialog(QDialog):
         self._table.setRowCount(0)
         self._note.setText("")
         self._export_button.setEnabled(False)
+        self._physical_button.setEnabled(False)
         self._s21_curve.setData([], [])
         self._s11_curve.setData([], [])
 
@@ -268,6 +277,17 @@ class CavityDialog(QDialog):
         self._s11_curve.setData(frequencies, np.maximum(s11, -160.0))
         self._plot.getViewBox().autoRange(padding=0.05)
         self._plot.setYRange(-120, 5)
+
+    def _open_physical(self) -> None:
+        if self._design is None:
+            return
+        dialog = CavityPhysicalDialog(self._design, self)
+        dialog.estimated_qu_selected.connect(self._apply_estimated_qu)
+        dialog.exec()
+
+    def _apply_estimated_qu(self, qu: float) -> None:
+        self._qu.setText(f"{qu:.6g}")
+        self._run_design()
 
     def _export(self) -> None:
         if self._design is None:

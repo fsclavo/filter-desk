@@ -397,7 +397,7 @@ specification edits require an explicit **Synthesize**.
 | **Transformer / balun / unun** | **Tools → Transformer / balun / unun…** | topology and winding options, core/turns/wire, leakage/core loss, TLT models, output-boundary insertion and BOM |
 | **Microstrip line** | **Tools → Microstrip line…** | Hammerstad-Jensen synthesis: width, effective er, guided wavelength, quarter-wave length and first-order conductor/dielectric loss |
 | **Coupled-line BPF** | **Design → Coupled-line BPF…** | narrowband J-inverter BPF; Butterworth or odd-order Chebyshev-I, even/odd impedance and width/gap table, routed edge-coupled/hairpin/interdigital with DRC + Gerber/drill, `.s2p` export |
-| **Cavity filter** | **Design → Cavity filter…** | all-pole Butterworth/Chebyshev-I coupling matrix, `k`/`Qe` table, optional `Qu`, S11/S21 plot and `.s2p` export; electrical only, no physical cavity dimensions |
+| **Cavity filter** | **Design → Cavity filter…** | all-pole Butterworth/Chebyshev-I coupling matrix, `k`/`Qe` table, optional `Qu`, S11/S21 plot and `.s2p` export; **Physical dimensions…** adds a first-order coaxial λ/4/λ/2 geometry, tuning gap and Qu estimate; no coupling iris/loop or EM validation |
 | **Coaxial stub notch** | **Tools → Coaxial stub notch…** | cable presets, λ/4/λ/2 stub, response plot and CSV export, notch depth/bandwidth/Q |
 | **4-port mixed-mode** | **Tools → 4-port mixed-mode…** | imports an `.s4p`, shows Sdd/Sdc/Scd/Scc in a table and plot, and exports CSV/JSON; ports paired as (1,2)/(3,4) |
 | **Diplexer / multiplexer designer** | **Tools → Diplexer / multiplexer designer…** | LPF+HPF, BPF+BPF, TX/RX duplexer or N-band multiplexer; combined metrics, plots, schematics, BOM and `.sNp` exports |
@@ -1495,12 +1495,24 @@ filterdesk cavity --center 100M --bandwidth 1M --order 3 \
 `center ± 10·BW` (clamped at `center/10`); override it with `--f-start`,
 `--f-stop`, `--points` and `--spacing`.
 
-This is **not a physical cavity model**: it does not synthesize cavity
-dimensions, coupling irises/loops, tuning screws, EM coupling or thermal
-behaviour. Use an EM solver or VNA before fabrication. The phase reference is
-aligned with the lumped ladder analysis; magnitudes and group delay are the
-design outputs. The model is documented in
-[ADR-051](adr/ADR-051-cavity-coupling-matrix.md).
+**Physical dimensions…** (GUI) or `--physical` adds a first-order coaxial TEM
+worksheet: quarter-wave (shorted with an optional capacitive top gap) or
+half-wave, outer/inner conductor diameters, inner-conductor length, overall
+height, tuning capacitance/gap, conductor/dielectric Q and estimated insertion
+loss. The GUI can copy the estimated Qu back into the electrical design. CLI
+options are `--wave`, `--outer-diameter`, `--inner-diameter`,
+`--metal-conductivity`, `--dielectric-er`, `--loss-tangent`, `--tuning-gap`,
+`--length` and `--physical-output` (JSON).
+
+This is **not a fabrication-ready cavity model**: the physical view is a
+first-order estimate and does not synthesize coupling iris/loop dimensions,
+connectors, surface roughness, radiation or thermal effects, nor has it been
+validated with EM or a VNA. Use the `k`/`Qe` targets with an EM solver or
+measurement before fabrication. The phase reference of the electrical response
+is aligned with the lumped ladder analysis; magnitudes and group delay are the
+design outputs. The models are documented in
+[ADR-051](adr/ADR-051-cavity-coupling-matrix.md) and
+[ADR-052](adr/ADR-052-coaxial-cavity-geometry.md).
 
 ### VNA-guided tuning
 

@@ -35,8 +35,9 @@ added without pretending to be a field solver.
   **Design → Cavity filter…** (coupling table, response plot and `.s2p`
   export).
 - Mark the model `cross-checked` and document the boundary: **electrical
-  coupling matrix only**, no physical cavity dimensions, tuning, EM coupling,
-  thermal drift or hardware validation.
+  coupling matrix only**. The first-order coaxial geometry/Q worksheet is
+  ADR-052; coupling irises/loops, EM coupling, thermal drift and hardware
+  validation remain out of scope.
 
 ## Validation
 
@@ -51,9 +52,9 @@ added without pretending to be a field solver.
 
 - Users can size coupling coefficients and external Q for a cavity BPF, compare
   the ideal response with a VNA/EM simulation and export a `.s2p` reference.
-- The design is not fabrication-ready: physical cavity dimensions, coupling
-  irises/loops, tuning and thermal behaviour remain phase-2 work with EM/VNA
-  validation.
+- The design is not fabrication-ready: ADR-052 adds a first-order coaxial
+  geometry/Q worksheet, but coupling irises/loops, connectors, roughness,
+  thermal behaviour and EM/VNA validation remain future work.
 - Elliptic/finite-zero cavity responses, cross-couplings and asymmetric
   topologies are out of scope.
 - Wide fractional bandwidths (>10 %) are flagged because the narrowband
