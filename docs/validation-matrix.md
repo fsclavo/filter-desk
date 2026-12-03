@@ -115,7 +115,9 @@ EM/VNA validation is claimed (ADR-052).
 - strictly increasing and decreasing curve inversion;
 - in-range interpolation and flagged extrapolation;
 - missing curves and invalid/non-monotonic tables;
-- `cavity-calibrate` JSON/text/error paths.
+- `cavity-calibrate` JSON/text/error paths;
+- calibration GUI load/plot/export and invalid-CSV handling
+  (`test_cavity_calibration_gui.py`).
 
 The calibration data is user-supplied; no real EM/VNA curve or hardware
 validation is included (ADR-053).

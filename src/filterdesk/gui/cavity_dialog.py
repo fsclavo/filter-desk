@@ -26,6 +26,7 @@ from PySide6.QtWidgets import (
 from filterdesk.analysis.types import SweepConfig, SweepSpacing
 from filterdesk.domain.enums import ApproximationFamily
 from filterdesk.domain.units import format_engineering, parse_si
+from filterdesk.gui.cavity_calibration_dialog import CavityCalibrationDialog
 from filterdesk.gui.cavity_physical_dialog import CavityPhysicalDialog
 from filterdesk.gui.i18n import tr
 from filterdesk.gui.plot_axes import freq_plot
@@ -128,6 +129,9 @@ class CavityDialog(QDialog):
         self._physical_button = QPushButton(tr("Physical dimensions…"))
         self._physical_button.setEnabled(False)
         self._physical_button.clicked.connect(self._open_physical)
+        self._calibration_button = QPushButton(tr("Coupling calibration…"))
+        self._calibration_button.setEnabled(False)
+        self._calibration_button.clicked.connect(self._open_calibration)
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)
         buttons.rejected.connect(self.reject)
         buttons.accepted.connect(self.accept)
@@ -139,6 +143,9 @@ class CavityDialog(QDialog):
         )
         buttons.addButton(
             self._physical_button, QDialogButtonBox.ButtonRole.ActionRole
+        )
+        buttons.addButton(
+            self._calibration_button, QDialogButtonBox.ButtonRole.ActionRole
         )
 
         form = QFormLayout()
@@ -252,6 +259,7 @@ class CavityDialog(QDialog):
         self._status.setText(tr("Design ready."))
         self._export_button.setEnabled(True)
         self._physical_button.setEnabled(True)
+        self._calibration_button.setEnabled(True)
         self._update_plot()
 
     def _clear_design(self) -> None:
@@ -261,6 +269,7 @@ class CavityDialog(QDialog):
         self._note.setText("")
         self._export_button.setEnabled(False)
         self._physical_button.setEnabled(False)
+        self._calibration_button.setEnabled(False)
         self._s21_curve.setData([], [])
         self._s11_curve.setData([], [])
 
@@ -288,6 +297,11 @@ class CavityDialog(QDialog):
     def _apply_estimated_qu(self, qu: float) -> None:
         self._qu.setText(f"{qu:.6g}")
         self._run_design()
+
+    def _open_calibration(self) -> None:
+        if self._design is None:
+            return
+        CavityCalibrationDialog(self._design, self).exec()
 
     def _export(self) -> None:
         if self._design is None:

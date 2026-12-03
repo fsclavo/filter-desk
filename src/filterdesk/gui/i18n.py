@@ -862,6 +862,26 @@ _ES.update(
         ),
         "Cavity physical dimensions": "Dimensiones físicas de la cavidad",
         "Physical dimensions…": "Dimensiones físicas…",
+        "Cavity coupling calibration": "Calibración de acoplamiento de cavidad",
+        "Coupling calibration…": "Calibración de acoplamiento…",
+        "Load CSV…": "Cargar CSV…",
+        "Load calibration CSV": "Cargar CSV de calibración",
+        "Calibration curves": "Curvas de calibración",
+        "Dimension": "Dimensión",
+        "Dimension (mm)": "Dimensión (mm)",
+        "Target": "Objetivo",
+        "Calibration ready.": "Calibración lista.",
+        "No calibration CSV loaded.": "No hay CSV de calibración cargado.",
+        "Export calibration JSON": "Exportar calibración JSON",
+        "Uses the current cavity targets and a user-supplied EM/VNA table. "
+        "No coupling dimensions are invented.": (
+            "Usa los objetivos actuales de la cavidad y una tabla EM/VNA "
+            "aportada por el usuario. No se inventan dimensiones de "
+            "acoplamiento."
+        ),
+        "no curve": "sin curva",
+        "extrapolated": "extrapolado",
+        "ok": "ok",
         "Use estimated Qu": "Usar Qu estimada",
         "Export JSON…": "Exportar JSON…",
         "Compute": "Calcular",

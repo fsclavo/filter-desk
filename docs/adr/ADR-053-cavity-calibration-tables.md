@@ -27,11 +27,11 @@ own EM/VNA data without pretending to be an EM solver.
   - linear interpolation inside the measured range;
   - linear extrapolation outside it, explicitly flagged as extrapolated;
   - missing curves are reported rather than guessed.
-- Expose the workflow as `filterdesk cavity-calibrate` (text/JSON).
+- Expose the workflow as `filterdesk cavity-calibrate` (text/JSON) and as
+  **Coupling calibration…** in the cavity dialog (CSV load, target/dimension
+  table, curve plot and JSON export).
 - Do not include real EM/VNA calibration data in the repository; the tool is
   only as good as the user-supplied curve.
-- Keep a calibration GUI as a follow-up; the service and CLI are the first
-  increment.
 
 ## Validation
 
@@ -47,4 +47,5 @@ own EM/VNA data without pretending to be an EM solver.
   target cavity design, with extrapolation clearly visible.
 - The workflow does not close the phase-2B validation gap; real hardware/EM
   data and a tuning protocol are still required.
-- A future GUI can load the CSV and plot `dimension` vs `k`/`Qe`.
+- The GUI loads the CSV and plots `dimension` vs `k`/`Qe`; it does not
+  validate the supplied data.

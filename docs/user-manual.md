@@ -1518,8 +1518,10 @@ design outputs. The models are documented in
 
 When you have EM or VNA data for the coupling hardware, `filterdesk
 cavity-calibrate` inverts a monotonic table to the dimension needed for each
-required `k` or external `Qe`. The table is user-supplied; FilterDesk does not
-include a validated iris/loop model.
+required `k` or external `Qe`. **Coupling calibration…** in the cavity dialog
+loads the same CSV, shows the target/dimension table and a `dimension` vs
+`k`/`Qe` plot, and exports the result as JSON. The table is user-supplied;
+FilterDesk does not include a validated iris/loop model.
 
 CSV format:
 

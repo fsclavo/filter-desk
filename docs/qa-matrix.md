@@ -12,7 +12,7 @@ limit. It complements the model-confidence registry and the validation matrix.
 | Synthesis component values | Golden fixtures (`test_golden_synthesis.py`, `test_golden_transformers.py`) | Several representative cases, not every order/family |
 | Cavity coupling matrix | `test_cavity.py`: `k`/`Qe` formulas, complex S-params vs lumped BPF (orders 1–6), finite-Qu insertion loss; `test_cavity_gui.py` dialog/plot/export | Electrical model cross-checked |
 | Coaxial cavity geometry | `test_cavity_physical.py` and `test_cavity_physical_gui.py`: TEM lengths, gap/length round-trip, conductor/dielectric Q, estimated IL | Estimated; coupling iris/loops and EM/VNA validation remain open |
-| Cavity calibration | `test_cavity_calibration.py`: CSV parsing, monotonic inversion, extrapolation warnings, CLI | Quality depends on user EM/VNA data; no real curve included |
+| Cavity calibration | `test_cavity_calibration.py`: CSV parsing, monotonic inversion, extrapolation warnings, CLI; `test_cavity_calibration_gui.py`: load/plot/export | Quality depends on user EM/VNA data; no real curve included |
 | ABCD vs scikit-rf | `test_validation_matrix.py`, `test_distributed.py`, `test_balun.py` | `rtol=1e-8` for lumped; distributed has its own tolerances |
 | SPICE/MNA | Independent MNA parser, ngspice CI, transformer and distributed line tests | LTspice `.asc` opening is deferred (P2); `.net` is MNA/ngspice validated; Qucs-S is validated headlessly |
 | Stress | Analytic series-resistor, BPF 100 W, finite-Q, T1, distributed, edge cases | Linear frequency-domain model; no thermal/nonlinear stress |

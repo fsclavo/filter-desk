@@ -10,7 +10,7 @@ count or release changes.
 [v0.87.0](https://github.com/fsclavo/filter-desk/releases/tag/v0.87.0) ·
 **Next:** TBD (backlog-driven).
 
-**Verification:** local suite **1534 passed**, 5 skipped (ngspice/Qucs-S
+**Verification:** local suite **1536 passed**, 5 skipped (ngspice/Qucs-S
 unavailable). CI matrix: Linux/Windows 3.12 + Linux 3.13.
 Main CI: https://github.com/fsclavo/filter-desk/actions/workflows/test.yml
 Release workflow: https://github.com/fsclavo/filter-desk/actions/runs/46923911955
@@ -1229,7 +1229,7 @@ Legend: **P0** blocks release/correctness · **P1** completes a shipped feature 
         in the covered module makes at least one property fail; the suite stays
         within the current CI time budget.
       - 2026-12-02: added `tests/unit/test_properties_io.py` (5 properties,
-        100 examples each; project round-trip at 30). Full suite 1534 passed,
+        100 examples each; project round-trip at 30). Full suite 1536 passed,
         5 skipped.
 
 - [x] **Expand mutation-testing scope:** add I/O/parsing and numerical modules
@@ -1354,11 +1354,12 @@ Legend: **P0** blocks release/correctness · **P1** completes a shipped feature 
       dimensions, tuning gap, conductor/dielectric Q and estimated insertion
       loss, with `--physical`/JSON and **Physical dimensions…** (ADR-052).
 - [x] **Cavity coupling calibration (phase 2B.1):** monotonic
-      `dimension_mm,quantity,value` tables, k/Qe inversion and
-      `filterdesk cavity-calibrate` (ADR-053). Uses user EM/VNA data; GUI and
-      real validation remain open.
-- [ ] **Cavity coupling calibration GUI:** load the CSV, show target/dimension
-      table and curve plot, export JSON. (M)
+      `dimension_mm,quantity,value` tables, k/Qe inversion,
+      `filterdesk cavity-calibrate` and **Coupling calibration…** GUI (ADR-053).
+      Uses user EM/VNA data; real validation remains open.
+- [x] **Cavity coupling calibration GUI:** load the CSV, show target/dimension
+      table and curve plot, export JSON.
+      - 2026-12-02 implemented with the estimated-confidence badge.
 - [ ] **Cavity EM/VNA validation (phase 2B.2):** real iris/loop data, EM
       coupling, hardware validation and tuning protocol. Do not invent
       dimensions or claim validation. (L)

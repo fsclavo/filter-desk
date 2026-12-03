@@ -16,10 +16,11 @@ scheme while the public CLI/GUI stabilizes.
   diameters, length, tuning gap, conductor/dielectric Q and estimated
   insertion loss (ADR-052). Coupling irises/loops, EM coupling and VNA
   validation remain phase 2B.
-- Cavity coupling calibration (`filterdesk cavity-calibrate`): invert
-  user-supplied monotonic EM/VNA tables for the required `k`/`Qe` dimensions,
-  with explicit extrapolation warnings (ADR-053). The calibration GUI and real
-  EM/VNA validation remain open.
+- Cavity coupling calibration (`filterdesk cavity-calibrate` and the cavity
+  dialog's **Coupling calibration…**): invert user-supplied monotonic EM/VNA
+  tables for the required `k`/`Qe` dimensions, with explicit extrapolation
+  warnings, target/dimension table, curve plot and JSON export (ADR-053). Real
+  EM/VNA validation remains open.
 
 ### Changed
 
