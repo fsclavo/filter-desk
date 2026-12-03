@@ -13,7 +13,7 @@ count or release changes.
 **Verification:** local suite **1552 passed**, 5 skipped (ngspice/Qucs-S
 unavailable). CI matrix: Linux/Windows 3.12 + Linux 3.13.
 Main CI: https://github.com/fsclavo/filter-desk/actions/workflows/test.yml
-Release workflow: https://github.com/fsclavo/filter-desk/actions/runs/46923911955
+Release workflow: https://github.com/fsclavo/filter-desk/actions/runs/47134036133
 
 Legend: **P0** blocks release/correctness · **P1** completes a shipped feature ·
 **P2** future/optional. Effort: **S** ≤ ½ day · **M** 1–3 days · **L** > 3 days.
