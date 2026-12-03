@@ -3,7 +3,12 @@
 All notable changes to FilterDesk. The project follows a `0.x` versioning
 scheme while the public CLI/GUI stabilizes.
 
-## Unreleased
+## v0.89.0 — 2026-12-03
+
+Minor release adding exact order-5 all-shunt distributed high-pass
+synthesis, ham-oriented practicality estimates and guided build
+workflows. The electrical models remain experimental; EM and hardware
+validation are still open.
 
 ### Added
 
