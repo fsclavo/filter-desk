@@ -190,8 +190,9 @@ comunidad de homebrew y RF.
   series/parallel resonators, 2-port
   VNA path comparison, standalone HTML/PDF reports with embedded
   plots/schematics, `.fdsys.json` project save/open, a curated real-part catalog
-  and bilingual in-app tutorials with ready-to-open example projects under
-  **File → Open example**.
+  and bilingual in-app tutorials/build guides with ready-to-open example
+  projects under **File → Open example**. **Design → Guided build…** adds
+  construction guides that load a specification or open the matching tool.
 - **Interoperability**: import/export Touchstone (`.s1p`/`.s2p`/`.sNp`), export CSV,
   LTspice-compatible SPICE netlists, simulation-ready Qucs schematics, and
   Smith-chart images.

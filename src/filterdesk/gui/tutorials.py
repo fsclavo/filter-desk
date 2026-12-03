@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from PySide6.QtCore import Signal
 from PySide6.QtWidgets import (
     QApplication,
+    QComboBox,
     QDialog,
     QDialogButtonBox,
     QHBoxLayout,
@@ -17,7 +18,9 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from filterdesk.domain.specs import FilterSpec
 from filterdesk.gui.i18n import Language, current_language, tr
+from filterdesk.services.bands import BandKind, band_preset_spec, find_band
 
 
 @dataclass(frozen=True, slots=True)
@@ -28,6 +31,20 @@ class Tutorial:
     html_es: str
     commands: tuple[str, ...] = ()
     example: str | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class BuildGuide:
+    """A ham-oriented construction guide with an optional action."""
+
+    title: str
+    title_es: str
+    html: str
+    html_es: str
+    commands: tuple[str, ...] = ()
+    example: str | None = None
+    spec: FilterSpec | None = None
+    tool: str | None = None
 
 
 TUTORIALS: tuple[Tutorial, ...] = (
@@ -159,26 +176,220 @@ cruce. La comparación de 2 puertos no es una medición de VNA de N puertos.</p>
 )
 
 
+BUILD_GUIDES: tuple[BuildGuide, ...] = (
+    BuildGuide(
+        title="40 m transmitter low-pass",
+        title_es="Paso-bajo de transmisión 40 m",
+        spec=band_preset_spec(find_band("40 m"), BandKind.LPF),
+        html="""
+<h2>40 m transmitter low-pass</h2>
+<p>Design and build a low-pass filter for a 40 m transmitter or QRP rig.</p>
+<ol>
+<li>Press <b>Load specification</b> to fill the design panel with a
+Chebyshev-I 40 m LPF and synthesize it.</li>
+<li>Set <b>TX Power</b> to your actual carrier power (for example 5 W or
+100 W).</li>
+<li>Open the <b>Harmonics</b> dock and check 2f/3f rejection.</li>
+<li>Inspect <b>Vpk/Ipk</b> in the component table; choose capacitor voltage and
+inductor current ratings with margin.</li>
+<li>Snap to <b>E24/E48</b>, inspect the degradation, then export the
+<b>build sheet/BOM</b>.</li>
+<li>Wind the toroids, keep the input/output apart, and measure S21/S11 with a
+VNA before connecting a transmitter.</li>
+</ol>
+<p><b>Check:</b> harmonic rejection, capacitor voltage, core saturation and
+power dissipation. The model is linear and frequency-domain; it does not
+validate thermal rise or saturation.</p>
+""",
+        html_es="""
+<h2>Paso-bajo de transmisión 40 m</h2>
+<p>Diseñar y construir un filtro pasa-bajos para un transmisor o equipo QRP de
+40 m.</p>
+<ol>
+<li>Pulsar <b>Cargar especificación</b> para completar el panel con un LPF
+Chebyshev-I de 40 m y sintetizarlo.</li>
+<li>Poner <b>TX Power</b> en la potencia real de portadora (por ejemplo 5 W o
+100 W).</li>
+<li>Abrir el dock <b>Harmonics</b> y revisar el rechazo de 2f/3f.</li>
+<li>Revisar <b>Vpk/Ipk</b> en la tabla de componentes; elegir tensión de
+capacitores y corriente de inductores con margen.</li>
+<li>Ajustar a <b>E24/E48</b>, revisar la degradación y exportar la
+<b>hoja de montaje/BOM</b>.</li>
+<li>Bobinar los toroides, separar entrada y salida, y medir S21/S11 con VNA
+antes de conectar un transmisor.</li>
+</ol>
+<p><b>Verificar:</b> rechazo de armónicos, tensión de capacitores, saturación
+del núcleo y disipación. El modelo es lineal y en frecuencia; no valida
+térmica ni saturación.</p>
+""",
+        commands=(
+            "filterdesk analyze --band 40m --band-kind lpf --power 100 "
+            "--harmonics --export-build-sheet tx40m.md",
+        ),
+    ),
+    BuildGuide(
+        title="40 m receiver preselector",
+        title_es="Preselector de recepción 40 m",
+        spec=band_preset_spec(find_band("40 m"), BandKind.BPF),
+        example="rx40m",
+        html="""
+<h2>40 m receiver preselector</h2>
+<p>Build a band-pass preselector for the 40 m amateur band.</p>
+<ol>
+<li>Press <b>Load specification</b> for a 7.0–7.3 MHz Chebyshev-I BPF, or
+<b>Open example</b> to inspect the complete project.</li>
+<li>Check passband insertion loss and input return loss in the
+<b>Magnitude</b> plot.</li>
+<li>Snap to E24/E48; air-core or low-loss toroids are preferable in a
+preselector.</li>
+<li>Export the <b>build sheet/BOM</b> and note the expected rejection outside
+the band.</li>
+<li>Measure S21/S11 with the VNA and compare against the simulated curve.</li>
+</ol>
+<p><b>Check:</b> passband loss, return loss and rejection outside 7.0–7.3 MHz.
+Keep the filter away from strong local transmitters when measuring.</p>
+""",
+        html_es="""
+<h2>Preselector de recepción 40 m</h2>
+<p>Construir un preselector pasa-banda para la banda de 40 m.</p>
+<ol>
+<li>Pulsar <b>Cargar especificación</b> para un BPF Chebyshev-I de
+7,0–7,3 MHz, o <b>Abrir ejemplo</b> para ver el proyecto completo.</li>
+<li>Revisar pérdida en la banda de paso y adaptación de entrada en el gráfico
+<b>Magnitude</b>.</li>
+<li>Ajustar a E24/E48; en un preselector conviene usar aire o toroides de
+bajas pérdidas.</li>
+<li>Exportar la <b>hoja de montaje/BOM</b> y anotar el rechazo esperado fuera
+de banda.</li>
+<li>Medir S21/S11 con el VNA y comparar con la curva simulada.</li>
+</ol>
+<p><b>Verificar:</b> pérdida en banda, adaptación y rechazo fuera de
+7,0–7,3 MHz. Mantener el filtro alejado de transmisores locales fuertes al
+medir.</p>
+""",
+        commands=(
+            "filterdesk analyze --band 40m --band-kind bpf "
+            "--export-build-sheet rx40m.md",
+        ),
+    ),
+    BuildGuide(
+        title="1:1 choke / 1:4 balun",
+        title_es="Choke 1:1 / balun 1:4",
+        tool="transformer",
+        html="""
+<h2>1:1 choke / 1:4 balun</h2>
+<p>Use the transformer tool for a common-mode choke or a 1:4 balun.</p>
+<ol>
+<li>Open <b>Tools → Transformer / balun / unun…</b>.</li>
+<li>Choose <b>1:1 choke</b>, <b>1:4 Ruthroff</b> or <b>1:4 Guanella</b>
+depending on the feed line and antenna.</li>
+<li>Select the core, wire gauge and winding option; inspect DCR, leakage,
+core loss and common-mode impedance.</li>
+<li>Wind the transformer, keep the leads short and measure the differential
+S11/S21 and the common-mode choke impedance.</li>
+<li>For a 1:1 choke, verify that the differential path is transparent and the
+common-mode impedance is high at the operating frequency.</li>
+</ol>
+<p><b>Check:</b> core saturation, wire current, DCR, leakage and
+common-mode impedance. The model is first-order; verify with a VNA and a
+dummy load before connecting an antenna.</p>
+""",
+        html_es="""
+<h2>Choke 1:1 / balun 1:4</h2>
+<p>Usar la herramienta de transformadores para un choke de modo común o un
+balun 1:4.</p>
+<ol>
+<li>Abrir <b>Tools → Transformer / balun / unun…</b>.</li>
+<li>Elegir <b>choke 1:1</b>, <b>Ruthroff 1:4</b> o <b>Guanella 1:4</b> según
+la línea y la antena.</li>
+<li>Seleccionar núcleo, calibre y opción de bobinado; revisar DCR, fuga,
+pérdida en el núcleo e impedancia de modo común.</li>
+<li>Bobinar, mantener cortos los terminales y medir S11/S21 diferencial y la
+impedancia de modo común.</li>
+<li>Para un choke 1:1, verificar que el camino diferencial sea transparente y
+que la impedancia de modo común sea alta en la frecuencia de uso.</li>
+</ol>
+<p><b>Verificar:</b> saturación, corriente del alambre, DCR, fuga e impedancia
+de modo común. El modelo es de primer orden; validar con VNA y carga
+artificial antes de conectar la antena.</p>
+""",
+    ),
+    BuildGuide(
+        title="2 m / 70 cm coax stub notch",
+        title_es="Notch de stub de coaxil 2 m / 70 cm",
+        tool="coax_stub",
+        html="""
+<h2>2 m / 70 cm coax stub notch</h2>
+<p>Use a coaxial stub to notch a strong signal near a receiver or
+transverter.</p>
+<ol>
+<li>Open <b>Tools → Coaxial stub notch…</b>.</li>
+<li>Choose the cable type or enter its velocity factor and Z0.</li>
+<li>Enter the notch frequency; start with the calculated length.</li>
+<li>Cut the stub a little long, install the connector, and trim while
+measuring S21/S11 with the VNA.</li>
+<li>For a shorted stub use a good ground connection; for an open stub keep
+the end clean and sealed.</li>
+</ol>
+<p><b>Check:</b> notch depth and frequency, connector loss and
+waterproofing. The calculator is a first-order TEM model; the real cable
+velocity factor and connector length dominate the final trim.</p>
+""",
+        html_es="""
+<h2>Notch de stub de coaxil 2 m / 70 cm</h2>
+<p>Usar un stub de coaxil para rechazar una señal fuerte cerca de un receptor
+o transvertidor.</p>
+<ol>
+<li>Abrir <b>Tools → Coaxial stub notch…</b>.</li>
+<li>Elegir el tipo de cable o ingresar su factor de velocidad y Z0.</li>
+<li>Ingresar la frecuencia de notch; empezar con la longitud calculada.</li>
+<li>Cortar el stub un poco más largo, colocar el conector y recortar midiendo
+S21/S11 con el VNA.</li>
+<li>Para un stub cortocircuitado usar una buena masa; para uno abierto,
+mantener el extremo limpio y sellado.</li>
+</ol>
+<p><b>Verificar:</b> profundidad y frecuencia del notch, pérdida de conectores
+e impermeabilidad. El cálculo es TEM de primer orden; el factor de velocidad
+real y los conectores dominan el ajuste final.</p>
+""",
+    ),
+)
+
+
 class TutorialDialog(QDialog):
-    """Guided tutorials with copyable CLI commands and example projects."""
+    """Guided tutorials and ham-oriented build guides."""
 
     example_requested = Signal(str)
+    spec_requested = Signal(object)
+    tool_requested = Signal(str)
+    build_sheet_requested = Signal()
 
-    def __init__(self, parent: QWidget | None = None) -> None:
+    def __init__(
+        self,
+        parent: QWidget | None = None,
+        *,
+        initial_section: str = "tutorials",
+    ) -> None:
         super().__init__(parent)
         self.setWindowTitle(tr("Tutorials"))
         self.setMinimumSize(900, 600)
         self._language = current_language()
+        self._section = QComboBox()
+        self._section.addItem(tr("Tutorials"), "tutorials")
+        self._section.addItem(tr("Build guides"), "guides")
+        index = self._section.findData(initial_section)
+        if index >= 0:
+            self._section.setCurrentIndex(index)
+        self._choose_label = QLabel(tr("Choose a tutorial"))
         self._list = QListWidget()
         self._list.setFixedWidth(260)
-        for tutorial in TUTORIALS:
-            self._list.addItem(self._title(tutorial))
         self._browser = QTextBrowser()
         self._browser.setOpenExternalLinks(False)
         self._status = QLabel("")
         self._status.setWordWrap(True)
         left = QVBoxLayout()
-        left.addWidget(QLabel(tr("Choose a tutorial")))
+        left.addWidget(self._section)
+        left.addWidget(self._choose_label)
         left.addWidget(self._list, 1)
         right = QVBoxLayout()
         right.addWidget(self._browser, 1)
@@ -198,45 +409,130 @@ class TutorialDialog(QDialog):
         )
         self._open_button.setToolTip(tr("Open the example project for this tutorial."))
         self._open_button.clicked.connect(self._open_example)
+        self._load_button = buttons.addButton(
+            tr("Load specification"), QDialogButtonBox.ButtonRole.ActionRole
+        )
+        self._load_button.setToolTip(
+            tr("Load this guide's specification into the design panel.")
+        )
+        self._load_button.clicked.connect(self._load_spec)
+        self._tool_button = buttons.addButton(
+            tr("Open tool"), QDialogButtonBox.ButtonRole.ActionRole
+        )
+        self._tool_button.setToolTip(tr("Open the tool used by this guide."))
+        self._tool_button.clicked.connect(self._open_tool)
+        self._build_button = buttons.addButton(
+            tr("Build sheet…"), QDialogButtonBox.ButtonRole.ActionRole
+        )
+        self._build_button.setToolTip(
+            tr("Export the current design's build sheet/BOM.")
+        )
+        self._build_button.clicked.connect(self._build_sheet)
         layout = QVBoxLayout(self)
         layout.addLayout(body, 1)
         layout.addWidget(buttons)
+        self._section.currentIndexChanged.connect(self._reload)
         self._list.currentRowChanged.connect(self._show)
-        self._list.setCurrentRow(0)
+        self._reload()
 
-    def _title(self, tutorial: Tutorial) -> str:
-        return tutorial.title_es if self._language is Language.ES else tutorial.title
+    def _items(self) -> tuple[Tutorial | BuildGuide, ...]:
+        if self._section.currentData() == "guides":
+            return BUILD_GUIDES
+        return TUTORIALS
 
-    def _html(self, tutorial: Tutorial) -> str:
-        return tutorial.html_es if self._language is Language.ES else tutorial.html
+    def _current(self) -> Tutorial | BuildGuide | None:
+        row = self._list.currentRow()
+        items = self._items()
+        if 0 <= row < len(items):
+            return items[row]
+        return None
+
+    def _title(self, item: Tutorial | BuildGuide) -> str:
+        return item.title_es if self._language is Language.ES else item.title
+
+    def _html(self, item: Tutorial | BuildGuide) -> str:
+        return item.html_es if self._language is Language.ES else item.html
+
+    def _reload(self) -> None:
+        guides = self._section.currentData() == "guides"
+        self._choose_label.setText(
+            tr("Choose a build guide") if guides else tr("Choose a tutorial")
+        )
+        self._list.blockSignals(True)
+        self._list.clear()
+        for item in self._items():
+            self._list.addItem(self._title(item))
+        self._list.blockSignals(False)
+        if self._list.count():
+            self._list.setCurrentRow(0)
+        self._show(0)
 
     def _show(self, row: int) -> None:
-        if not 0 <= row < len(TUTORIALS):
+        items = self._items()
+        if not 0 <= row < len(items):
             return
-        self._browser.setHtml(self._html(TUTORIALS[row]))
+        item = items[row]
+        self._browser.setHtml(self._html(item))
         self._status.setText("")
-        self._open_button.setEnabled(TUTORIALS[row].example is not None)
+        self._open_button.setVisible(item.example is not None)
+        self._load_button.setVisible(
+            isinstance(item, BuildGuide) and item.spec is not None
+        )
+        self._tool_button.setVisible(
+            isinstance(item, BuildGuide) and item.tool is not None
+        )
+        self._build_button.setEnabled(
+            item.example is not None
+            or (isinstance(item, BuildGuide) and item.spec is not None)
+        )
 
     def _open_example(self) -> None:
-        row = self._list.currentRow()
-        if not 0 <= row < len(TUTORIALS):
-            return
-        example = TUTORIALS[row].example
-        if example is None:
+        item = self._current()
+        if item is None or item.example is None:
             return
         self.accept()
-        self.example_requested.emit(example)
+        self.example_requested.emit(item.example)
+
+    def _load_spec(self) -> None:
+        item = self._current()
+        if not isinstance(item, BuildGuide) or item.spec is None:
+            return
+        self.accept()
+        self.spec_requested.emit(item.spec)
+
+    def _open_tool(self) -> None:
+        item = self._current()
+        if not isinstance(item, BuildGuide) or item.tool is None:
+            return
+        self.accept()
+        self.tool_requested.emit(item.tool)
+
+    def _build_sheet(self) -> None:
+        item = self._current()
+        if item is None:
+            return
+        if item.example is None and not (
+            isinstance(item, BuildGuide) and item.spec is not None
+        ):
+            return
+        self.accept()
+        self.build_sheet_requested.emit()
 
     def _copy_commands(self) -> None:
-        row = self._list.currentRow()
-        if not 0 <= row < len(TUTORIALS):
+        item = self._current()
+        if item is None:
             return
-        commands = TUTORIALS[row].commands
-        if not commands:
+        if not item.commands:
             self._status.setText(tr("No commands for this tutorial."))
             return
-        QApplication.clipboard().setText("\n".join(commands))
+        QApplication.clipboard().setText("\n".join(item.commands))
         self._status.setText(tr("Copied tutorial commands."))
 
 
-__all__ = ["TUTORIALS", "Tutorial", "TutorialDialog"]
+__all__ = [
+    "BUILD_GUIDES",
+    "BuildGuide",
+    "TUTORIALS",
+    "Tutorial",
+    "TutorialDialog",
+]

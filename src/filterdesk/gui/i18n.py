@@ -1308,9 +1308,16 @@ _ES.update(
         "System project": "Proyecto de sistema",
         "Component library": "Biblioteca de componentes",
         "Tutorials": "Tutoriales",
+        "Build guides": "Guías de fabricación",
         "Choose a tutorial": "Elegir un tutorial",
+        "Choose a build guide": "Elegir una guía de fabricación",
         "&Tutorials…": "&Tutoriales…",
+        "&Guided build…": "Construcción &guiada…",
+        "Guided build": "Construcción guiada",
         "Open the guided tutorials.": "Abrir los tutoriales guiados.",
+        "Open the ham-oriented build guides.": (
+            "Abrir las guías de fabricación para radioaficionados."
+        ),
         "Copy commands": "Copiar comandos",
         "Copy displayed values": "Copiar valores mostrados",
         "Copy all values": "Copiar todos los valores",
@@ -1322,6 +1329,19 @@ _ES.update(
         "Open the example project for this tutorial.": (
             "Abrir el proyecto de ejemplo de este tutorial."
         ),
+        "Load specification": "Cargar especificación",
+        "Load this guide's specification into the design panel.": (
+            "Cargar la especificación de esta guía en el panel de diseño."
+        ),
+        "Open tool": "Abrir herramienta",
+        "Open the tool used by this guide.": (
+            "Abrir la herramienta usada por esta guía."
+        ),
+        "Build sheet…": "Hoja de montaje…",
+        "Export the current design's build sheet/BOM.": (
+            "Exportar la hoja de montaje/BOM del diseño actual."
+        ),
+        "Loaded guide specification": "Especificación de guía cargada",
         "Copied tutorial commands.": "Comandos del tutorial copiados.",
         "No commands for this tutorial.": "Este tutorial no tiene comandos.",
         "Assign real parts": "Asignar partes reales",

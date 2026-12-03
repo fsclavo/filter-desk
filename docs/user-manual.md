@@ -286,6 +286,23 @@ font.
 Each tutorial includes step-by-step instructions, a **Copy commands** button
 for the equivalent CLI workflow and an **Open example** button.
 
+**Design → Guided build…** opens the same dialog on the **Build guides**
+section. These are construction-oriented:
+
+- **40 m transmitter low-pass** — loads a Chebyshev-I LPF spec, then guides
+  through power, harmonics, Vpk/Ipk and the build sheet.
+- **40 m receiver preselector** — loads a 7.0–7.3 MHz BPF spec or opens the
+  built-in project.
+- **1:1 choke / 1:4 balun** — opens the transformer tool and summarizes core,
+  winding and common-mode checks.
+- **2 m / 70 cm coax stub notch** — opens the coaxial-stub calculator and the
+  trimming/measurement workflow.
+
+A guide can **Load specification**, **Open example**, **Open tool** and
+**Build sheet…** when applicable. The buttons are contextual: for example,
+the coax-stub guide only opens the tool, while the 40 m LPF guide loads a
+specification and can export the BOM.
+
 #### Built-in example projects
 
 - **40 m receiver preselector** — 7.0–7.3 MHz band-pass, ideal LC ladder.

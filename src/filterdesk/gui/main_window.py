@@ -636,6 +636,10 @@ class MainWindow(QMainWindow):
         act_band_wizard = QAction(tr("&Band filter wizard…"), self)
         act_band_wizard.triggered.connect(self._run_band_wizard)
         design_menu.addAction(act_band_wizard)
+        act_guided = QAction(tr("&Guided build…"), self)
+        act_guided.setStatusTip(tr("Open the ham-oriented build guides."))
+        act_guided.triggered.connect(self._show_guides)
+        design_menu.addAction(act_guided)
         act_update_spec = QAction(tr("Update spec from &circuit…"), self)
         act_update_spec.triggered.connect(self._run_update_spec_from_circuit)
         design_menu.addAction(act_update_spec)
@@ -2393,9 +2397,46 @@ class MainWindow(QMainWindow):
         self._update_title()
 
     def _show_tutorials(self) -> None:
-        dialog = TutorialDialog(self)
+        self._show_guided_content("tutorials")
+
+    def _show_guides(self) -> None:
+        self._show_guided_content("guides")
+
+    def _show_guided_content(self, section: str) -> None:
+        dialog = TutorialDialog(self, initial_section=section)
         dialog.example_requested.connect(self._open_tutorial_example)
+        dialog.spec_requested.connect(self._load_guide_spec)
+        dialog.tool_requested.connect(self._open_guide_tool)
+        dialog.build_sheet_requested.connect(self._export_build_sheet)
         dialog.exec()
+
+    def _load_guide_spec(self, spec: object) -> None:
+        if not isinstance(spec, FilterSpec):
+            return
+        try:
+            sweep = suggested_sweep_for_spec(
+                spec, n_points=int(self._points.value())
+            )
+            self._undo.push(
+                SynthesizeCommand(
+                    self._session,
+                    spec,
+                    new_sweep=sweep,
+                    on_applied=self._after_synth_change,
+                )
+            )
+            self._run_analyze()
+            self._status.setText(tr("Loaded guide specification"))
+        except Exception as exc:  # noqa: BLE001
+            QMessageBox.critical(self, tr("Guided build"), _exc_text(exc))
+
+    def _open_guide_tool(self, tool: str) -> None:
+        if tool == "transformer":
+            self._run_transformer()
+        elif tool == "coax_stub":
+            self._run_coax_stub()
+        elif tool == "distributed":
+            self._run_distributed()
 
     def _open_tutorial_example(self, example_id: str) -> None:
         try:

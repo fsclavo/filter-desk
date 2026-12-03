@@ -10,7 +10,7 @@ count or release changes.
 [v0.87.1](https://github.com/fsclavo/filter-desk/releases/tag/v0.87.1) ·
 **Next:** TBD (backlog-driven).
 
-**Verification:** local suite **1564 passed**, 5 skipped (ngspice/Qucs-S
+**Verification:** local suite **1570 passed**, 5 skipped (ngspice/Qucs-S
 unavailable). CI matrix: Linux/Windows 3.12 + Linux 3.13.
 Main CI: https://github.com/fsclavo/filter-desk/actions/workflows/test.yml
 Release workflow: https://github.com/fsclavo/filter-desk/actions/runs/47134036133
@@ -23,7 +23,8 @@ Legend: **P0** blocks release/correctness · **P1** completes a shipped feature 
 ## 1. Current GUI map
 
 - **Design** — filter-only workflow: Synthesize + Analyze, Band filter wizard,
-  Snap to E-series, Apply parasitics/Q, Monte-Carlo, Scale response, Optimize to limits,
+  **Guided build**, Snap to E-series, Apply parasitics/Q, Monte-Carlo, Scale response,
+  Optimize to limits,
   Component sensitivity, Parameter sweep, Check spec compliance, Tune to VNA,
   **Distributed microstrip realization (LP/HP)**, **Coupled-line BPF**,
   **Cavity filter**, Component submenu.
@@ -33,7 +34,7 @@ Legend: **P0** blocks release/correctness · **P1** completes a shipped feature 
 - **File** — project/Touchstone/NanoVNA import and exports: BOM, SPICE,
   LTspice, Qucs, CSV and Smith chart; **Open example** and **Recent projects**
   for the last ten files.
-- **Help** — Guided tutorials (F1), model confidence inventory and user manual.
+- **Help** — Guided tutorials/build guides (F1), model confidence inventory and user manual.
 - The transformer/balun/unun designer has only **Design** and **Model** tabs;
   winding diagrams were removed.
 
@@ -1236,7 +1237,7 @@ tracked under P1 so it does not block a software release.
         in the covered module makes at least one property fail; the suite stays
         within the current CI time budget.
       - 2026-12-02: added `tests/unit/test_properties_io.py` (5 properties,
-        100 examples each; project round-trip at 30). Full suite 1564 passed,
+        100 examples each; project round-trip at 30). Full suite 1570 passed,
         5 skipped.
 
 - [x] **Expand mutation-testing scope:** add I/O/parsing and numerical modules
@@ -1579,6 +1580,10 @@ tracked under P1 so it does not block a software release.
 
 - [x] Bilingual **Help → Tutorials…** dialog with 40 m RX, 80 m TX LPF and
       2 m diplexer/VNA walkthroughs.
+- [x] **Design → Guided build…** section with construction guides: 40 m TX
+      LPF, 40 m RX BPF, 1:1 choke/1:4 balun and 2 m/70 cm coax stub. Guides can
+      load a specification, open an example or open the matching tool, and
+      export the build sheet when a circuit is available.
 - [x] Copyable CLI commands per tutorial.
 - [x] Ready-to-open example projects with **Open example**.
 - [x] **File → Open example** submenu with bilingual titles.
