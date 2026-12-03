@@ -978,6 +978,9 @@ The format follows the extension:
   `value`, `value_si`, `unit`, `series`, `nearest_value`, `delta_pct`,
   `tolerance_pct`, `parasitic`, `dcr_ohm`, `srf_hz`, `core`, `turns`,
   `wire_awg`, `v_peak_v`, `i_peak_a`. Use `--bom-columns` to pick a subset.
+- For microstrip circuits, the Markdown/HTML sheet adds **Practicality** notes:
+  estimated board size, grounded via count, narrowest trace, warnings and
+  alternatives. This is a construction guide, not a layout, DRC or EM result.
 - `.md` / `.html` — printable build sheet with the specification summary, the
   BOM table (values, tolerance, parasitics, DCR/SRF, winding, peak V/I) and
   optional notes. Peak V/I are marked as worst-case over the stress sweep when
@@ -1417,6 +1420,12 @@ filters, not for arbitrary distributed networks.
   - The distributed dialog exposes the same choice, explains unsupported
     order/family/ripple combinations before Compute, and runs the synthesis in
     a background worker. Both variants still need EM/hardware validation.
+  - The dialog and build sheet show a **practicality estimate**: approximate
+    board size, grounded via count, narrowest trace and an
+    `ok`/`caution`/`impractical` level. For example, the order-5 HP at 100 MHz
+    is estimated at ~1.3 m of board and is flagged as impractical for home
+    fabrication; at 1 GHz it becomes practical. For HF, prefer a lumped LC
+    filter or a coaxial stub. This is guidance only, not a layout or DRC.
 - **SPICE netlist** export now represents series lines and shunt stubs with
   ideal lossless `T` elements (open/short stub terminated). Integer-ratio
   Guanella TLTs export as parallel/series `T` lines with an optional center-node

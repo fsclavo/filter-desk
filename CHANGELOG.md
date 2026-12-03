@@ -20,12 +20,23 @@ scheme while the public CLI/GUI stabilizes.
 - A symbolic Kuroda transform for a high-pass series capacitor is documented
   as requiring an ideal transformer and is not used for the microstrip
   all-shunt path; the exact transformer-free route is optimum-distributed.
+- Ham-oriented **practicality estimate** for microstrip circuits: approximate
+  board length/width, grounded via count, narrowest trace and an
+  `ok`/`caution`/`impractical` level, with construction warnings and
+  alternatives. It appears in the distributed dialog, the CLI JSON/text and
+  the Markdown/HTML build-sheet notes.
+- The estimate flags the order-5 all-shunt HP at 100 MHz as impractical
+  (~1.3 m board) and suggests a lumped LC or coaxial design for HF; the same
+  design at 1 GHz is practical. It is guidance only, not a layout, DRC or EM
+  result.
 
 ### Tests
 
 - Added order-5 service, CLI, GUI/background-worker, Z0-range warning and
   stress coverage; the order-5 design is checked for five short stubs, four
   series lines and the passband/stopband/ripple/return-loss gates.
+- Added practicality checks for HF/VHF scaling, the lumped-circuit no-op and
+  build-sheet notes.
 
 ## v0.88.0 — 2026-12-03
 

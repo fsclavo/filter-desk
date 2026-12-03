@@ -122,10 +122,12 @@ comunidad de homebrew y RF.
   prototype fitted to the lumped HP. The all-shunt microstrip path supports
   order 3 (numerical fit) and order 5 (exact optimum-distributed Hong &
   Lancaster table, Chebyshev-I 0.1 dB: five shunt short stubs and four 2θc
-  lines). Includes BOM geometry, microstrip dispersion/open-end fringing and
-  explicit model limits. A symbolic Kuroda transform for HP needs an ideal
-  transformer, so the exact all-shunt route is optimum-distributed instead;
-  coplanar/EM and hardware validation remain future work.
+  lines). Includes BOM geometry, microstrip dispersion/open-end fringing,
+  explicit model limits and a ham-oriented practicality estimate (estimated
+  board size, grounded vias, narrowest trace and HF alternatives). A symbolic
+  Kuroda transform for HP needs an ideal transformer, so the exact all-shunt
+  route is optimum-distributed instead; coplanar/EM and hardware validation
+  remain future work.
 - **Coupled-line BPF synthesis**: narrowband Butterworth / odd-order Chebyshev-I
   bandpass, J-inverter values, even/odd impedance table, first-pass coupled
   microstrip width/gap, SVG/DXF sketches, routed edge-coupled/hairpin and

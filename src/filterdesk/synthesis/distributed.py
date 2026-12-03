@@ -13,6 +13,7 @@ from dataclasses import dataclass, field, replace
 
 import numpy as np
 
+from filterdesk.analysis.practicality import assess_practicality
 from filterdesk.analysis.service import analyze_circuit
 from filterdesk.analysis.types import SweepConfig, SweepSpacing
 from filterdesk.components_std.microstrip import (
@@ -79,6 +80,15 @@ _MIN_OPTIMUM_HP_RETURN_LOSS_DB = 10.0
 
 class DistributedSynthesisError(ValueError):
     """The requested filter cannot be realized by the distributed method."""
+
+
+def _practicality_meta(
+    circuit: Circuit,
+) -> tuple[dict[str, object] | None, tuple[str, ...]]:
+    assessment = assess_practicality(circuit)
+    if assessment is None:
+        return None, ()
+    return assessment.as_dict(), assessment.warnings
 
 
 @dataclass(frozen=True, slots=True)
@@ -521,6 +531,8 @@ def design_distributed_highpass(
                 f"ST{index}: very wide trace ({element.width_mm:.2f} mm); "
                 "check the substrate/connector transition"
             )
+    practicality, practicality_warnings = _practicality_meta(circuit)
+    warnings.extend(practicality_warnings)
     circuit.meta["electrical_length_deg"] = _HP_STUB_ANGLE_DEG
     circuit.meta["z0_ohm"] = z0s
     circuit.meta["optimized"] = True
@@ -538,6 +550,7 @@ def design_distributed_highpass(
             "optimized": True,
             "passband_error_db": passband_error,
             "stopband_penalty_db": stopband_penalty,
+            "practicality": practicality,
         },
         optimized=True,
     )
@@ -789,6 +802,8 @@ def design_distributed_highpass_optimum(
                 f"the requested [{z0_min_ohm:g}, {z0_max_ohm:g}] range; "
                 "using the table value"
             )
+    practicality, practicality_warnings = _practicality_meta(circuit)
+    warnings.extend(practicality_warnings)
     circuit.meta["electrical_length_deg"] = theta_c_deg
     circuit.meta["line_electrical_length_deg"] = 2.0 * theta_c_deg
     circuit.meta["z0_ohm"] = [
@@ -826,6 +841,7 @@ def design_distributed_highpass_optimum(
             "min_return_loss_db": min_return_loss_db,
             "stopband_penalty_db": None,
             "realization": "optimum_distributed_highpass",
+            "practicality": practicality,
         },
     )
 
@@ -1079,6 +1095,8 @@ def design_distributed_highpass_shunt(
                 f"{element.id}: very wide trace ({element.width_mm:.2f} mm); "
                 "check the substrate/connector transition"
             )
+    practicality, practicality_warnings = _practicality_meta(circuit)
+    warnings.extend(practicality_warnings)
     circuit.meta["electrical_length_deg"] = theta
     circuit.meta["z0_ohm"] = z0s
     circuit.meta["optimized"] = True
@@ -1098,6 +1116,7 @@ def design_distributed_highpass_shunt(
             "min_stopband_db": min_stop_db,
             "stopband_penalty_db": stop_penalty,
             "realization": "shunt_stub_microstrip",
+            "practicality": practicality,
         },
         optimized=True,
     )
@@ -1163,6 +1182,8 @@ def design_distributed_lowpass(
                 f"TL{index}: very wide trace ({line.width_mm:.2f} mm); "
                 "check the substrate/connector transition"
             )
+    practicality, practicality_warnings = _practicality_meta(circuit)
+    extra_warnings.extend(practicality_warnings)
     circuit.meta["electrical_length_deg"] = actual_angle
     circuit.meta["angles_deg"] = list(angles)
     circuit.meta["optimized"] = optimised
@@ -1187,6 +1208,7 @@ def design_distributed_lowpass(
             ),
             "confidence": "experimental",
             "optimized": optimised,
+            "practicality": practicality,
         },
         optimized=optimised,
     )

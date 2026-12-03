@@ -19,6 +19,7 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 
 from filterdesk.analysis.harmonics import HarmonicReport
+from filterdesk.analysis.practicality import assess_practicality
 from filterdesk.analysis.stress import StressReport
 from filterdesk.components_std import ESeries, LibraryPart, nearest_e_series
 from filterdesk.confidence import assumptions_for_circuit
@@ -1008,6 +1009,17 @@ def write_build_sheet(
             f"{format_engineering(stress.sweep_stop_hz or 0.0, 'Hz')} "
             f"({stress.points} points); the two maxima may occur at different "
             "frequencies."
+        )
+    practicality = assess_practicality(circuit)
+    if practicality is not None:
+        note_items.append(f"Practicality: {practicality.summary}")
+        note_items.extend(
+            f"Practicality warning: {warning}"
+            for warning in practicality.warnings
+        )
+        note_items.extend(
+            f"Practicality suggestion: {suggestion}"
+            for suggestion in practicality.suggestions
         )
     suffix = target.suffix.lower()
     if suffix == ".csv":

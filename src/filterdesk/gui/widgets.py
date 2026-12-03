@@ -3360,6 +3360,11 @@ class DistributedSynthesisDialog(QDialog):
         self._preview.setTextInteractionFlags(
             Qt.TextInteractionFlag.TextSelectableByMouse
         )
+        self._practicality = QLabel()
+        self._practicality.setWordWrap(True)
+        self._practicality.setTextInteractionFlags(
+            Qt.TextInteractionFlag.TextSelectableByMouse
+        )
 
         form = QFormLayout(self)
         form.addRow(tr("Confidence"), self._confidence)
@@ -3368,6 +3373,7 @@ class DistributedSynthesisDialog(QDialog):
         form.addRow(tr("Electrical length (deg)"), self._angle)
         form.addRow(tr("Minimum Z0 (Ohm)"), self._z_min)
         form.addRow(tr("Maximum Z0 (Ohm)"), self._z_max)
+        form.addRow(tr("Practicality"), self._practicality)
         form.addRow(tr("Preview"), self._preview)
 
         self._compute_button = QPushButton(tr("Compute"))
@@ -3448,6 +3454,27 @@ class DistributedSynthesisDialog(QDialog):
             "Z0 range is recommended (e.g. 10–250 Ω)."
         )
 
+    def _practicality_text(self, assessment: dict[str, object]) -> str:
+        level = str(assessment.get("level", ""))
+        level_text = {
+            "ok": tr("Practical for home fabrication"),
+            "caution": tr("Buildable with care"),
+            "impractical": tr("Not practical for home fabrication"),
+        }.get(level, level)
+        length = float(str(assessment.get("board_length_mm", 0.0)))
+        width = float(str(assessment.get("board_width_mm", 0.0)))
+        vias = int(float(str(assessment.get("via_count", 0))))
+        min_width = float(str(assessment.get("min_width_mm", 0.0)))
+        return tr(
+            "{level}: estimated board {length:.0f} × {width:.0f} mm, "
+            "{vias} via(s), min trace {min_width:.2f} mm.",
+            level=level_text,
+            length=length,
+            width=width,
+            vias=vias,
+            min_width=min_width,
+        )
+
     def _on_realization_changed(self) -> None:
         if self._mode() == "shunt":
             issue = self._shunt_issue()
@@ -3457,6 +3484,7 @@ class DistributedSynthesisDialog(QDialog):
                 self._confidence.set_key("distributed_hp_shunt")
                 return
             self._design = None
+            self._practicality.clear()
             self._preview.setText(self._shunt_ready_text())
             self._buttons.button(
                 QDialogButtonBox.StandardButton.Ok
@@ -3481,6 +3509,7 @@ class DistributedSynthesisDialog(QDialog):
                 self._compute_button.setEnabled(False)
                 return
             self._design = None
+            self._practicality.clear()
             self._preview.setText(self._shunt_ready_text())
             self._buttons.button(
                 QDialogButtonBox.StandardButton.Ok
@@ -3526,6 +3555,11 @@ class DistributedSynthesisDialog(QDialog):
             rows.append("")
             rows.extend(f"Warning: {warning}" for warning in design.warnings)
         self._preview.setText("\n".join(rows))
+        assessment = design.meta.get("practicality")
+        if isinstance(assessment, dict):
+            self._practicality.setText(self._practicality_text(assessment))
+        else:
+            self._practicality.setText(tr("Not evaluated."))
         self._buttons.button(QDialogButtonBox.StandardButton.Ok).setEnabled(True)
         if design.meta.get("realization") in {
             "shunt_stub_microstrip",
@@ -3539,6 +3573,7 @@ class DistributedSynthesisDialog(QDialog):
 
     def _set_error(self, message: str) -> None:
         self._design = None
+        self._practicality.clear()
         self._preview.setText(message)
         self._buttons.button(QDialogButtonBox.StandardButton.Ok).setEnabled(False)
 
@@ -3567,6 +3602,7 @@ class DistributedSynthesisDialog(QDialog):
             elif self._spec.response == FilterResponse.HIGH_PASS:
                 if self._mode() == "shunt":
                     self._design = None
+                    self._practicality.clear()
                     self._set_busy(True)
                     self._preview.setText(
                         tr("Synthesizing all-shunt microstrip prototype…")

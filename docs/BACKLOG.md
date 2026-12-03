@@ -10,7 +10,7 @@ count or release changes.
 [v0.87.1](https://github.com/fsclavo/filter-desk/releases/tag/v0.87.1) ·
 **Next:** TBD (backlog-driven).
 
-**Verification:** local suite **1560 passed**, 5 skipped (ngspice/Qucs-S
+**Verification:** local suite **1564 passed**, 5 skipped (ngspice/Qucs-S
 unavailable). CI matrix: Linux/Windows 3.12 + Linux 3.13.
 Main CI: https://github.com/fsclavo/filter-desk/actions/workflows/test.yml
 Release workflow: https://github.com/fsclavo/filter-desk/actions/runs/47134036133
@@ -1236,7 +1236,7 @@ tracked under P1 so it does not block a software release.
         in the covered module makes at least one property fail; the suite stays
         within the current CI time budget.
       - 2026-12-02: added `tests/unit/test_properties_io.py` (5 properties,
-        100 examples each; project round-trip at 30). Full suite 1560 passed,
+        100 examples each; project round-trip at 30). Full suite 1564 passed,
         5 skipped.
 
 - [x] **Expand mutation-testing scope:** add I/O/parsing and numerical modules
@@ -1538,6 +1538,13 @@ tracked under P1 so it does not block a software release.
       order-5 all-shunt boards with EM/VNA, including via/tee discontinuities,
       substrate tolerances and harmonic passbands. Do not claim hardware
       validation from the ideal TEM model. (L)
+- [x] **Ham-oriented practicality estimate:** estimate board length/width,
+      grounded via count and narrowest trace for microstrip circuits; return
+      `ok`/`caution`/`impractical` with construction warnings and alternatives.
+      Show it in the distributed dialog, CLI JSON/text and build-sheet notes.
+      The order-5 all-shunt HP at 100 MHz is flagged impractical (~1.3 m);
+      at 1 GHz it is practical. Guidance only, not layout/DRC/EM. (S)
+      - 2026-12-03 implemented with HF/lumped/coax suggestions and tests.
 - [ ] **Distributed synthesis depth (phase 2):** all-response distributed
       design, step discontinuities, hairpin/interdigital layout and hardware
       validation. (L)

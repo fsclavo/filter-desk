@@ -446,6 +446,18 @@ _ES.update(
         ),
         "Minimum Z0 (Ohm)": "Z0 mínima (Ohm)",
         "Maximum Z0 (Ohm)": "Z0 máxima (Ohm)",
+        "Practicality": "Practicidad",
+        "Practical for home fabrication": "Apto para fabricación casera",
+        "Buildable with care": "Fabricable con cuidado",
+        "Not practical for home fabrication": (
+            "Poco práctico para fabricación casera"
+        ),
+        "Not evaluated.": "No evaluado.",
+        "{level}: estimated board {length:.0f} × {width:.0f} mm, "
+        "{vias} via(s), min trace {min_width:.2f} mm.": (
+            "{level}: placa estimada {length:.0f} × {width:.0f} mm, "
+            "{vias} vía(s), pista mínima {min_width:.2f} mm."
+        ),
         "Preview": "Vista previa",
         "Tune to &VNA measurement…": "Ajustar a medición del &VNA…",
         "Tune to VNA measurement": "Ajustar a medición del VNA",

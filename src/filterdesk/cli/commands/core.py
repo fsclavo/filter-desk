@@ -555,6 +555,7 @@ def run_distributed(args: argparse.Namespace) -> int:
                     "substrate": dist_design.substrate.name,
                     "electrical_length_deg": dist_design.electrical_length_deg,
                     "realization": dist_design.meta.get("realization", "series"),
+                    "practicality": dist_design.meta.get("practicality"),
                     "warnings": list(dist_design.warnings),
                     "lines": dist_line_rows,
                 },
@@ -592,6 +593,13 @@ def run_distributed(args: argparse.Namespace) -> int:
             f"Distributed {response_label}: {spec.family.value}, "
             f"order {spec.order}, {dist_design.substrate.name}, {length_text}"
         )
+        practicality = dist_design.meta.get("practicality")
+        if isinstance(practicality, dict):
+            print(f"Practicality: {practicality.get('summary')}")
+            for warning in practicality.get("warnings", []):
+                print(f"  warning: {warning}")
+            for suggestion in practicality.get("suggestions", []):
+                print(f"  suggestion: {suggestion}")
         for dist_line in dist_line_rows:
             print(
                 f"  {dist_line['ref']}: Z0={dist_line['z0_ohm']:.4g} ohm, "

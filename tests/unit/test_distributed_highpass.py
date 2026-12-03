@@ -378,5 +378,8 @@ def test_cli_distributed_highpass_shunt_order5(
     assert payload["realization"] == "optimum_distributed_highpass"
     assert sum(line["ref"].startswith("ST") for line in payload["lines"]) == 5
     assert sum(line["ref"].startswith("TL") for line in payload["lines"]) == 4
+    assert payload["practicality"]["level"] == "impractical"
+    assert payload["practicality"]["via_count"] == 5
+    assert payload["practicality"]["board_length_mm"] > 1000.0
     assert out.is_file()
     assert read_sparameters(out).n_ports == 2

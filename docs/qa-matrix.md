@@ -40,7 +40,7 @@ limit. It complements the model-confidence registry and the validation matrix.
 | Smith chart export | `test_smith_export.py`, `test_visual_qa.py` and `test_visual_regression.py` (PNG baseline + tolerant pixel diff) | Image-level baseline on Linux |
 | Plot SVG export | `test_svg_export_patch.py` and `test_visual_qa.py` | Format/structure only |
 | Schematic export / Qucs | String/structure tests; optional Qucs-S + QucsatorRF S21 check (`test_qucs_external.py`) | External check requires `QUCS_S`/`QUCSATOR`; no visual screenshot baseline |
-| BOM/Markdown/HTML | `test_build_sheet.py` content/structure | No browser print layout snapshot |
+| BOM/Markdown/HTML | `test_build_sheet.py` content/structure; `test_practicality.py` adds board/via/trace notes | No browser print layout snapshot; practicality is a rough estimate, not a layout/DRC |
 | Packaged GUI | `--self-test` and package-acceptance jobs | Headless startup; physical Windows visual check remains manual |
 
 The visual-render checks use a Linux offscreen baseline. They are skipped on

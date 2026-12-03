@@ -206,6 +206,8 @@ def test_distributed_dialog_shunt_order5_uses_exact_synthesis() -> None:
     assert design.meta["stub_count"] == 5
     assert design.meta["response_order"] == 9
     assert "outside the requested" in dialog._preview.text()
+    assert "Not practical" in dialog._practicality.text()
+    assert "mm" in dialog._practicality.text()
     assert not dialog._busy
     assert dialog._buttons.button(
         QDialogButtonBox.StandardButton.Ok
