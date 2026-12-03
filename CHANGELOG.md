@@ -63,6 +63,9 @@ scheme while the public CLI/GUI stabilizes.
 
 ### Fixed
 
+- The distributed dialog now explains immediately that the all-shunt
+  microstrip realization requires specification order 3, shows the current
+  order and disables Compute instead of failing only after the fit.
 - The Qucs `.sch` export placed every `IdealSeriesLC`/`IdealParallelLC` arm as
   a series element. Shunt tanks and shunt series branches now use the correct
   parallel/series topology, and the ladder is kept clear of the source symbols.

@@ -410,11 +410,26 @@ _ES.update(
         "Stepped impedance (microstrip)": "Impedancia escalonada (microstrip)",
         "Series stubs (ideal TEM)": "Stubs en serie (TEM ideal)",
         "All-shunt microstrip (order 3)": "Microstrip todo-shunt (orden 3)",
+        "All-shunt microstrip requires order 3 (current order: {order}).": (
+            "La microstrip todo-shunt requiere orden 3 "
+            "(orden actual: {order})."
+        ),
+        "All-shunt microstrip requires order 3 (current order: {order}). "
+        "Change the specification order or use Series stubs.": (
+            "La microstrip todo-shunt requiere orden 3 "
+            "(orden actual: {order}). Cambia el orden de la especificación "
+            "o usa stubs en serie."
+        ),
         "Fitting all-shunt microstrip prototype…": (
             "Ajustando prototipo microstrip todo-shunt…"
         ),
         "Press Compute to fit the all-shunt prototype.": (
             "Pulsa Calcular para ajustar el prototipo todo-shunt."
+        ),
+        "Press Compute to fit the all-shunt prototype. A wide "
+        "Z0 range is recommended (e.g. 10–250 Ω).": (
+            "Pulsa Calcular para ajustar el prototipo todo-shunt. Se "
+            "recomienda un rango amplio de Z0 (p. ej., 10–250 Ω)."
         ),
         "Please wait for the fit to finish.": (
             "Espera a que termine el ajuste."

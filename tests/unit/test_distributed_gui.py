@@ -132,6 +132,31 @@ def test_distributed_dialog_shunt_uses_background_worker(
     dialog.close()
 
 
+def test_distributed_dialog_shunt_explains_unsupported_order() -> None:
+    from dataclasses import replace
+
+    from PySide6.QtWidgets import QApplication, QDialogButtonBox
+
+    from filterdesk.gui.widgets import DistributedSynthesisDialog
+
+    _ = QApplication.instance() or QApplication([])
+    spec = replace(_highpass_spec(), order=5)
+    dialog = DistributedSynthesisDialog(spec)  # type: ignore[arg-type]
+    dialog._realization.setCurrentIndex(1)
+    assert dialog.design() is None
+    assert "order 3" in dialog._preview.text()
+    assert "5" in dialog._preview.text()
+    assert not dialog._compute_button.isEnabled()
+    assert not dialog._buttons.button(
+        QDialogButtonBox.StandardButton.Ok
+    ).isEnabled()
+    assert dialog._signals is None
+    dialog._realization.setCurrentIndex(0)
+    assert dialog._compute_button.isEnabled()
+    assert dialog.design() is not None
+    dialog.close()
+
+
 def test_component_table_and_schematic_accept_distributed() -> None:
     from PySide6.QtWidgets import QApplication
 

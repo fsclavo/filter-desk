@@ -1406,10 +1406,11 @@ filters, not for arbitrary distributed networks.
   hardware validation are included.
 - `--realization shunt` (HP order 3 only) produces an **all-shunt microstrip**
   prototype: series lines plus shunt short stubs, numerically fitted in the
-  Kuroda-style topology. The distributed dialog exposes the same choice; the
-  fit runs in the background and **Compute** starts it. This is not the
-  symbolic Kuroda identity and still needs EM/hardware validation; order 5 and
-  exact Kuroda remain future work.
+  Kuroda-style topology. The distributed dialog exposes the same choice and
+  requires specification order 3; it explains the current order and disables
+  Compute otherwise. The fit runs in the background and **Compute** starts it.
+  This is not the symbolic Kuroda identity and still needs EM/hardware
+  validation; order 5 and exact Kuroda remain future work.
 - **SPICE netlist** export now represents series lines and shunt stubs with
   ideal lossless `T` elements (open/short stub terminated). Integer-ratio
   Guanella TLTs export as parallel/series `T` lines with an optional center-node

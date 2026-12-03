@@ -3328,6 +3328,14 @@ class DistributedSynthesisDialog(QDialog):
             self._realization.addItem(
                 tr("All-shunt microstrip (order 3)"), "shunt"
             )
+            if spec.order != 3:
+                self._realization.setToolTip(
+                    tr(
+                        "All-shunt microstrip requires order 3 "
+                        "(current order: {order}).",
+                        order=spec.order,
+                    )
+                )
             self._angle.setText("45")
             self._angle.setEnabled(False)
         self._confidence = ConfidenceBadge(
@@ -3394,15 +3402,38 @@ class DistributedSynthesisDialog(QDialog):
 
     def _on_realization_changed(self) -> None:
         if self._mode() == "shunt":
+            if self._spec.response == FilterResponse.HIGH_PASS and (
+                self._spec.order != 3
+            ):
+                self._design = None
+                self._preview.setText(
+                    tr(
+                        "All-shunt microstrip requires order 3 "
+                        "(current order: {order}). Change the specification "
+                        "order or use Series stubs.",
+                        order=self._spec.order,
+                    )
+                )
+                self._buttons.button(
+                    QDialogButtonBox.StandardButton.Ok
+                ).setEnabled(False)
+                self._compute_button.setEnabled(False)
+                self._confidence.set_key("distributed_hp_shunt")
+                return
             self._design = None
             self._preview.setText(
-                tr("Press Compute to fit the all-shunt prototype.")
+                tr(
+                    "Press Compute to fit the all-shunt prototype. A wide "
+                    "Z0 range is recommended (e.g. 10–250 Ω)."
+                )
             )
             self._buttons.button(
                 QDialogButtonBox.StandardButton.Ok
             ).setEnabled(False)
+            self._compute_button.setEnabled(True)
             self._confidence.set_key("distributed_hp_shunt")
             return
+        self._compute_button.setEnabled(True)
         if self._spec.response == FilterResponse.HIGH_PASS:
             self._confidence.set_key("distributed_hp")
         else:
@@ -3413,14 +3444,36 @@ class DistributedSynthesisDialog(QDialog):
         if self._busy:
             return
         if self._mode() == "shunt":
+            if self._spec.response == FilterResponse.HIGH_PASS and (
+                self._spec.order != 3
+            ):
+                self._design = None
+                self._preview.setText(
+                    tr(
+                        "All-shunt microstrip requires order 3 "
+                        "(current order: {order}). Change the specification "
+                        "order or use Series stubs.",
+                        order=self._spec.order,
+                    )
+                )
+                self._buttons.button(
+                    QDialogButtonBox.StandardButton.Ok
+                ).setEnabled(False)
+                self._compute_button.setEnabled(False)
+                return
             self._design = None
             self._preview.setText(
-                tr("Press Compute to fit the all-shunt prototype.")
+                tr(
+                    "Press Compute to fit the all-shunt prototype. A wide "
+                    "Z0 range is recommended (e.g. 10–250 Ω)."
+                )
             )
             self._buttons.button(
                 QDialogButtonBox.StandardButton.Ok
             ).setEnabled(False)
+            self._compute_button.setEnabled(True)
             return
+        self._compute_button.setEnabled(True)
         self._recompute()
 
     def _set_busy(self, busy: bool) -> None:
@@ -3474,6 +3527,25 @@ class DistributedSynthesisDialog(QDialog):
 
     def _recompute(self) -> None:
         if self._busy:
+            return
+        if (
+            self._spec.response == FilterResponse.HIGH_PASS
+            and self._mode() == "shunt"
+            and self._spec.order != 3
+        ):
+            self._design = None
+            self._preview.setText(
+                tr(
+                    "All-shunt microstrip requires order 3 "
+                    "(current order: {order}). Change the specification "
+                    "order or use Series stubs.",
+                    order=self._spec.order,
+                )
+            )
+            self._buttons.button(
+                QDialogButtonBox.StandardButton.Ok
+            ).setEnabled(False)
+            self._compute_button.setEnabled(False)
             return
         try:
             z_min = float(self._z_min.text().strip() or "0")
