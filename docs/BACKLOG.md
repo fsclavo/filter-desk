@@ -4,10 +4,10 @@
 decisions. It is the first document to update when a feature, menu path, test
 count or release changes.  
 **Status:** living document.  
-**Last verified:** 2026-12-02 · **App version:** 0.87.1 · **Released:**
-[v0.87.1](https://github.com/fsclavo/filter-desk/releases/tag/v0.87.1) ·
+**Last verified:** 2026-12-03 · **App version:** 0.88.0 · **Released:**
+[v0.88.0](https://github.com/fsclavo/filter-desk/releases/tag/v0.88.0) ·
 **Previous:**
-[v0.87.0](https://github.com/fsclavo/filter-desk/releases/tag/v0.87.0) ·
+[v0.87.1](https://github.com/fsclavo/filter-desk/releases/tag/v0.87.1) ·
 **Next:** TBD (backlog-driven).
 
 **Verification:** local suite **1552 passed**, 5 skipped (ngspice/Qucs-S
@@ -53,7 +53,8 @@ Legend: **P0** blocks release/correctness · **P1** completes a shipped feature 
 - [x] Cross-backend validation matrix (10 synthesis paths), ngspice CI job and
       `docs/validation-matrix.md`.
 - [x] VNA measurement metadata sidecar, CLI holdout evaluation, fit-quality notes
-      and `docs/vna-measurement-protocol.md`. Real captures remain P0.
+      and `docs/vna-measurement-protocol.md`. Real captures remain P1 hardware
+      validation.
 - [x] Manual **Update spec from circuit** action: derives cutoff/center/bandwidth
       from the response while preserving family/order/topology; circuit untouched,
       undoable, with explicit preview.
@@ -1209,6 +1210,12 @@ Legend: **P0** blocks release/correctness · **P1** completes a shipped feature 
       headless `--self-test` on clean CI runners (GUI construction, synthesize,
       Touchstone import/export, BOM, project round-trip). Physical-desktop
       visual check remains the only manual residue. (S)
+
+No software P0 items remain open for v0.88.0. Hardware-only validation is
+tracked under P1 so it does not block a software release.
+
+### P1 — hardware validation (not a software-release gate)
+
 - [ ] **VNA holdout (hardware):** run the two real captures through the new
       protocol and record calibration/reference-plane metadata. The tooling and
       synthetic holdout tests are ready. (M)
@@ -1341,7 +1348,7 @@ Legend: **P0** blocks release/correctness · **P1** completes a shipped feature 
       with project persistence (ADR-041).
 - [x] **NanoVNA direct import:** independent serial client, S11/S21 sweep,
       scan fallback and measurement provenance (ADR-042). Hardware validation
-      remains P0.
+      remains a P1 hardware-validation item.
 - [x] **General N-port connection:** arbitrary port-pair connection and 2-port
       cascade with a wave-domain solver (ADR-043).
 - [x] **Circulator/isolator models:** first-order ideal 3-port/2-port blocks
@@ -1476,7 +1483,7 @@ Legend: **P0** blocks release/correctness · **P1** completes a shipped feature 
       lossless SPICE `T` elements, with open/short stub terminations; LTspice
       `.asc`/Qucs remain unsupported.
 - [x] **Distributed LP orders 4–5:** bounded numerical fit with strict
-      passband/stopband gates (post-v0.13.0, in `Unreleased`).
+      passband/stopband gates (released in v0.88.0).
 - [x] **Guanella multi-line model:** integer 1:N² ratios use an explicit N-line
       parallel/series network (post-v0.13.0).
 - [x] **1:4 Ruthroff and choke common-mode estimate:** equal-delay bootstrap

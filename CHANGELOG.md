@@ -3,7 +3,12 @@
 All notable changes to FilterDesk. The project follows a `0.x` versioning
 scheme while the public CLI/GUI stabilizes.
 
-## Unreleased
+## v0.88.0 — 2026-12-03
+
+Minor release adding cavity synthesis and calibration tooling, 4-port
+asymmetry metrics and distributed high-pass stub realizations. These are
+electrical models; coupling/EM and VNA hardware validation remain tracked
+as P1 hardware items, not software-release gates.
 
 ### Added
 
