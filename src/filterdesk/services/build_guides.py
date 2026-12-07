@@ -41,6 +41,18 @@ GUIDE_10M_LPF = BuildGuideLink(
     "10 m transmitter low-pass",
     "Paso-bajo de transmisión 10 m",
 )
+GUIDE_6M_LPF = BuildGuideLink(
+    "6 m transmitter low-pass",
+    "Paso-bajo de transmisión 6 m",
+)
+GUIDE_2M_LPF = BuildGuideLink(
+    "2 m transmitter low-pass",
+    "Paso-bajo de transmisión 2 m",
+)
+GUIDE_70CM_LPF = BuildGuideLink(
+    "70 cm transmitter low-pass",
+    "Paso-bajo de transmisión 70 cm",
+)
 GUIDE_80M_BPF = BuildGuideLink(
     "80 m receiver preselector",
     "Preselector de recepción 80 m",
@@ -52,6 +64,14 @@ GUIDE_40M_BPF = BuildGuideLink(
 GUIDE_20M_BPF = BuildGuideLink(
     "20 m receiver preselector",
     "Preselector de recepción 20 m",
+)
+GUIDE_10M_BPF = BuildGuideLink(
+    "10 m receiver preselector",
+    "Preselector de recepción 10 m",
+)
+GUIDE_6M_BPF = BuildGuideLink(
+    "6 m receiver preselector",
+    "Preselector de recepción 6 m",
 )
 GUIDE_2M_DIPLEXER = BuildGuideLink(
     "2 m LPF + HPF diplexer",
@@ -71,6 +91,12 @@ def guide_for_spec(spec: FilterSpec) -> BuildGuideLink | None:
             return GUIDE_20M_LPF
         if 27.0e6 <= cutoff <= 34.0e6:
             return GUIDE_10M_LPF
+        if 50.0e6 <= cutoff <= 65.0e6:
+            return GUIDE_6M_LPF
+        if 150.0e6 <= cutoff <= 175.0e6:
+            return GUIDE_2M_LPF
+        if 450.0e6 <= cutoff <= 520.0e6:
+            return GUIDE_70CM_LPF
         return None
     if spec.response is FilterResponse.BAND_PASS:
         center = spec.f_center_hz or 0.0
@@ -80,6 +106,10 @@ def guide_for_spec(spec: FilterSpec) -> BuildGuideLink | None:
             return GUIDE_40M_BPF
         if 14.0e6 <= center <= 14.35e6:
             return GUIDE_20M_BPF
+        if 27.5e6 <= center <= 30.5e6:
+            return GUIDE_10M_BPF
+        if 49.0e6 <= center <= 55.0e6:
+            return GUIDE_6M_BPF
     return None
 
 
@@ -100,12 +130,17 @@ def diplexer_guide_note(low_hz: float, high_hz: float) -> str | None:
 
 __all__ = [
     "BuildGuideLink",
+    "GUIDE_10M_BPF",
     "GUIDE_10M_LPF",
     "GUIDE_20M_BPF",
     "GUIDE_20M_LPF",
     "GUIDE_2M_DIPLEXER",
+    "GUIDE_2M_LPF",
     "GUIDE_40M_BPF",
     "GUIDE_40M_LPF",
+    "GUIDE_6M_BPF",
+    "GUIDE_6M_LPF",
+    "GUIDE_70CM_LPF",
     "GUIDE_80M_BPF",
     "GUIDE_80M_LPF",
     "build_guide_note",

@@ -13,11 +13,11 @@ validation are still open.
 ### Added
 
 - **Design → Guided build…** adds ham-oriented construction guides to the
-  existing **Help → Tutorials…** dialog. Guides cover 80/40/20/10 m
-  transmitter LPFs, 80/40/20 m receiver preselectors, a 1:1 choke/1:4 balun,
-  a 2 m/70 cm coax-stub notch and a 2 m LPF + HPF diplexer. Each guide can
-  load a specification, open an example or open the matching tool, and export
-  the build sheet when a circuit is available.
+  existing **Help → Tutorials…** dialog. Guides cover 80/40/20/10/6 m/2 m/70
+  cm transmitter LPFs, 80/40/20/10/6 m receiver preselectors, a 1:1
+  choke/1:4 balun, a 2 m/70 cm coax-stub notch and a 2 m LPF + HPF diplexer.
+  Each guide can load a specification, open an example or open the matching
+  tool, and export the build sheet when a circuit is available.
 - Filter build sheets now include a **Build guide** note when the
   specification matches a known guide; the 2 m diplexer system build sheet
   includes the same link.

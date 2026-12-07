@@ -354,6 +354,9 @@ térmica ni saturación.</p>
     ),
     _tx_lpf_guide("20 m"),
     _tx_lpf_guide("10 m"),
+    _tx_lpf_guide("6 m"),
+    _tx_lpf_guide("2 m"),
+    _tx_lpf_guide("70 cm"),
     _rx_bpf_guide("80 m"),
     BuildGuide(
         title=GUIDE_40M_BPF.title,
@@ -442,6 +445,8 @@ receptor.</p>
             "--export-build-sheet rx20m.md",
         ),
     ),
+    _rx_bpf_guide("10 m"),
+    _rx_bpf_guide("6 m"),
     BuildGuide(
         title=GUIDE_2M_DIPLEXER.title,
         title_es=GUIDE_2M_DIPLEXER.title_es,
