@@ -3,6 +3,19 @@
 All notable changes to FilterDesk. The project follows a `0.x` versioning
 scheme while the public CLI/GUI stabilizes.
 
+## v0.90.0 — 2026-12-07
+
+Minor release completing the VHF/UHF transmitter and 6 m/10 m receiver
+preselector guides, with dependency updates.
+
+### Added
+
+- **Design → Guided build…** now covers 6 m, 2 m and 70 cm transmitter LPFs
+  and 10 m/6 m receiver preselectors. The catalog reaches 15 guides.
+- Build sheets for those bands now include the matching **Build guide** note.
+- Dependency updates: PySide6 6.12.1, scikit-rf 2.3.0, hypothesis 6.170.27,
+  mutmut 3.10.0, setup-uv 10.4.2 and action-gh-release 3.0.5.
+
 ## v0.89.0 — 2026-12-03
 
 Minor release adding exact order-5 all-shunt distributed high-pass
@@ -13,11 +26,11 @@ validation are still open.
 ### Added
 
 - **Design → Guided build…** adds ham-oriented construction guides to the
-  existing **Help → Tutorials…** dialog. Guides cover 80/40/20/10/6 m/2 m/70
-  cm transmitter LPFs, 80/40/20/10/6 m receiver preselectors, a 1:1
-  choke/1:4 balun, a 2 m/70 cm coax-stub notch and a 2 m LPF + HPF diplexer.
-  Each guide can load a specification, open an example or open the matching
-  tool, and export the build sheet when a circuit is available.
+  existing **Help → Tutorials…** dialog. Guides cover 80/40/20/10 m
+  transmitter LPFs, 80/40/20 m receiver preselectors, a 1:1 choke/1:4 balun,
+  a 2 m/70 cm coax-stub notch and a 2 m LPF + HPF diplexer. Each guide can
+  load a specification, open an example or open the matching tool, and export
+  the build sheet when a circuit is available.
 - Filter build sheets now include a **Build guide** note when the
   specification matches a known guide; the 2 m diplexer system build sheet
   includes the same link.
