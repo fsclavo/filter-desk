@@ -1003,8 +1003,8 @@ The format follows the extension:
 - For microstrip circuits, the Markdown/HTML sheet adds **Practicality** notes:
   estimated board size, grounded via count, narrowest trace, warnings and
   alternatives. This is a construction guide, not a layout, DRC or EM result.
-- When the specification matches a known guide (40 m TX LPF, 40/20 m RX BPF,
-  etc.), the sheet adds a **Build guide** note pointing to
+- When the specification matches a known guide (80–10 m TX LPF, 80–6 m RX
+  BPF, etc.), the sheet adds a **Build guide** note pointing to
   **Design → Guided build…**. The 2 m diplexer system build sheet does the
   same for its guide.
 - `.md` / `.html` — printable build sheet with the specification summary, the
