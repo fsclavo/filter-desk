@@ -3,7 +3,10 @@
 All notable changes to FilterDesk. The project follows a `0.x` versioning
 scheme while the public CLI/GUI stabilizes.
 
-## Unreleased
+## v0.90.1 — 2026-12-09
+
+Patch release fixing the application icon association on
+Ubuntu 24.04/GNOME Wayland and refreshing the packaged icons.
 
 ### Fixed
 

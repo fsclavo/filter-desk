@@ -142,7 +142,7 @@ Build it after the PyInstaller and license steps:
 
 ```bash
 bash packaging/debian/build_deb.sh
-sudo apt install ./dist/FilterDesk-0.90.0-amd64.deb
+sudo apt install ./dist/FilterDesk-0.90.1-amd64.deb
 filterdesk --self-test
 sudo apt remove filterdesk
 ```

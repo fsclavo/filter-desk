@@ -300,7 +300,7 @@ wheels = [
 
 [[package]]
 name = "filterdesk"
-version = "0.90.0"
+version = "0.90.1"
 source = { editable = "." }
 dependencies = [
     { name = "matplotlib" },
