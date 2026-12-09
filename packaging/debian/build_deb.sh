@@ -48,7 +48,10 @@ mkdir -p \
   "$STAGE/opt/filterdesk" \
   "$STAGE/usr/bin" \
   "$STAGE/usr/share/applications" \
+  "$STAGE/usr/share/icons/hicolor/64x64/apps" \
   "$STAGE/usr/share/icons/hicolor/256x256/apps" \
+  "$STAGE/usr/share/icons/hicolor/512x512/apps" \
+  "$STAGE/usr/share/icons/hicolor/scalable/apps" \
   "$STAGE/usr/share/metainfo" \
   "$STAGE/usr/share/doc/filterdesk"
 
@@ -58,8 +61,14 @@ ln -s /opt/filterdesk/FilterDesk "$STAGE/usr/bin/filterdesk"
 sed 's|^Exec=FilterDesk$|Exec=filterdesk|' \
   packaging/appimage/io.github.fsclavo.filterdesk.desktop \
   > "$STAGE/usr/share/applications/io.github.fsclavo.filterdesk.desktop"
-cp packaging/appimage/filterdesk.png \
-  "$STAGE/usr/share/icons/hicolor/256x256/apps/filterdesk.png"
+cp assets/logo-64.png \
+  "$STAGE/usr/share/icons/hicolor/64x64/apps/io.github.fsclavo.filterdesk.png"
+cp assets/logo-256.png \
+  "$STAGE/usr/share/icons/hicolor/256x256/apps/io.github.fsclavo.filterdesk.png"
+cp assets/logo-512.png \
+  "$STAGE/usr/share/icons/hicolor/512x512/apps/io.github.fsclavo.filterdesk.png"
+cp assets/logo.svg \
+  "$STAGE/usr/share/icons/hicolor/scalable/apps/io.github.fsclavo.filterdesk.svg"
 cp packaging/linux/io.github.fsclavo.filterdesk.appdata.xml \
   "$STAGE/usr/share/metainfo/io.github.fsclavo.filterdesk.appdata.xml"
 cp LICENSE "$STAGE/usr/share/doc/filterdesk/copyright"
@@ -82,15 +91,41 @@ Description: Passive lumped-element RF filter synthesis and analysis
  distributed microstrip tools.
 EOF
 
+cat > "$STAGE/DEBIAN/postinst" <<'EOF'
+#!/bin/sh
+set -e
+if command -v gtk-update-icon-cache >/dev/null 2>&1; then
+  gtk-update-icon-cache -f -t /usr/share/icons/hicolor >/dev/null 2>&1 || true
+fi
+if command -v update-desktop-database >/dev/null 2>&1; then
+  update-desktop-database -q /usr/share/applications >/dev/null 2>&1 || true
+fi
+exit 0
+EOF
+cat > "$STAGE/DEBIAN/postrm" <<'EOF'
+#!/bin/sh
+set -e
+if command -v gtk-update-icon-cache >/dev/null 2>&1; then
+  gtk-update-icon-cache -f -t /usr/share/icons/hicolor >/dev/null 2>&1 || true
+fi
+if command -v update-desktop-database >/dev/null 2>&1; then
+  update-desktop-database -q /usr/share/applications >/dev/null 2>&1 || true
+fi
+exit 0
+EOF
+
 find "$STAGE" -type d -exec chmod 0755 {} +
 chmod 0644 \
   "$STAGE/DEBIAN/control" \
   "$STAGE/usr/share/applications/io.github.fsclavo.filterdesk.desktop" \
-  "$STAGE/usr/share/icons/hicolor/256x256/apps/filterdesk.png" \
+  "$STAGE/usr/share/icons/hicolor/64x64/apps/io.github.fsclavo.filterdesk.png" \
+  "$STAGE/usr/share/icons/hicolor/256x256/apps/io.github.fsclavo.filterdesk.png" \
+  "$STAGE/usr/share/icons/hicolor/512x512/apps/io.github.fsclavo.filterdesk.png" \
+  "$STAGE/usr/share/icons/hicolor/scalable/apps/io.github.fsclavo.filterdesk.svg" \
   "$STAGE/usr/share/metainfo/io.github.fsclavo.filterdesk.appdata.xml" \
   "$STAGE/usr/share/doc/filterdesk/copyright" \
   "$STAGE/usr/share/doc/filterdesk/NOTICE-third-party.md"
-chmod 0755 "$STAGE/DEBIAN"
+chmod 0755 "$STAGE/DEBIAN" "$STAGE/DEBIAN/postinst" "$STAGE/DEBIAN/postrm"
 
 dpkg-deb --build --root-owner-group "$STAGE" "$OUT"
 echo "Wrote $OUT"

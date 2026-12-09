@@ -20,10 +20,17 @@ apt-get install -y --no-install-recommends /tmp/filterdesk.deb
 test -x /opt/filterdesk/FilterDesk
 test -L /usr/bin/filterdesk
 test -f /usr/share/applications/io.github.fsclavo.filterdesk.desktop
-test -f /usr/share/icons/hicolor/256x256/apps/filterdesk.png
+test -f /usr/share/icons/hicolor/64x64/apps/io.github.fsclavo.filterdesk.png
+test -f /usr/share/icons/hicolor/256x256/apps/io.github.fsclavo.filterdesk.png
+test -f /usr/share/icons/hicolor/512x512/apps/io.github.fsclavo.filterdesk.png
+test -f /usr/share/icons/hicolor/scalable/apps/io.github.fsclavo.filterdesk.svg
 test -f /usr/share/metainfo/io.github.fsclavo.filterdesk.appdata.xml
 test -f /usr/share/doc/filterdesk/copyright
 grep -q "^Exec=filterdesk$" \
+  /usr/share/applications/io.github.fsclavo.filterdesk.desktop
+grep -q "^Icon=io.github.fsclavo.filterdesk$" \
+  /usr/share/applications/io.github.fsclavo.filterdesk.desktop
+grep -q "^StartupWMClass=FilterDesk$" \
   /usr/share/applications/io.github.fsclavo.filterdesk.desktop
 
 clean="$(mktemp -d)"

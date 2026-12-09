@@ -4,13 +4,13 @@
 decisions. It is the first document to update when a feature, menu path, test
 count or release changes.  
 **Status:** living document.  
-**Last verified:** 2026-12-07 · **App version:** 0.90.0 · **Released:**
+**Last verified:** 2026-12-09 · **App version:** 0.90.0 · **Released:**
 [v0.90.0](https://github.com/fsclavo/filter-desk/releases/tag/v0.90.0) ·
 **Previous:**
 [v0.89.0](https://github.com/fsclavo/filter-desk/releases/tag/v0.89.0) ·
 **Next:** TBD (backlog-driven).
 
-**Verification:** local suite **1576 passed**, 5 skipped (ngspice/Qucs-S
+**Verification:** local suite **1579 passed**, 5 skipped (ngspice/Qucs-S
 unavailable). CI matrix: Linux/Windows 3.12 + Linux 3.13.
 Main CI: https://github.com/fsclavo/filter-desk/actions/workflows/test.yml
 Release workflow: https://github.com/fsclavo/filter-desk/actions/runs/47881453654
@@ -1237,7 +1237,7 @@ tracked under P1 so it does not block a software release.
         in the covered module makes at least one property fail; the suite stays
         within the current CI time budget.
       - 2026-12-02: added `tests/unit/test_properties_io.py` (5 properties,
-        100 examples each; project round-trip at 30). Full suite 1576 passed,
+        100 examples each; project round-trip at 30). Full suite 1579 passed,
         5 skipped.
 
 - [x] **Expand mutation-testing scope:** add I/O/parsing and numerical modules
@@ -1539,6 +1539,10 @@ tracked under P1 so it does not block a software release.
       order-5 all-shunt boards with EM/VNA, including via/tee discontinuities,
       substrate tolerances and harmonic passbands. Do not claim hardware
       validation from the ideal TEM model. (L)
+- [x] **Taskbar/menu icon association:** set the Qt desktop-file app ID, add
+      `StartupWMClass`/`StartupNotify`, install app-ID icons at 64/256/512 px
+      plus SVG, and refresh icon/desktop caches from the `.deb`. This fixes the
+      generic gear icon on Ubuntu 24.04/GNOME Wayland. (S)
 - [x] **Ham-oriented practicality estimate:** estimate board length/width,
       grounded via count and narrowest trace for microstrip circuits; return
       `ok`/`caution`/`impractical` with construction warnings and alternatives.

@@ -3,6 +3,15 @@
 All notable changes to FilterDesk. The project follows a `0.x` versioning
 scheme while the public CLI/GUI stabilizes.
 
+## Unreleased
+
+### Fixed
+
+- GNOME/Wayland taskbar icon association: Qt now publishes the
+  `io.github.fsclavo.filterdesk` desktop-file app ID, the desktop entry sets
+  `StartupWMClass`/`StartupNotify`, and the Debian/AppImage packages install
+  matching app-ID icons at multiple sizes and refresh the icon/desktop caches.
+
 ## v0.90.0 — 2026-12-07
 
 Minor release completing the VHF/UHF transmitter and 6 m/10 m receiver

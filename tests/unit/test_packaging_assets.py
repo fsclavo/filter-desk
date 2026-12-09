@@ -41,10 +41,35 @@ def test_appimage_assets() -> None:
     assert (appimage / "build_appimage.sh").is_file()
     assert (appimage / "io.github.fsclavo.filterdesk.desktop").is_file()
     assert (appimage / "filterdesk.png").stat().st_size > 0
+    for name in ("logo-64.png", "logo-256.png", "logo-512.png", "logo.svg"):
+        assert (ROOT / "assets" / name).stat().st_size > 0
     assert (
         ROOT / "packaging" / "linux"
         / "io.github.fsclavo.filterdesk.appdata.xml"
     ).is_file()
+
+
+def test_desktop_entry_uses_app_id_icon_and_wm_class() -> None:
+    text = (
+        ROOT
+        / "packaging"
+        / "appimage"
+        / "io.github.fsclavo.filterdesk.desktop"
+    ).read_text(encoding="utf-8")
+    assert "Icon=io.github.fsclavo.filterdesk" in text
+    assert "StartupWMClass=FilterDesk" in text
+    assert "StartupNotify=true" in text
+
+
+def test_deb_installs_app_id_icon_and_refreshes_caches() -> None:
+    script = (ROOT / "packaging" / "debian" / "build_deb.sh").read_text(
+        encoding="utf-8"
+    )
+    assert "io.github.fsclavo.filterdesk.png" in script
+    assert "io.github.fsclavo.filterdesk.svg" in script
+    assert "gtk-update-icon-cache" in script
+    assert "update-desktop-database" in script
+    assert "postinst" in script and "postrm" in script
 
 
 def test_appstream_metadata_matches_desktop_and_version() -> None:

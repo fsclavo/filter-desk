@@ -83,6 +83,22 @@ The release workflow validates the desktop entry with
 matches `filterdesk.__version__`; update the version/date in the metadata when
 cutting a release.
 
+### Icon / taskbar integration
+
+The desktop entry uses `Icon=io.github.fsclavo.filterdesk`,
+`StartupWMClass=FilterDesk` and `StartupNotify=true`. At startup,
+`filterdesk.gui.app.configure_desktop_identity()` calls
+`QGuiApplication.setDesktopFileName("io.github.fsclavo.filterdesk")`, so the
+Wayland app ID (and the X11 desktop-file property) matches the installed
+`.desktop` file. This is what lets GNOME/KDE associate the window with the
+application icon instead of a generic fallback.
+
+The Debian and AppImage builders install the same app-ID icon in
+`hicolor/{64x64,256x256,512x512,scalable}/apps` and the `.deb` post-install /
+post-remove scripts refresh the icon and desktop databases. Direct execution of
+an AppImage may still require AppImageLauncher or another integration step; the
+bundled `.desktop` and icons are ready for it.
+
 ## Releases (GitHub Actions)
 
 `.github/workflows/release.yml` runs on **tags `v*`** (and `workflow_dispatch`):
@@ -119,8 +135,8 @@ and launches the GUI.
 `packaging/debian/build_deb.sh` turns the same onedir bundle into
 `dist/FilterDesk-<ver>-amd64.deb`. It installs the payload under
 `/opt/filterdesk`, adds `/usr/bin/filterdesk`, the AppStream desktop entry and
-metadata, the 256 px icon, and copies the Apache-2.0 copyright plus third-party
-notice into `/usr/share/doc/filterdesk/`.
+metadata, the app-ID icon in 64/256/512 px plus scalable SVG, and copies the
+Apache-2.0 copyright plus third-party notice into `/usr/share/doc/filterdesk/`.
 
 Build it after the PyInstaller and license steps:
 

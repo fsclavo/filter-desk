@@ -6,12 +6,24 @@ import sys
 from pathlib import Path
 
 from PySide6.QtCore import QCoreApplication
-from PySide6.QtGui import QIcon, QPixmap
+from PySide6.QtGui import QGuiApplication, QIcon, QPixmap
 from PySide6.QtWidgets import QApplication
 
 from filterdesk.gui.fonts import apply_saved_font_size
 from filterdesk.gui.main_window import MainWindow
 from filterdesk.services.session import DesignSession
+
+DESKTOP_FILE_NAME = "io.github.fsclavo.filterdesk"
+
+
+def configure_desktop_identity() -> None:
+    """Associate the window with its .desktop entry/icon.
+
+    GNOME Shell uses the Wayland app_id (and the X11 desktop-file property)
+    to find the .desktop file.  Without this, Qt reports the executable name
+    (for example ``python3``) and the taskbar falls back to a generic icon.
+    """
+    QGuiApplication.setDesktopFileName(DESKTOP_FILE_NAME)
 
 
 def _app_icon() -> QIcon:
@@ -67,6 +79,7 @@ def run_gui(argv: list[str] | None = None) -> int:
     if owns_app:
         app = QApplication(args)
     assert app is not None
+    configure_desktop_identity()
     QCoreApplication.setOrganizationName("FilterDesk")
     QCoreApplication.setApplicationName("FilterDesk")
     icon = _app_icon()
