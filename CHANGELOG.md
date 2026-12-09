@@ -3,7 +3,10 @@
 All notable changes to FilterDesk. The project follows a `0.x` versioning
 scheme while the public CLI/GUI stabilizes.
 
-## Unreleased
+## v0.90.2 — 2026-12-09
+
+Patch release applying the Ruff formatter baseline and enforcing the
+format check in CI. No behavior changes.
 
 ### Changed
 
