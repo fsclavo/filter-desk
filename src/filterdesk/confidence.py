@@ -239,8 +239,7 @@ ITEMS: tuple[ConfidenceItem, ...] = (
         "cavity_calibration",
         "Cavity coupling calibration",
         ConfidenceLevel.ESTIMATED,
-        "Monotonic table inversion with synthetic round-trip and "
-        "extrapolation tests.",
+        "Monotonic table inversion with synthetic round-trip and extrapolation tests.",
         "Quality depends entirely on the user-supplied EM/VNA table; no real "
         "calibration data is included and extrapolated dimensions are flagged.",
     ),

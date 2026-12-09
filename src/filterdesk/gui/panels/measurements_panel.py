@@ -41,9 +41,7 @@ class MeasurementsPanel(QWidget):
         )
         self._table.verticalHeader().setVisible(False)
         self._table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
-        self._table.setSelectionBehavior(
-            QTableWidget.SelectionBehavior.SelectRows
-        )
+        self._table.setSelectionBehavior(QTableWidget.SelectionBehavior.SelectRows)
         self._table.doubleClicked.connect(self._use_selected)
         btn_import = QPushButton(tr("Import…"))
         btn_import.clicked.connect(self.import_requested.emit)

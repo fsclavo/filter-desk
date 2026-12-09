@@ -78,9 +78,7 @@ class CavityPhysicalDialog(QDialog):
         self._geometry.verticalHeader().setDefaultSectionSize(24)
         self._geometry.setMinimumHeight(360)
         self._couplings = QTableWidget(0, 3)
-        self._couplings.setHorizontalHeaderLabels(
-            [tr("Coupling"), "k", tr("BW (MHz)")]
-        )
+        self._couplings.setHorizontalHeaderLabels([tr("Coupling"), "k", tr("BW (MHz)")])
         self._couplings.setColumnWidth(0, 120)
         self._couplings.setMinimumHeight(90)
         self._note = QLabel(
@@ -106,15 +104,9 @@ class CavityPhysicalDialog(QDialog):
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)
         buttons.rejected.connect(self.reject)
         buttons.accepted.connect(self.accept)
-        buttons.addButton(
-            self._compute_button, QDialogButtonBox.ButtonRole.ActionRole
-        )
-        buttons.addButton(
-            self._use_button, QDialogButtonBox.ButtonRole.ActionRole
-        )
-        buttons.addButton(
-            self._export_button, QDialogButtonBox.ButtonRole.ActionRole
-        )
+        buttons.addButton(self._compute_button, QDialogButtonBox.ButtonRole.ActionRole)
+        buttons.addButton(self._use_button, QDialogButtonBox.ButtonRole.ActionRole)
+        buttons.addButton(self._export_button, QDialogButtonBox.ButtonRole.ActionRole)
 
         form = QFormLayout()
         form.addRow(tr("Wave"), self._wave)
@@ -145,9 +137,7 @@ class CavityPhysicalDialog(QDialog):
         return self._design
 
     def _on_wave_changed(self) -> None:
-        quarter = (
-            self._wave.currentData() == CavityWave.QUARTER.value
-        )
+        quarter = self._wave.currentData() == CavityWave.QUARTER.value
         self._gap.setEnabled(quarter)
         self._length.setEnabled(quarter)
 

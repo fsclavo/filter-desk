@@ -171,9 +171,7 @@ def test_compare_wraps_compare_errors(monkeypatch: pytest.MonkeyPatch) -> None:
     def _fail(*args: object, **kwargs: object) -> None:
         raise ValueError("boom")
 
-    monkeypatch.setattr(
-        "filterdesk.services.system_compare.compare_results", _fail
-    )
+    monkeypatch.setattr("filterdesk.services.system_compare.compare_results", _fail)
     with pytest.raises(SystemCompareError, match="Common → Low: boom"):
         compare_system_paths(design, {"Common → Low": measured})
 

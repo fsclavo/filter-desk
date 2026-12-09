@@ -164,9 +164,7 @@ def test_circulator_config_messages_and_boundaries() -> None:
     assert message(lambda: CirculatorConfig(return_loss_db=-1.0)) == (
         "return_loss_db must be finite and >= 0"
     )
-    assert message(lambda: CirculatorConfig(z0_ohm=0.0)) == (
-        "z0_ohm must be > 0"
-    )
+    assert message(lambda: CirculatorConfig(z0_ohm=0.0)) == ("z0_ohm must be > 0")
 
 
 def test_circulator_and_isolator_summary_exact() -> None:
@@ -177,12 +175,10 @@ def test_circulator_and_isolator_summary_exact() -> None:
         z0_ohm=50.0,
     )
     assert design_circulator(config, _sweep()).summary() == (
-        "Circulator: IL 0.50 dB, isolation 30.00 dB, RL 20.00 dB, "
-        "Z0 50 ohm"
+        "Circulator: IL 0.50 dB, isolation 30.00 dB, RL 20.00 dB, Z0 50 ohm"
     )
     assert design_isolator(config, _sweep()).summary() == (
-        "Isolator: IL 0.50 dB, isolation 30.00 dB, RL 20.00 dB, "
-        "Z0 50 ohm"
+        "Isolator: IL 0.50 dB, isolation 30.00 dB, RL 20.00 dB, Z0 50 ohm"
     )
 
 

@@ -5,9 +5,7 @@ from __future__ import annotations
 from filterdesk.components_std.coax import CoaxStubDesign, CoaxStubResponse
 
 
-def coax_notch_csv(
-    design: CoaxStubDesign, response: CoaxStubResponse
-) -> str:
+def coax_notch_csv(design: CoaxStubDesign, response: CoaxStubResponse) -> str:
     """Return a CSV with metadata comments and S21/S11 versus frequency."""
     if len(response.frequency_hz) != len(response.s21_db) or len(
         response.frequency_hz

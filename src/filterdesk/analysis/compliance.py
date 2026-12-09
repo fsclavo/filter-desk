@@ -67,9 +67,7 @@ def _s21_db_at(circuit: Circuit, frequencies: np.ndarray) -> np.ndarray:
     omega = 2.0 * math.pi * np.asarray(frequencies, dtype=float)
     abcd = cascade_abcd([_element_abcd(el, omega) for el in circuit.elements])
     if circuit.output_transformer_ratio != 1.0:
-        abcd = abcd @ transformer_abcd(
-            circuit.output_transformer_ratio, omega.size
-        )
+        abcd = abcd @ transformer_abcd(circuit.output_transformer_ratio, omega.size)
     s21 = abcd_to_s(
         abcd,
         circuit.port_in.impedance_ohm,

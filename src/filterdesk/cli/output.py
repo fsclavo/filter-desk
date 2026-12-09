@@ -58,6 +58,7 @@ def _emit_synthesis_note(spec: FilterSpec) -> None:
     if note:
         print(f"Note: {note}", file=sys.stderr)
 
+
 def _print_synth_human(result: SynthesisResult) -> None:
     print("Specification:")
     for key, value in filter_spec_to_mapping(result.spec).items():
@@ -113,6 +114,7 @@ def _print_synth_human(result: SynthesisResult) -> None:
                 f"Cp={format_engineering(el.parallel_c_f, 'F')}"
             )
 
+
 def _print_compliance(report: ComplianceResult) -> None:
     print(f"Spec compliance: {'PASS' if report.ok else 'FAIL'}")
     if report.passband_ripple_db is not None:
@@ -128,6 +130,7 @@ def _print_compliance(report: ComplianceResult) -> None:
         print(f"  issue: {issue}")
     for note in report.notes:
         print(f"  note: {note}")
+
 
 def _synth_to_json(result: SynthesisResult) -> dict[str, object]:
     components: list[dict[str, object]] = []
@@ -188,6 +191,7 @@ def _synth_to_json(result: SynthesisResult) -> dict[str, object]:
         payload["note"] = note
     return payload
 
+
 def _print_snap_report(report: SnapReport) -> None:
     print(
         f"Snap to {report.series.value} ({report.strategy.value}); "
@@ -199,6 +203,7 @@ def _print_snap_report(report: SnapReport) -> None:
             f"{entry.original:.6g} -> {entry.snapped:.6g}  "
             f"({entry.delta_pct:+.2f}%)"
         )
+
 
 def _snap_to_json(result: SynthesisResult, report: SnapReport) -> dict[str, object]:
     payload = _synth_to_json(result)
@@ -218,6 +223,7 @@ def _snap_to_json(result: SynthesisResult, report: SnapReport) -> dict[str, obje
         ],
     }
     return payload
+
 
 def _print_analysis_human(
     synth: SynthesisResult,
@@ -244,10 +250,12 @@ def _print_analysis_human(
         f"|S11| range: {min(s11_db):.3f} … {max(s11_db):.3f} dB"
     )
 
+
 def _stress_frequency(spec: FilterSpec) -> float | None:
     if spec.response in (FilterResponse.BAND_PASS, FilterResponse.BAND_STOP):
         return spec.f_center_hz
     return spec.cutoff_hz if spec.cutoff_hz > 0.0 else None
+
 
 def _stress_sweep_frequencies(analysis: AnalysisResult) -> tuple[float, ...]:
     frequencies = [float(f) for f in analysis.frequency_hz if float(f) > 0.0]
@@ -257,10 +265,10 @@ def _stress_sweep_frequencies(analysis: AnalysisResult) -> tuple[float, ...]:
     if count == 1:
         return (frequencies[0],)
     indices = {
-        round(index * (len(frequencies) - 1) / (count - 1))
-        for index in range(count)
+        round(index * (len(frequencies) - 1) / (count - 1)) for index in range(count)
     }
     return tuple(sorted({frequencies[index] for index in indices}))
+
 
 def _print_stress(report: StressReport) -> None:
     if report.is_sweep and report.sweep_start_hz is not None:
@@ -271,10 +279,7 @@ def _print_stress(report: StressReport) -> None:
         where = f"sweep {span}, {report.points} points"
     else:
         where = f"@ {format_engineering(report.frequency_hz, 'Hz', digits=6)}"
-    print(
-        f"Power stress {where} "
-        f"(P={report.power_w:g} W, Z0={report.z0_ohm:g} Ohm):"
-    )
+    print(f"Power stress {where} (P={report.power_w:g} W, Z0={report.z0_ohm:g} Ohm):")
     for entry in report.entries:
         print(
             f"  {entry.ref:6s} {entry.role.value:6s} "
@@ -285,6 +290,7 @@ def _print_stress(report: StressReport) -> None:
         f"  worst: V={report.worst_voltage_ref} ({report.max_v_peak_v:.4g} V), "
         f"I={report.worst_current_ref} ({report.max_i_peak_a:.4g} A)"
     )
+
 
 def _stress_to_json(report: StressReport) -> dict[str, object]:
     return {
@@ -312,6 +318,7 @@ def _stress_to_json(report: StressReport) -> dict[str, object]:
         ],
     }
 
+
 def _print_harmonics(report: HarmonicReport) -> None:
     print(
         f"Harmonics (f0 = "
@@ -323,6 +330,7 @@ def _print_harmonics(report: HarmonicReport) -> None:
             f"  {h.order}f = {format_engineering(h.frequency_hz, 'Hz', digits=6)}  "
             f"|S21|={h.s21_db:.2f} dB  suppression={h.suppression_db:.2f} dB"
         )
+
 
 def _harmonics_to_json(report: HarmonicReport) -> dict[str, object]:
     return {
@@ -339,6 +347,7 @@ def _harmonics_to_json(report: HarmonicReport) -> dict[str, object]:
             for h in report.harmonics
         ],
     }
+
 
 def _print_mc_human(spec: FilterSpec, result: MonteCarloResult) -> None:
     cfg = result.config
@@ -365,6 +374,7 @@ def _print_mc_human(spec: FilterSpec, result: MonteCarloResult) -> None:
             f"{100.0 * lo:.1f}–{100.0 * hi:.1f}%)"
         )
 
+
 def _mc_to_json(spec: FilterSpec, result: MonteCarloResult) -> dict[str, object]:
     cfg = result.config
     payload: dict[str, object] = {
@@ -388,6 +398,7 @@ def _mc_to_json(spec: FilterSpec, result: MonteCarloResult) -> dict[str, object]
         }
     return payload
 
+
 def _print_optimize_human(result: OptimizationResult) -> None:
     print(
         f"Optimize ({result.method.value}): cost {result.initial_cost:.5f} -> "
@@ -398,6 +409,7 @@ def _print_optimize_human(result: OptimizationResult) -> None:
     ):
         pct = 0.0 if x0 == 0 else 100.0 * (x1 - x0) / x0
         print(f"  {ref:6s} {x0:.6g} -> {x1:.6g} ({pct:+.2f}%)")
+
 
 def _optimize_to_json(result: OptimizationResult) -> dict[str, object]:
     return {
@@ -414,6 +426,7 @@ def _optimize_to_json(result: OptimizationResult) -> dict[str, object]:
             )
         ],
     }
+
 
 def _print_sensitivity_human(report: SensitivityReport) -> None:
     print(f"Component sensitivity (+1% step, backend {report.backend}):")
@@ -435,6 +448,7 @@ def _print_sensitivity_human(report: SensitivityReport) -> None:
         )
     if report.rows and report.rows[0].limit_margin_delta is None:
         print("  (no limits/objectives supplied: tuning direction not estimated)")
+
 
 def _sensitivity_to_json(report: SensitivityReport) -> dict[str, object]:
     return {
@@ -458,8 +472,10 @@ def _sensitivity_to_json(report: SensitivityReport) -> dict[str, object]:
         ],
     }
 
+
 def _fmt_metric(value: float | None) -> str:
     return "" if value is None else f"{value:.6g}"
+
 
 def _sweep_row_json(row: DesignSweepRow) -> dict[str, object]:
     metrics = row.metrics
@@ -476,6 +492,7 @@ def _sweep_row_json(row: DesignSweepRow) -> dict[str, object]:
         "group_delay_ripple_s": (metrics.group_delay_ripple_s if metrics else None),
         "note": row.note,
     }
+
 
 def _print_sweep_human(axis: SweepAxis, rows: list[DesignSweepRow]) -> None:
     print(f"Design sweep — {axis.value}")
@@ -512,6 +529,7 @@ def _print_sweep_human(axis: SweepAxis, rows: list[DesignSweepRow]) -> None:
             f"  {str(row.value):>12s}  yes {row.n_components:3d} "
             f"{ripple:>10s} {stop:>9s} {rl:>7s} {gd:>8s}  {row.note or ''}"
         )
+
 
 def _write_sweep_csv(rows: list[DesignSweepRow], path: Path) -> None:
     with path.open("w", encoding="utf-8", newline="") as handle:
@@ -552,4 +570,3 @@ def _write_sweep_csv(rows: list[DesignSweepRow], path: Path) -> None:
                     row.note or "",
                 ]
             )
-

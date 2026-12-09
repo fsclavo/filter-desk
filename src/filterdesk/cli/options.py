@@ -99,6 +99,7 @@ def _spec_from_cli(args: argparse.Namespace) -> FilterSpec:
         mapping["m_parameter"] = float(args.m)
     return filter_spec_from_mapping(mapping)
 
+
 def _default_sweep(spec: FilterSpec, args: argparse.Namespace) -> SweepConfig:
     base = default_sweep_for_spec(spec, n_points=int(args.points))
     f_start = parse_si(args.f_start) if args.f_start else base.f_start_hz
@@ -109,6 +110,7 @@ def _default_sweep(spec: FilterSpec, args: argparse.Namespace) -> SweepConfig:
         n_points=int(args.points),
         spacing=SweepSpacing(args.spacing),
     )
+
 
 def _objectives_from_cli(entries: list[str]) -> list[Objective]:
     out: list[Objective] = []
@@ -134,6 +136,7 @@ def _objectives_from_cli(entries: list[str]) -> list[Objective]:
             raise SpecValidationError(f"invalid --objective {entry!r}: {exc}") from exc
     return out
 
+
 def _element_tolerances_from_cli(entries: list[str]) -> dict[str, ElementTolerance]:
     out: dict[str, ElementTolerance] = {}
     for entry in entries:
@@ -142,6 +145,7 @@ def _element_tolerances_from_cli(entries: list[str]) -> dict[str, ElementToleran
             raise SpecValidationError(f"invalid --element-tol {entry!r} (use REF=PCT)")
         out[ref.strip()] = ElementTolerance(float(pct))
     return out
+
 
 def _nonideal_kwargs(args: argparse.Namespace) -> dict[str, float]:
     """Collect non-ideal analysis flags; returns {} when none are given."""
@@ -167,6 +171,7 @@ def _nonideal_kwargs(args: argparse.Namespace) -> dict[str, float]:
         kwargs["inductor_i_sat_a"] = parse_si(str(args.inductor_i_sat))
     return kwargs
 
+
 def _microstrip_substrate(args: argparse.Namespace) -> Substrate:
     base = find_substrate(str(args.substrate))
     if all(
@@ -184,4 +189,3 @@ def _microstrip_substrate(args: argparse.Namespace) -> Substrate:
         if args.roughness is None
         else float(args.roughness),
     )
-

@@ -98,9 +98,7 @@ def test_build_guide_dialog_requests_build_sheet() -> None:
 def test_build_guide_dialog_opens_tool() -> None:
     app = QApplication.instance() or QApplication([])
     dialog = TutorialDialog(initial_section="guides")
-    tool_index = next(
-        index for index, guide in enumerate(BUILD_GUIDES) if guide.tool
-    )
+    tool_index = next(index for index, guide in enumerate(BUILD_GUIDES) if guide.tool)
     dialog._list.setCurrentRow(tool_index)
     received: list[str] = []
     dialog.tool_requested.connect(received.append)
@@ -204,9 +202,7 @@ def test_design_menu_opens_build_guides(monkeypatch: pytest.MonkeyPatch) -> None
     }
     design_menu = menus["&Design"]
     guided = next(
-        action
-        for action in design_menu.actions()
-        if action.text() == "&Guided build…"
+        action for action in design_menu.actions() if action.text() == "&Guided build…"
     )
     opened: list[bool] = []
     monkeypatch.setattr(window, "_show_guides", lambda: opened.append(True))

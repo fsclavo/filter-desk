@@ -100,9 +100,7 @@ def run_diplexer(args: argparse.Namespace) -> int:
         )
         dip_snap: SystemSnapResult | None = None
         if args.bom_series is not None:
-            dip_snap = snap_system_design(
-                diplexer_design, ESeries(args.bom_series)
-            )
+            dip_snap = snap_system_design(diplexer_design, ESeries(args.bom_series))
             diplexer_design = cast(DiplexerDesign, dip_snap.design)
         dip_sensitivity: SystemSensitivityReport | None = None
         if args.sensitivity is not None:
@@ -163,11 +161,7 @@ def run_diplexer(args: argparse.Namespace) -> int:
                         "crossover_hz": metrics.crossover_hz,
                     },
                     **(
-                        {
-                            "sensitivity": _system_sensitivity_to_json(
-                                dip_sensitivity
-                            )
-                        }
+                        {"sensitivity": _system_sensitivity_to_json(dip_sensitivity)}
                         if dip_sensitivity is not None
                         else {}
                     ),
@@ -244,9 +238,7 @@ def run_multiplexer(args: argparse.Namespace) -> int:
         )
         mux_snap: SystemSnapResult | None = None
         if args.bom_series is not None:
-            mux_snap = snap_system_design(
-                multiplexer_design, ESeries(args.bom_series)
-            )
+            mux_snap = snap_system_design(multiplexer_design, ESeries(args.bom_series))
             multiplexer_design = cast(MultiplexerDesign, mux_snap.design)
         mux_sensitivity: SystemSensitivityReport | None = None
         if args.sensitivity is not None:
@@ -292,12 +284,8 @@ def run_multiplexer(args: argparse.Namespace) -> int:
                     "network": {
                         "n_ports": multiplexer_design.network.n_ports,
                         "n_points": multiplexer_design.network.n_points,
-                        "f_min_hz": float(
-                            multiplexer_design.network.frequency_hz[0]
-                        ),
-                        "f_max_hz": float(
-                            multiplexer_design.network.frequency_hz[-1]
-                        ),
+                        "f_min_hz": float(multiplexer_design.network.frequency_hz[0]),
+                        "f_max_hz": float(multiplexer_design.network.frequency_hz[-1]),
                         "z0_ohm": multiplexer_design.network.z0_ohm,
                     },
                     "bands": [
@@ -318,11 +306,7 @@ def run_multiplexer(args: argparse.Namespace) -> int:
                     ],
                     "crossovers_hz": list(mux_metrics.crossovers_hz),
                     **(
-                        {
-                            "sensitivity": _system_sensitivity_to_json(
-                                mux_sensitivity
-                            )
-                        }
+                        {"sensitivity": _system_sensitivity_to_json(mux_sensitivity)}
                         if mux_sensitivity is not None
                         else {}
                     ),
@@ -391,9 +375,7 @@ def run_duplexer(args: argparse.Namespace) -> int:
         )
         dx_snap: SystemSnapResult | None = None
         if args.bom_series is not None:
-            dx_snap = snap_system_design(
-                duplexer_design, ESeries(args.bom_series)
-            )
+            dx_snap = snap_system_design(duplexer_design, ESeries(args.bom_series))
             duplexer_design = cast(DuplexerDesign, dx_snap.design)
         dx_sensitivity: SystemSensitivityReport | None = None
         if args.sensitivity is not None:
@@ -437,51 +419,25 @@ def run_duplexer(args: argparse.Namespace) -> int:
                     "network": {
                         "n_ports": duplexer_design.network.n_ports,
                         "n_points": duplexer_design.network.n_points,
-                        "f_min_hz": float(
-                            duplexer_design.network.frequency_hz[0]
-                        ),
-                        "f_max_hz": float(
-                            duplexer_design.network.frequency_hz[-1]
-                        ),
+                        "f_min_hz": float(duplexer_design.network.frequency_hz[0]),
+                        "f_max_hz": float(duplexer_design.network.frequency_hz[-1]),
                         "z0_ohm": duplexer_design.network.z0_ohm,
                     },
                     "selected_order": duplexer_design.selected_order,
-                    "attempted_orders": list(
-                        duplexer_design.attempted_orders
-                    ),
-                    "tx_spec": filter_spec_to_mapping(
-                        duplexer_design.tx_spec
-                    ),
-                    "rx_spec": filter_spec_to_mapping(
-                        duplexer_design.rx_spec
-                    ),
+                    "attempted_orders": list(duplexer_design.attempted_orders),
+                    "tx_spec": filter_spec_to_mapping(duplexer_design.tx_spec),
+                    "rx_spec": filter_spec_to_mapping(duplexer_design.rx_spec),
                     "metrics": {
                         "tx_band_hz": list(duplexer_metrics.tx_band_hz),
                         "rx_band_hz": list(duplexer_metrics.rx_band_hz),
-                        "tx_insertion_loss_db": (
-                            duplexer_metrics.tx_insertion_loss_db
-                        ),
-                        "rx_insertion_loss_db": (
-                            duplexer_metrics.rx_insertion_loss_db
-                        ),
-                        "tx_return_loss_db": (
-                            duplexer_metrics.tx_return_loss_db
-                        ),
-                        "rx_return_loss_db": (
-                            duplexer_metrics.rx_return_loss_db
-                        ),
-                        "tx_band_isolation_db": (
-                            duplexer_metrics.tx_band_isolation_db
-                        ),
-                        "rx_band_isolation_db": (
-                            duplexer_metrics.rx_band_isolation_db
-                        ),
-                        "worst_isolation_db": (
-                            duplexer_metrics.worst_isolation_db
-                        ),
-                        "target_isolation_db": (
-                            duplexer_metrics.target_isolation_db
-                        ),
+                        "tx_insertion_loss_db": (duplexer_metrics.tx_insertion_loss_db),
+                        "rx_insertion_loss_db": (duplexer_metrics.rx_insertion_loss_db),
+                        "tx_return_loss_db": (duplexer_metrics.tx_return_loss_db),
+                        "rx_return_loss_db": (duplexer_metrics.rx_return_loss_db),
+                        "tx_band_isolation_db": (duplexer_metrics.tx_band_isolation_db),
+                        "rx_band_isolation_db": (duplexer_metrics.rx_band_isolation_db),
+                        "worst_isolation_db": (duplexer_metrics.worst_isolation_db),
+                        "target_isolation_db": (duplexer_metrics.target_isolation_db),
                         "max_insertion_loss_db": (
                             duplexer_metrics.max_insertion_loss_db
                         ),
@@ -525,23 +481,17 @@ def run_triplexer(args: argparse.Namespace) -> int:
             else low_center / 2.0
         )
         f_stop = (
-            parse_si(str(args.f_stop))
-            if args.f_stop is not None
-            else high_center * 2.0
+            parse_si(str(args.f_stop)) if args.f_stop is not None else high_center * 2.0
         )
         triplexer_config = MultiplexerConfig(
             bands=(
-                MultiplexerBand(
-                    "low", low_center, parse_si(str(args.low_bw))
-                ),
+                MultiplexerBand("low", low_center, parse_si(str(args.low_bw))),
                 MultiplexerBand(
                     "mid",
                     parse_si(str(args.mid_center)),
                     parse_si(str(args.mid_bw)),
                 ),
-                MultiplexerBand(
-                    "high", high_center, parse_si(str(args.high_bw))
-                ),
+                MultiplexerBand("high", high_center, parse_si(str(args.high_bw))),
             ),
             order=int(args.order),
             family=ApproximationFamily(str(args.family)),
@@ -561,9 +511,7 @@ def run_triplexer(args: argparse.Namespace) -> int:
         )
         tri_snap: SystemSnapResult | None = None
         if args.bom_series is not None:
-            tri_snap = snap_system_design(
-                triplexer_design, ESeries(args.bom_series)
-            )
+            tri_snap = snap_system_design(triplexer_design, ESeries(args.bom_series))
             triplexer_design = cast(MultiplexerDesign, tri_snap.design)
         tri_sensitivity: SystemSensitivityReport | None = None
         if args.sensitivity is not None:
@@ -582,9 +530,7 @@ def run_triplexer(args: argparse.Namespace) -> int:
                 continue
             branch_analysis = triplexer_design.analysis_for(label)
             if branch_analysis is not None:
-                write_sparameters(
-                    SParameters.from_analysis(branch_analysis), path
-                )
+                write_sparameters(SParameters.from_analysis(branch_analysis), path)
         if args.export_build_sheet is not None:
             _write_system_build_sheet(
                 triplexer_design,
@@ -610,12 +556,8 @@ def run_triplexer(args: argparse.Namespace) -> int:
                     "network": {
                         "n_ports": triplexer_design.network.n_ports,
                         "n_points": triplexer_design.network.n_points,
-                        "f_min_hz": float(
-                            triplexer_design.network.frequency_hz[0]
-                        ),
-                        "f_max_hz": float(
-                            triplexer_design.network.frequency_hz[-1]
-                        ),
+                        "f_min_hz": float(triplexer_design.network.frequency_hz[0]),
+                        "f_max_hz": float(triplexer_design.network.frequency_hz[-1]),
                         "z0_ohm": triplexer_design.network.z0_ohm,
                     },
                     "bands": [
@@ -636,11 +578,7 @@ def run_triplexer(args: argparse.Namespace) -> int:
                     ],
                     "crossovers_hz": list(triplexer_metrics.crossovers_hz),
                     **(
-                        {
-                            "sensitivity": _system_sensitivity_to_json(
-                                tri_sensitivity
-                            )
-                        }
+                        {"sensitivity": _system_sensitivity_to_json(tri_sensitivity)}
                         if tri_sensitivity is not None
                         else {}
                     ),
@@ -677,9 +615,7 @@ def run_band_diplexer(args: argparse.Namespace) -> int:
             else low_center / 2.0
         )
         f_stop = (
-            parse_si(str(args.f_stop))
-            if args.f_stop is not None
-            else high_center * 2.0
+            parse_si(str(args.f_stop)) if args.f_stop is not None else high_center * 2.0
         )
         band_config = BandDiplexerConfig(
             low_center_hz=low_center,
@@ -704,15 +640,11 @@ def run_band_diplexer(args: argparse.Namespace) -> int:
         )
         band_snap: SystemSnapResult | None = None
         if args.bom_series is not None:
-            band_snap = snap_system_design(
-                band_design, ESeries(args.bom_series)
-            )
+            band_snap = snap_system_design(band_design, ESeries(args.bom_series))
             band_design = cast(BandDiplexerDesign, band_snap.design)
         band_sensitivity: SystemSensitivityReport | None = None
         if args.sensitivity is not None:
-            band_sensitivity = _sensitivity_report(
-                band_design, float(args.sensitivity)
-            )
+            band_sensitivity = _sensitivity_report(band_design, float(args.sensitivity))
         band_mc = _montecarlo_report(band_design, args)
         write_sparameters(band_design.network, args.output)
         if args.low_output is not None:
@@ -758,24 +690,16 @@ def run_band_diplexer(args: argparse.Namespace) -> int:
                     "metrics": {
                         "low_band_hz": list(band_metrics.low_band_hz),
                         "high_band_hz": list(band_metrics.high_band_hz),
-                        "low_insertion_loss_db": (
-                            band_metrics.low_insertion_loss_db
-                        ),
+                        "low_insertion_loss_db": (band_metrics.low_insertion_loss_db),
                         "low_out_of_band_db": band_metrics.low_out_of_band_db,
                         "low_return_loss_db": band_metrics.low_return_loss_db,
-                        "high_insertion_loss_db": (
-                            band_metrics.high_insertion_loss_db
-                        ),
+                        "high_insertion_loss_db": (band_metrics.high_insertion_loss_db),
                         "high_out_of_band_db": band_metrics.high_out_of_band_db,
                         "high_return_loss_db": band_metrics.high_return_loss_db,
                         "crossover_hz": band_metrics.crossover_hz,
                     },
                     **(
-                        {
-                            "sensitivity": _system_sensitivity_to_json(
-                                band_sensitivity
-                            )
-                        }
+                        {"sensitivity": _system_sensitivity_to_json(band_sensitivity)}
                         if band_sensitivity is not None
                         else {}
                     ),
@@ -804,4 +728,3 @@ def run_band_diplexer(args: argparse.Namespace) -> int:
             _print_montecarlo(band_mc)
         print(f"  Wrote {args.output}")
     return 0
-

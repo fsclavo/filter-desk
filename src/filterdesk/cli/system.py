@@ -141,4 +141,3 @@ def _write_system_build_sheet(
 
 def _system_delta_text(value: float | None) -> str:
     return "—" if value is None else f"{value:+.3f}"
-

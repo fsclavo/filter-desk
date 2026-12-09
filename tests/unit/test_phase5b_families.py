@@ -252,12 +252,8 @@ def test_cheby2_bp_matches_scipy_shape() -> None:
     )
     analysis = LadderABCDAnalyzer().analyze(result.circuit, sweep)
     z, p, k = signal.cheb2ap(5, 40)
-    z_bp, p_bp, k_bp = signal.lp2bp_zpk(
-        z, p, k, wo=2 * np.pi * f0, bw=2 * np.pi * bw
-    )
-    _, href = signal.freqs_zpk(
-        z_bp, p_bp, k_bp, worN=2 * np.pi * analysis.frequency_hz
-    )
+    z_bp, p_bp, k_bp = signal.lp2bp_zpk(z, p, k, wo=2 * np.pi * f0, bw=2 * np.pi * bw)
+    _, href = signal.freqs_zpk(z_bp, p_bp, k_bp, worN=2 * np.pi * analysis.frequency_hz)
     s21_db = 20 * np.log10(np.abs(analysis.s21) + 1e-30)
     href_db = 20 * np.log10(np.abs(href) + 1e-30)
     # Normalize peak to compare shape (terminations / scale)
@@ -323,9 +319,7 @@ def test_constant_k_and_m_derived_synthesize() -> None:
     assert ck.prototype.arms is not None
     assert len(ck.circuit.elements) >= 3
 
-    md = synthesize(
-        _lp_spec(ApproximationFamily.M_DERIVED, 2, m=0.6, cutoff_hz=1e6)
-    )
+    md = synthesize(_lp_spec(ApproximationFamily.M_DERIVED, 2, m=0.6, cutoff_hz=1e6))
     assert md.prototype.arms is not None
     assert any(
         type(el).__name__ in ("IdealSeriesLC", "IdealParallelLC")

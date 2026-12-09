@@ -136,13 +136,9 @@ def test_insert_pi_pad_at_input() -> None:
 def test_insert_pad_validation() -> None:
     circuit = synthesize(_spec()).circuit
     with pytest.raises(CircuitEditError):
-        insert_resistive_pad(
-            circuit, kind="xyz", r_series_ohm=1.0, r_shunt_ohm=1.0
-        )
+        insert_resistive_pad(circuit, kind="xyz", r_series_ohm=1.0, r_shunt_ohm=1.0)
     with pytest.raises(CircuitEditError):
-        insert_resistive_pad(
-            circuit, kind="t", r_series_ohm=0.0, r_shunt_ohm=1.0
-        )
+        insert_resistive_pad(circuit, kind="t", r_series_ohm=0.0, r_shunt_ohm=1.0)
 
 
 def test_cli_attenuator(capsys: pytest.CaptureFixture[str]) -> None:

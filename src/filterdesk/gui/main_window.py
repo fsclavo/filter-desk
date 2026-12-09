@@ -341,9 +341,7 @@ class MainWindow(QMainWindow):
         self._measurements_panel.details_requested.connect(
             self._show_measurement_details
         )
-        self._measurements_panel.export_requested.connect(
-            self._export_measurement
-        )
+        self._measurements_panel.export_requested.connect(self._export_measurement)
         self._measurements_panel.tune_requested.connect(self._tune_measurement)
         self._measurements_panel.delete_requested.connect(self._delete_measurement)
         self._measurements_panel.clear_requested.connect(self._clear_measurements)
@@ -909,9 +907,7 @@ class MainWindow(QMainWindow):
             return
         self._apply_font_size(size)
 
-    def _apply_font_size(
-        self, size: FontSize, *, persist: bool = True
-    ) -> None:
+    def _apply_font_size(self, size: FontSize, *, persist: bool = True) -> None:
         app = QApplication.instance()
         if not isinstance(app, QApplication):
             return
@@ -925,9 +921,7 @@ class MainWindow(QMainWindow):
         self._sync_chrome_fonts()
         if persist:
             get_settings_store().set_str(FONT_SIZE_KEY, size.value)
-            self._status.setText(
-                tr("Font size: {size}", size=size.value)
-            )
+            self._status.setText(tr("Font size: {size}", size=size.value))
 
     def _apply_theme(self, mode: ThemeMode, *, persist: bool = True) -> None:
         app = QApplication.instance()
@@ -1523,9 +1517,7 @@ class MainWindow(QMainWindow):
             QMessageBox.warning(self, tr("Scale response"), _exc_text(exc))
             return
         new_sweep = (
-            suggested_sweep_for_spec(
-                new_spec, n_points=int(self._points.value())
-            )
+            suggested_sweep_for_spec(new_spec, n_points=int(self._points.value()))
             if self._auto_sweep.isChecked()
             else None
         )
@@ -2414,9 +2406,7 @@ class MainWindow(QMainWindow):
         if not isinstance(spec, FilterSpec):
             return
         try:
-            sweep = suggested_sweep_for_spec(
-                spec, n_points=int(self._points.value())
-            )
+            sweep = suggested_sweep_for_spec(spec, n_points=int(self._points.value()))
             self._undo.push(
                 SynthesizeCommand(
                     self._session,
@@ -2454,9 +2444,7 @@ class MainWindow(QMainWindow):
         except Exception as exc:  # noqa: BLE001
             QMessageBox.critical(self, tr("Open example"), _exc_text(exc))
             return
-        self.statusBar().showMessage(
-            tr("Opened example: {title}", title=example.title)
-        )
+        self.statusBar().showMessage(tr("Opened example: {title}", title=example.title))
 
     def _show_about(self) -> None:
         QMessageBox.about(
@@ -2659,8 +2647,7 @@ class MainWindow(QMainWindow):
             return
         record = self._session.measurements[index]
         default_name = "".join(
-            char if char.isalnum() or char in "-_." else "_"
-            for char in record.name
+            char if char.isalnum() or char in "-_." else "_" for char in record.name
         )
         if not default_name.lower().endswith(".s2p"):
             default_name += ".s2p"

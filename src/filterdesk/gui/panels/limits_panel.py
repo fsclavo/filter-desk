@@ -35,31 +35,60 @@ class _LimitPreset:
 
 _PRESETS: tuple[_LimitPreset, ...] = (
     _LimitPreset(
-        "Passband |S21| min", LimitMetric.S21_DB, 1e6, 100e6, -0.5, None,
+        "Passband |S21| min",
+        LimitMetric.S21_DB,
+        1e6,
+        100e6,
+        -0.5,
+        None,
         "S21 passband",
     ),
     _LimitPreset(
-        "Stopband |S21| max", LimitMetric.S21_DB, 1e6, 100e6, None, -40.0,
+        "Stopband |S21| max",
+        LimitMetric.S21_DB,
+        1e6,
+        100e6,
+        None,
+        -40.0,
         "S21 stopband",
     ),
     _LimitPreset(
-        "Return loss |S11| max", LimitMetric.S11_DB, 1e6, 100e6, None, -10.0,
+        "Return loss |S11| max",
+        LimitMetric.S11_DB,
+        1e6,
+        100e6,
+        None,
+        -10.0,
         "return loss",
     ),
     _LimitPreset(
-        "VSWR max", LimitMetric.VSWR, 1e6, 100e6, None, 2.0,
+        "VSWR max",
+        LimitMetric.VSWR,
+        1e6,
+        100e6,
+        None,
+        2.0,
         "VSWR",
     ),
     _LimitPreset(
-        "Smith |S11| max", LimitMetric.S11_MAG, 1e6, 1e9, None, 0.1,
+        "Smith |S11| max",
+        LimitMetric.S11_MAG,
+        1e6,
+        1e9,
+        None,
+        0.1,
         "|S11|",
     ),
     _LimitPreset(
-        "Smith |S22| max", LimitMetric.S22_MAG, 1e6, 1e9, None, 0.1,
+        "Smith |S22| max",
+        LimitMetric.S22_MAG,
+        1e6,
+        1e9,
+        None,
+        0.1,
         "|S22|",
     ),
 )
-
 
 
 class LimitsPanel(QWidget):
@@ -202,6 +231,7 @@ class LimitsPanel(QWidget):
             return
         lim = self._limits[row]
         try:
+
             def _cell(c: int) -> str:
                 item = self._table.item(row, c)
                 return "" if item is None else item.text().strip()

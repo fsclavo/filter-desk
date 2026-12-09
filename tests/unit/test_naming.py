@@ -30,9 +30,7 @@ def _lp(**over: object) -> FilterSpec:
 
 def test_lowpass_name() -> None:
     assert default_stem(_lp()) == "cheby1_LPF_n7_140MHz"
-    assert (
-        default_filename(_lp()) == "cheby1_LPF_n7_140MHz.filterdesk.json"
-    )
+    assert default_filename(_lp()) == "cheby1_LPF_n7_140MHz.filterdesk.json"
 
 
 def test_highpass_butterworth_name() -> None:

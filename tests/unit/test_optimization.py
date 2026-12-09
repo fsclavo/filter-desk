@@ -165,12 +165,12 @@ def test_objective_residuals() -> None:
     empty = objective_residuals(result, [PassbandRipple(9e9, 9.5e9)])
     assert empty[0] == pytest.approx(0.0)
 
-    assert objective_residuals(
-        result, [StopbandAttenuation(150e6, 1e9, 1.0)]
-    )[0] == pytest.approx(0.0)  # already far above 1 dB
-    assert objective_residuals(
-        result, [StopbandAttenuation(150e6, 1e9, 500.0)]
-    )[0] > 0.0
+    assert objective_residuals(result, [StopbandAttenuation(150e6, 1e9, 1.0)])[
+        0
+    ] == pytest.approx(0.0)  # already far above 1 dB
+    assert (
+        objective_residuals(result, [StopbandAttenuation(150e6, 1e9, 500.0)])[0] > 0.0
+    )
 
     assert objective_residuals(result, [ReturnLoss(1e6, 100e6, -60.0)])[
         0

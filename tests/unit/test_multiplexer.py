@@ -90,9 +90,7 @@ def test_multiplexer_validation() -> None:
             _sweep(),
         )
     with pytest.raises(MultiplexerError, match="sweep"):
-        design_multiplexer(
-            _config(), SweepConfig(13e6, 15e6, 101, SweepSpacing.LINEAR)
-        )
+        design_multiplexer(_config(), SweepConfig(13e6, 15e6, 101, SweepSpacing.LINEAR))
 
 
 def test_cli_triplexer_writes_four_port(

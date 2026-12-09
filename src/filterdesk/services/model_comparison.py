@@ -51,9 +51,7 @@ class ModelCurveComparison:
         if self.max_abs_error is not None:
             parts.append(f"max |err| {self.max_abs_error:.4g}")
         if self.mean_abs_relative_error_pct is not None:
-            parts.append(
-                f"mean |rel err| {self.mean_abs_relative_error_pct:.3g} %"
-            )
+            parts.append(f"mean |rel err| {self.mean_abs_relative_error_pct:.3g} %")
         return "; ".join(parts)
 
 
@@ -89,11 +87,7 @@ def compare_model_curve(
                 f"model has no {curve} value at {point.frequency_hz:g} Hz"
             )
         error = predicted - point.value
-        relative = (
-            None
-            if point.value == 0.0
-            else abs(error) / abs(point.value) * 100.0
-        )
+        relative = None if point.value == 0.0 else abs(error) / abs(point.value) * 100.0
         points.append(
             ModelCurvePoint(
                 frequency_hz=point.frequency_hz,
@@ -102,8 +96,7 @@ def compare_model_curve(
                 error=error,
                 relative_error_pct=relative,
                 extrapolated=(
-                    point.frequency_hz < model_min
-                    or point.frequency_hz > model_max
+                    point.frequency_hz < model_min or point.frequency_hz > model_max
                 ),
             )
         )
@@ -121,9 +114,7 @@ def compare_model_curve(
         if point.relative_error_pct is not None
     ]
     mean_relative = (
-        sum(relative_values) / len(relative_values)
-        if relative_values
-        else None
+        sum(relative_values) / len(relative_values) if relative_values else None
     )
     return ModelCurveComparison(
         part_mpn=part_mpn,

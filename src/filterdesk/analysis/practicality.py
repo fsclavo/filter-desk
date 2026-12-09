@@ -74,9 +74,7 @@ def assess_practicality(
         return None
 
     lines = [
-        element
-        for element in microstrip
-        if isinstance(element, MicrostripLineElement)
+        element for element in microstrip if isinstance(element, MicrostripLineElement)
     ]
     shunt_stubs = [
         element
@@ -105,9 +103,7 @@ def assess_practicality(
     board_length_mm = main_path_mm + 2.0 * margin
     board_width_mm = max_branch_mm + max_width + 2.0 * margin
     via_count = sum(
-        1
-        for element in shunt_stubs
-        if element.stub_kind is MicrostripStubKind.SHORT
+        1 for element in shunt_stubs if element.stub_kind is MicrostripStubKind.SHORT
     )
 
     level = _LEVEL_OK

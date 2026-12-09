@@ -177,18 +177,9 @@ def _response(
             raise CavityFilterError(
                 f"coupling matrix is singular at {frequency:.6g} Hz"
             ) from exc
-        s21 = (
-            port_phase
-            * -2.0
-            / math.sqrt(qe_in * qe_out)
-            * inverse[-1, 0]
-        )
+        s21 = port_phase * -2.0 / math.sqrt(qe_in * qe_out) * inverse[-1, 0]
         s11 = 1.0 - 2.0 / qe_in * inverse[0, 0]
-        s22 = (
-            port_phase
-            * port_phase
-            * (1.0 - 2.0 / qe_out * inverse[-1, -1])
-        )
+        s22 = port_phase * port_phase * (1.0 - 2.0 / qe_out * inverse[-1, -1])
         response[point, 0, 0] = s11
         response[point, 1, 0] = s21
         response[point, 0, 1] = s21
@@ -210,9 +201,7 @@ def design_cavity_filter(
     qe_out = qe_out_scaled / fbw
 
     frequencies = np.asarray(sweep.frequencies_hz(), dtype=np.float64)
-    response = _response(
-        frequencies, config, couplings, qe_in_scaled, qe_out_scaled
-    )
+    response = _response(frequencies, config, couplings, qe_in_scaled, qe_out_scaled)
     network = SParameters(
         frequency_hz=frequencies,
         s=response,
@@ -221,13 +210,11 @@ def design_cavity_filter(
     )
 
     center = np.asarray([config.center_hz], dtype=np.float64)
-    center_s21 = _response(
-        center, config, couplings, qe_in_scaled, qe_out_scaled
-    )[0, 1, 0]
+    center_s21 = _response(center, config, couplings, qe_in_scaled, qe_out_scaled)[
+        0, 1, 0
+    ]
     magnitude = abs(center_s21)
-    center_il_db = (
-        -20.0 * math.log10(magnitude) if magnitude > 1e-15 else float("inf")
-    )
+    center_il_db = -20.0 * math.log10(magnitude) if magnitude > 1e-15 else float("inf")
     if abs(center_il_db) < 1e-12:
         center_il_db = 0.0
 
@@ -271,9 +258,7 @@ def design_cavity_filter(
         meta={
             "fbw": fbw,
             "model": "all-pole coupling matrix",
-            "loss_model": (
-                "lossless" if config.qu is None else "uniform unloaded Q"
-            ),
+            "loss_model": ("lossless" if config.qu is None else "uniform unloaded Q"),
             "confidence": "electrical-only",
         },
     )

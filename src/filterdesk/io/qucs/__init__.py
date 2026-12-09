@@ -143,13 +143,9 @@ class _Builder:
         cy = _RAIL_Y + 30
         # Primary top: (self.x, rail); secondary top: (self.x+60, rail).
         # Bottom pins are grounded at rail+60.
-        self.components.append(
-            f'<Tr {name} 1 {cx} {cy} -33 -34 0 0 "{ratio:.10g}" 1>'
-        )
+        self.components.append(f'<Tr {name} 1 {cx} {cy} -33 -34 0 0 "{ratio:.10g}" 1>')
         self.components.append(f"<GND * 1 {self.x} {_RAIL_Y + 60} 0 0 0 0>")
-        self.components.append(
-            f"<GND * 1 {self.x + 60} {_RAIL_Y + 60} 0 0 0 0>"
-        )
+        self.components.append(f"<GND * 1 {self.x + 60} {_RAIL_Y + 60} 0 0 0 0>")
         self.x += 60
 
 
@@ -237,20 +233,23 @@ def qucs_schematic(
         f'1 "{sweep.n_points}" 1 "no" 0 "1" 0 "2" 0 "no" 0 "no" 0>'
     )
 
-    return "\n".join(
-        [
-            "<Qucs Schematic 0.0.19>",
-            "<Properties>",
-            "  <View=0,0,800,800,1,0,0>",
-            "</Properties>",
-            "<Components>",
-            *[f"  {c}" for c in b.components],
-            "</Components>",
-            "<Wires>",
-            *[f"  {w}" for w in b.wires],
-            "</Wires>",
-        ]
-    ) + "\n"
+    return (
+        "\n".join(
+            [
+                "<Qucs Schematic 0.0.19>",
+                "<Properties>",
+                "  <View=0,0,800,800,1,0,0>",
+                "</Properties>",
+                "<Components>",
+                *[f"  {c}" for c in b.components],
+                "</Components>",
+                "<Wires>",
+                *[f"  {w}" for w in b.wires],
+                "</Wires>",
+            ]
+        )
+        + "\n"
+    )
 
 
 def write_qucs_schematic(

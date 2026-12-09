@@ -31,9 +31,7 @@ def test_40m_bpf_selects_lowest_odd_order() -> None:
     assert design.selected.passband_ok
     assert design.selected.stopband_ok
     assert design.selected.spec.response is FilterResponse.BAND_PASS
-    assert design.selected.spec.f_center_hz == pytest.approx(
-        _band("40 m").center_hz
-    )
+    assert design.selected.spec.f_center_hz == pytest.approx(_band("40 m").center_hz)
     assert design.selected.spec.bandwidth_hz == pytest.approx(
         (_band("40 m").high_hz - _band("40 m").low_hz) * 1.2
     )
@@ -206,9 +204,7 @@ def test_e96_preserve_snap_keeps_2m_response() -> None:
     e24, _ = snap_circuit(ideal, ESeries.E24, SnapStrategy.INDEPENDENT)
     assert not evaluate_band_filter_response(request, e24).passband_ok
 
-    e96, _ = snap_circuit(
-        ideal, ESeries.E96, SnapStrategy.PRESERVE_LC_RESONANCES
-    )
+    e96, _ = snap_circuit(ideal, ESeries.E96, SnapStrategy.PRESERVE_LC_RESONANCES)
     assert evaluate_band_filter_response(request, e96).ok
 
 
@@ -238,9 +234,7 @@ def test_design_menu_has_unified_wizard() -> None:
 
     app = QApplication.instance() or QApplication([])
     window = MainWindow(DesignSession(), auto_run=False)
-    design = next(
-        a.menu() for a in window.menuBar().actions() if "&Design" in a.text()
-    )
+    design = next(a.menu() for a in window.menuBar().actions() if "&Design" in a.text())
     labels = [a.text().replace("&", "") for a in design.actions()]
     assert any("Band filter wizard" in label for label in labels)
     assert not any("Band preset" in label for label in labels)

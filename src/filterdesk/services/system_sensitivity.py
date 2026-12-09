@@ -158,9 +158,7 @@ def _row(
 ) -> SensitivityRow:
     isolation_delta = _delta(variant.isolation_db, baseline.isolation_db)
     insertion_delta = _delta(variant.insertion_db, baseline.insertion_db)
-    out_of_band_delta = _delta(
-        variant.out_of_band_db, baseline.out_of_band_db
-    )
+    out_of_band_delta = _delta(variant.out_of_band_db, baseline.out_of_band_db)
     if isolation_delta is not None:
         score = max(
             abs(isolation_delta),
@@ -214,18 +212,12 @@ def _perturb_circuit(circuit: Circuit, ref: str, factor: float) -> Circuit:
         elif isinstance(element, (IdealCapacitor, NonIdealCapacitor)):
             new_elements.append(replace(element, value_f=element.value_f * factor))
         elif isinstance(element, IdealResistor):
-            new_elements.append(
-                replace(element, value_ohm=element.value_ohm * factor)
-            )
+            new_elements.append(replace(element, value_ohm=element.value_ohm * factor))
         elif isinstance(element, (IdealSeriesLC, IdealParallelLC)):
             if suffix == ".L":
-                new_elements.append(
-                    replace(element, value_h=element.value_h * factor)
-                )
+                new_elements.append(replace(element, value_h=element.value_h * factor))
             elif suffix == ".C":
-                new_elements.append(
-                    replace(element, value_f=element.value_f * factor)
-                )
+                new_elements.append(replace(element, value_f=element.value_f * factor))
             else:
                 raise SystemSensitivityError(f"unsupported composite part: {ref}")
         elif isinstance(element, (IdealBruneLC, IdealDualBruneLC)):

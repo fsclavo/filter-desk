@@ -449,9 +449,7 @@ def build_parser() -> argparse.ArgumentParser:
         default=CoaxStubKind.OPEN_QUARTER.value,
         help="open_quarter (lambda/4) or short_half (lambda/2)",
     )
-    coax.add_argument(
-        "--loss", type=float, default=0.0, help="Cable loss in dB/m"
-    )
+    coax.add_argument("--loss", type=float, default=0.0, help="Cable loss in dB/m")
     coax.add_argument(
         "--cable",
         default=None,
@@ -810,9 +808,7 @@ def build_parser() -> argparse.ArgumentParser:
         "components",
         help="List/search the curated component catalog or an imported library",
     )
-    components.add_argument(
-        "--kind", choices=["capacitor", "inductor"], default=None
-    )
+    components.add_argument("--kind", choices=["capacitor", "inductor"], default=None)
     components.add_argument("--search", default="")
     components.add_argument("--library", type=Path, default=None)
     components.add_argument("--export", type=Path, default=None)
@@ -825,12 +821,8 @@ def build_parser() -> argparse.ArgumentParser:
     component_curve.add_argument(
         "--library", type=Path, required=True, help="Input component library"
     )
-    component_curve.add_argument(
-        "--part", required=True, help="MPN to update"
-    )
-    component_curve.add_argument(
-        "--curve", choices=["q", "esr"], required=True
-    )
+    component_curve.add_argument("--part", required=True, help="MPN to update")
+    component_curve.add_argument("--curve", choices=["q", "esr"], required=True)
     component_curve.add_argument(
         "--csv", type=Path, required=True, help="Two-column frequency,value CSV"
     )
@@ -856,9 +848,7 @@ def build_parser() -> argparse.ArgumentParser:
     component_compare.add_argument(
         "--part", required=True, help="MPN with a model curve"
     )
-    component_compare.add_argument(
-        "--curve", choices=["q", "esr"], required=True
-    )
+    component_compare.add_argument("--curve", choices=["q", "esr"], required=True)
     component_compare.add_argument(
         "--csv", type=Path, required=True, help="Measured two-column CSV"
     )
@@ -1423,6 +1413,7 @@ def build_parser() -> argparse.ArgumentParser:
     tune.add_argument("--json", action="store_true", help="Emit machine-readable JSON")
     return parser
 
+
 def _add_spec_args(p: argparse.ArgumentParser) -> None:
     p.add_argument(
         "--spec",
@@ -1485,6 +1476,7 @@ def _add_spec_args(p: argparse.ArgumentParser) -> None:
         help="Ladder topology id",
     )
 
+
 def _add_montecarlo_args(parser: argparse.ArgumentParser) -> None:
     parser.add_argument(
         "--montecarlo",
@@ -1501,6 +1493,7 @@ def _add_montecarlo_args(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--mc-seed", type=int, default=None)
     parser.add_argument("--mc-max-il", type=float, default=3.0)
     parser.add_argument("--mc-max-oob", type=float, default=-15.0)
+
 
 def _add_microstrip_substrate(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--substrate", default="FR4", help="Built-in substrate")

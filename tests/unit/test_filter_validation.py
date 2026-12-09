@@ -178,9 +178,7 @@ def test_classical_families_match_scipy(
     ap = 0.1 if family == Fam.CHEBYSHEV_TYPE_I else 0.5
     circuit = synthesize(_spec(family, order, response, ap=ap)).circuit
     analysis = _analyze(circuit, response)
-    ref = _ref_s21(
-        family, order, response, analysis.frequency_hz, ap=ap, as_db=40.0
-    )
+    ref = _ref_s21(family, order, response, analysis.frequency_hz, ap=ap, as_db=40.0)
     got, ref_mag = np.abs(analysis.s21), np.abs(ref)
     assert np.max(np.abs(got - ref_mag)) < 1e-3
     mask = ref_mag > 1e-4
@@ -198,9 +196,7 @@ def test_classical_families_match_scipy(
 def test_chebyshev2_matches_scipy(family: Fam, order: int, response: Resp) -> None:
     circuit = synthesize(_spec(family, order, response, as_db=40.0)).circuit
     analysis = _analyze(circuit, response, 600)
-    ref = _ref_s21(
-        family, order, response, analysis.frequency_hz, ap=0.5, as_db=40.0
-    )
+    ref = _ref_s21(family, order, response, analysis.frequency_hz, ap=0.5, as_db=40.0)
     got, ref_mag = np.abs(analysis.s21), np.abs(ref)
     # Absolute magnitude: deep nulls make raw dB differences misleading, while
     # the stopband-attenuation requirement is checked by the spec test below.
@@ -211,9 +207,7 @@ def test_chebyshev2_matches_scipy(family: Fam, order: int, response: Resp) -> No
     ("family", "order"),
     [(Fam.BUTTERWORTH, 5), (Fam.CHEBYSHEV_TYPE_I, 4), (Fam.CHEBYSHEV_TYPE_I, 5)],
 )
-@pytest.mark.parametrize(
-    "response", [Resp.HIGH_PASS, Resp.BAND_PASS, Resp.BAND_STOP]
-)
+@pytest.mark.parametrize("response", [Resp.HIGH_PASS, Resp.BAND_PASS, Resp.BAND_STOP])
 def test_transforms_match_own_lowpass(family: Fam, order: int, response: Resp) -> None:
     """LP→HP/BP/BS must be exact for the family's own prototype (even included)."""
     ap = 0.1 if family == Fam.CHEBYSHEV_TYPE_I else 0.5
@@ -383,9 +377,7 @@ def test_asymmetric_z_uses_exact_output_transformer() -> None:
     asym = synthesize(spec_asym).circuit
     # The ladder is designed for the source impedance; only the output
     # transformer changes, so element values are identical.
-    assert asym.output_transformer_ratio == pytest.approx(
-        math.sqrt(50.0 / 75.0)
-    )
+    assert asym.output_transformer_ratio == pytest.approx(math.sqrt(50.0 / 75.0))
     for a, b in zip(eq.elements, asym.elements, strict=True):
         assert type(a) is type(b)
         if hasattr(a, "value_h") and hasattr(b, "value_h"):

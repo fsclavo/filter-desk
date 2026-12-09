@@ -104,16 +104,12 @@ def test_distributed_dialog_shunt_uses_background_worker(
             meta={**design.meta, "realization": "shunt_stub_microstrip"},
         )
 
-    monkeypatch.setattr(
-        workers, "design_distributed_highpass_shunt", _fake_shunt
-    )
+    monkeypatch.setattr(workers, "design_distributed_highpass_shunt", _fake_shunt)
     app = QApplication.instance() or QApplication([])
     dialog = DistributedSynthesisDialog(_highpass_spec())  # type: ignore[arg-type]
     dialog._realization.setCurrentIndex(1)
     assert dialog.design() is None
-    assert not dialog._buttons.button(
-        QDialogButtonBox.StandardButton.Ok
-    ).isEnabled()
+    assert not dialog._buttons.button(QDialogButtonBox.StandardButton.Ok).isEnabled()
     dialog._compute_button.click()
     for _ in range(500):
         app.processEvents()
@@ -148,9 +144,7 @@ def test_distributed_dialog_shunt_explains_unsupported_order() -> None:
     assert "order 5" in dialog._preview.text()
     assert "4" in dialog._preview.text()
     assert not dialog._compute_button.isEnabled()
-    assert not dialog._buttons.button(
-        QDialogButtonBox.StandardButton.Ok
-    ).isEnabled()
+    assert not dialog._buttons.button(QDialogButtonBox.StandardButton.Ok).isEnabled()
     assert dialog._signals is None
     dialog._realization.setCurrentIndex(0)
     assert dialog._compute_button.isEnabled()
@@ -189,9 +183,7 @@ def test_distributed_dialog_shunt_order5_uses_exact_synthesis() -> None:
     dialog._realization.setCurrentIndex(1)
     assert "optimum-distributed" in dialog._preview.text()
     assert dialog._compute_button.isEnabled()
-    assert not dialog._buttons.button(
-        QDialogButtonBox.StandardButton.Ok
-    ).isEnabled()
+    assert not dialog._buttons.button(QDialogButtonBox.StandardButton.Ok).isEnabled()
     assert dialog._signals is None
     dialog._z_min.setText("50")
     dialog._compute_button.click()
@@ -209,9 +201,7 @@ def test_distributed_dialog_shunt_order5_uses_exact_synthesis() -> None:
     assert "Not practical" in dialog._practicality.text()
     assert "mm" in dialog._practicality.text()
     assert not dialog._busy
-    assert dialog._buttons.button(
-        QDialogButtonBox.StandardButton.Ok
-    ).isEnabled()
+    assert dialog._buttons.button(QDialogButtonBox.StandardButton.Ok).isEnabled()
     dialog.close()
 
 

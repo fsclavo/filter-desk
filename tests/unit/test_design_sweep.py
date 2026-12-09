@@ -63,9 +63,7 @@ def test_order_sweep_component_count_and_attenuation() -> None:
     rows = run_design_sweep(_config(_spec(), SweepAxis.ORDER, (3, 5, 7)))
     assert all(row.ok for row in rows)
     assert [row.n_components for row in rows] == [3, 5, 7]
-    attenuations = [
-        row.metrics.stopband_attenuation_db for row in rows if row.metrics
-    ]
+    attenuations = [row.metrics.stopband_attenuation_db for row in rows if row.metrics]
     assert attenuations == sorted(attenuations)
     assert all(row.metrics is not None for row in rows)
 
@@ -181,9 +179,7 @@ def test_cli_sweep(capsys: pytest.CaptureFixture[str]) -> None:
     assert "yes" in out
 
 
-def test_cli_sweep_json_and_csv(
-    capsys: pytest.CaptureFixture[str], tmp_path
-) -> None:
+def test_cli_sweep_json_and_csv(capsys: pytest.CaptureFixture[str], tmp_path) -> None:
     out = tmp_path / "sweep.csv"
     code = main(
         [

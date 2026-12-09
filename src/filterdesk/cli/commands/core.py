@@ -178,9 +178,7 @@ def run_analyze(args: argparse.Namespace) -> int:
         get_plot_backend().save_smith_chart(
             analysis,
             args.export_smith,
-            title=(
-                f"Smith — {spec.family.value} n={spec.order} {spec.response.value}"
-            ),
+            title=(f"Smith — {spec.family.value} n={spec.order} {spec.response.value}"),
         )
         print(f"Wrote {args.export_smith}", file=sys.stderr)
 
@@ -458,9 +456,7 @@ def run_estimate_order(args: argparse.Namespace) -> int:
         print(f"Ap:            {estimate.passband_attenuation_db:g} dB")
         print(f"As:            {estimate.stopband_attenuation_db:g} dB")
         print(f"Ωs ratio:      {estimate.omega_ratio:.6g}")
-        print(
-            f"Natural f:     {format_engineering(estimate.natural_freq_hz, 'Hz')}"
-        )
+        print(f"Natural f:     {format_engineering(estimate.natural_freq_hz, 'Hz')}")
         print(f"Notes:         {estimate.notes}")
     return 0
 
@@ -501,9 +497,7 @@ def run_distributed(args: argparse.Namespace) -> int:
                 "distributed synthesis supports low-pass and high-pass only"
             )
         dist_sweep = default_sweep_for_spec(spec)
-        dist_result = analyze_circuit(
-            dist_design.circuit, dist_sweep, backend="abcd"
-        )
+        dist_result = analyze_circuit(dist_design.circuit, dist_sweep, backend="abcd")
         if args.export_s2p is not None:
             write_touchstone_s2p(
                 dist_result,
@@ -534,9 +528,7 @@ def run_distributed(args: argparse.Namespace) -> int:
             "role": el.role.value,
             "type": el.element_type.value,
             "stub_kind": (
-                el.stub_kind.value
-                if isinstance(el, MicrostripStubElement)
-                else None
+                el.stub_kind.value if isinstance(el, MicrostripStubElement) else None
             ),
             "z0_ohm": el.z0_ohm,
             "width_mm": el.width_mm,
@@ -566,17 +558,10 @@ def run_distributed(args: argparse.Namespace) -> int:
         response_label = (
             "LP"
             if spec.response == FilterResponse.LOW_PASS
-            else (
-                "HP (all-shunt microstrip)"
-                if args.realization == "shunt"
-                else "HP"
-            )
+            else ("HP (all-shunt microstrip)" if args.realization == "shunt" else "HP")
         )
         if spec.response == FilterResponse.HIGH_PASS:
-            if (
-                dist_design.meta.get("realization")
-                == "optimum_distributed_highpass"
-            ):
+            if dist_design.meta.get("realization") == "optimum_distributed_highpass":
                 length_text = (
                     "optimum-distributed exact, "
                     f"theta={dist_design.electrical_length_deg:g} deg"
@@ -666,4 +651,3 @@ def run_bands(args: argparse.Namespace) -> int:
             f"(center {format_engineering(preset.center_hz, 'Hz', digits=4)})"
         )
     return 0
-

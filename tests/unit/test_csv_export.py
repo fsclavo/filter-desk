@@ -46,9 +46,7 @@ def _result() -> AnalysisResult:
 
 
 def _parse_csv(path: Path) -> tuple[list[str], list[list[str]]]:
-    lines = [
-        ln for ln in path.read_text(encoding="utf-8").splitlines() if ln.strip()
-    ]
+    lines = [ln for ln in path.read_text(encoding="utf-8").splitlines() if ln.strip()]
     rows = [ln for ln in lines if not ln.startswith("#")]
     header = rows[0].split(",")
     return header, [r.split(",") for r in rows[1:]]
@@ -143,9 +141,7 @@ def test_cli_to_csv(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     s2p = tmp_path / "in.s2p"
     write_touchstone_s2p(_result(), s2p)
     out = tmp_path / "out.csv"
-    code = main(
-        ["to-csv", str(s2p), str(out), "--columns", "frequency_hz,s21_db"]
-    )
+    code = main(["to-csv", str(s2p), str(out), "--columns", "frequency_hz,s21_db"])
     capsys.readouterr()
     assert code == 0
     header, rows = _parse_csv(out)

@@ -120,19 +120,11 @@ def test_q_curve_changes_inductor_loss() -> None:
         ElementRole.SERIES,
         q_curve=((1e6, 100.0), (10e6, 50.0)),
     )
-    circuit = Circuit(
-        [inductor], Port("P1", "in", 50.0), Port("P2", "out", 50.0)
-    )
+    circuit = Circuit([inductor], Port("P1", "in", 50.0), Port("P2", "out", 50.0))
     sweep = SweepConfig(f_start_hz=1e6, f_stop_hz=10e6, n_points=2)
     result = analyze_circuit(circuit, sweep)
-    z1 = (
-        2.0 * math.pi * 1e6 * 1e-6 / 100.0
-        + 1j * 2.0 * math.pi * 1e6 * 1e-6
-    )
-    z2 = (
-        2.0 * math.pi * 10e6 * 1e-6 / 50.0
-        + 1j * 2.0 * math.pi * 10e6 * 1e-6
-    )
+    z1 = 2.0 * math.pi * 1e6 * 1e-6 / 100.0 + 1j * 2.0 * math.pi * 1e6 * 1e-6
+    z2 = 2.0 * math.pi * 10e6 * 1e-6 / 50.0 + 1j * 2.0 * math.pi * 10e6 * 1e-6
     assert result.s21[0] == pytest.approx(100.0 / (100.0 + z1), rel=1e-6)
     assert result.s21[1] == pytest.approx(100.0 / (100.0 + z2), rel=1e-6)
     assert np.abs(result.s21[1]) < np.abs(result.s21[0])
@@ -193,21 +185,13 @@ def test_model_validation_rejects_bad_points_and_confidence() -> None:
     with pytest.raises(ValueError):
         ManufacturerModel(confidence="unknown")
     with pytest.raises(ValueError):
-        ManufacturerModel(
-            q_points=(ModelPoint(10e6, 50.0), ModelPoint(1e6, 100.0))
-        )
+        ManufacturerModel(q_points=(ModelPoint(10e6, 50.0), ModelPoint(1e6, 100.0)))
     with pytest.raises(ValueError):
-        ManufacturerModel(
-            q_points=(ModelPoint(1e6, 50.0), ModelPoint(1e6, 100.0))
-        )
+        ManufacturerModel(q_points=(ModelPoint(1e6, 50.0), ModelPoint(1e6, 100.0)))
     with pytest.raises(ValueError):
-        ManufacturerModel(
-            esr_points=(ModelPoint(10e6, 1.0), ModelPoint(1e6, 0.1))
-        )
+        ManufacturerModel(esr_points=(ModelPoint(10e6, 1.0), ModelPoint(1e6, 0.1)))
     with pytest.raises(ValueError):
-        ManufacturerModel(
-            esr_points=(ModelPoint(1e6, 0.1), ModelPoint(1e6, 1.0))
-        )
+        ManufacturerModel(esr_points=(ModelPoint(1e6, 0.1), ModelPoint(1e6, 1.0)))
 
 
 def test_model_point_validation() -> None:
@@ -237,9 +221,7 @@ def test_model_from_mapping_rejects_invalid_documents() -> None:
     with pytest.raises(ValueError):
         ManufacturerModel.from_mapping({"q_points": "not-a-list"})
     with pytest.raises(ValueError):
-        ManufacturerModel.from_mapping(
-            {"q_points": [[10e6, 50.0], [1e6, 100.0]]}
-        )
+        ManufacturerModel.from_mapping({"q_points": [[10e6, 50.0], [1e6, 100.0]]})
     with pytest.raises(ValueError):
         ManufacturerModel.from_mapping({"confidence": "made-up"})
 
@@ -270,25 +252,13 @@ def test_error_messages_and_vendor_confidence() -> None:
         ManufacturerModelError, match="model point frequency must be > 0"
     ):
         ModelPoint(0.0, 1.0)
-    with pytest.raises(
-        ManufacturerModelError, match="model point value must be >= 0"
-    ):
+    with pytest.raises(ManufacturerModelError, match="model point value must be >= 0"):
         ModelPoint(1e6, -1.0)
-    with pytest.raises(
-        ManufacturerModelError, match="must be sorted by frequency"
-    ):
-        ManufacturerModel(
-            q_points=(ModelPoint(10e6, 50.0), ModelPoint(1e6, 100.0))
-        )
-    with pytest.raises(
-        ManufacturerModelError, match="has duplicate frequencies"
-    ):
-        ManufacturerModel(
-            q_points=(ModelPoint(1e6, 50.0), ModelPoint(1e6, 100.0))
-        )
-    with pytest.raises(
-        ManufacturerModelError, match="unsupported model confidence"
-    ):
+    with pytest.raises(ManufacturerModelError, match="must be sorted by frequency"):
+        ManufacturerModel(q_points=(ModelPoint(10e6, 50.0), ModelPoint(1e6, 100.0)))
+    with pytest.raises(ManufacturerModelError, match="has duplicate frequencies"):
+        ManufacturerModel(q_points=(ModelPoint(1e6, 50.0), ModelPoint(1e6, 100.0)))
+    with pytest.raises(ManufacturerModelError, match="unsupported model confidence"):
         ManufacturerModel(confidence="unknown")
     with pytest.raises(ManufacturerModelError, match="invalid model point"):
         ManufacturerModel.from_mapping({"q_points": [["bad", 1]]})
@@ -305,17 +275,10 @@ def test_exact_error_messages_and_all_confidences() -> None:
 
     assert message(lambda: _interp_log(1e6, ())) == "no model points"
     assert (
-        message(lambda: ManufacturerModel.from_mapping([]))
-        == "model must be an object"
+        message(lambda: ManufacturerModel.from_mapping([])) == "model must be an object"
     )
-    assert (
-        message(lambda: ModelPoint(0.0, 1.0))
-        == "model point frequency must be > 0"
-    )
-    assert (
-        message(lambda: ModelPoint(1e6, -1.0))
-        == "model point value must be >= 0"
-    )
+    assert message(lambda: ModelPoint(0.0, 1.0)) == "model point frequency must be > 0"
+    assert message(lambda: ModelPoint(1e6, -1.0)) == "model point value must be >= 0"
     assert (
         message(
             lambda: ManufacturerModel(
@@ -348,9 +311,9 @@ def test_exact_error_messages_and_all_confidences() -> None:
         )
         == "esr_points has duplicate frequencies"
     )
-    assert message(
-        lambda: ManufacturerModel(confidence="unknown")
-    ).startswith("unsupported model confidence:")
+    assert message(lambda: ManufacturerModel(confidence="unknown")).startswith(
+        "unsupported model confidence:"
+    )
 
 
 def test_linear_zero_endpoint_with_nonunit_span() -> None:
@@ -361,31 +324,22 @@ def test_linear_zero_endpoint_with_nonunit_span() -> None:
 def test_interp_log_non_decade_span_zero_right_and_nan_fallback() -> None:
     points = (ModelPoint(1e6, 100.0), ModelPoint(100e6, 10.0))
     expected = 10.0 ** (
-        math.log10(100.0)
-        + 0.5 * (math.log10(10.0) - math.log10(100.0))
+        math.log10(100.0) + 0.5 * (math.log10(10.0) - math.log10(100.0))
     )
     assert _interp_log(10e6, points) == pytest.approx(expected)
 
     zero_right = (ModelPoint(1e6, 1.0), ModelPoint(10e6, 0.0))
-    assert _interp_log(3.1622776601683795e6, zero_right) == pytest.approx(
-        0.5
-    )
-
+    assert _interp_log(3.1622776601683795e6, zero_right) == pytest.approx(0.5)
 
 
 def test_read_curve_csv_header_comments_and_units(tmp_path: Path) -> None:
     path = tmp_path / "q_curve.csv"
     path.write_text(
-        "# measured with a VNA\n"
-        "frequency_hz,value\n"
-        "1M,100\n"
-        "10M,50\n",
+        "# measured with a VNA\nfrequency_hz,value\n1M,100\n10M,50\n",
         encoding="utf-8",
     )
     points = read_curve_csv(path)
-    assert [point.frequency_hz for point in points] == pytest.approx(
-        [1e6, 10e6]
-    )
+    assert [point.frequency_hz for point in points] == pytest.approx([1e6, 10e6])
     assert [point.value for point in points] == pytest.approx([100.0, 50.0])
 
     model = model_from_curve_csv(path, model_id="q-test", curve="q")
@@ -464,9 +418,7 @@ def test_read_curve_csv_recognizes_single_header_tokens(
         encoding="utf-8",
     )
     points = read_curve_csv(path)
-    assert [point.frequency_hz for point in points] == pytest.approx(
-        [1e6, 10e6]
-    )
+    assert [point.frequency_hz for point in points] == pytest.approx([1e6, 10e6])
     assert [point.value for point in points] == pytest.approx([100.0, 50.0])
 
 

@@ -60,7 +60,8 @@ packaged `--self-test` and package-acceptance jobs instead.
 ## Commands
 
 ```bash
-.venv/bin/ruff check src tests
+.venv/bin/ruff check src tests packaging
+.venv/bin/ruff format --check src tests packaging
 .venv/bin/mypy src
 .venv/bin/lint-imports
 QT_QPA_PLATFORM=offscreen .venv/bin/python -m pytest -q

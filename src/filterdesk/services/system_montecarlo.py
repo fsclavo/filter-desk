@@ -126,23 +126,17 @@ def analyze_system_montecarlo(
             insertion_values.append(snapshot.insertion_db)
         if snapshot.out_of_band_db is not None:
             oob_values.append(snapshot.out_of_band_db)
-        isolation_ok = (
-            isolation_target is None
-            or (
-                snapshot.isolation_db is not None
-                and snapshot.isolation_db >= isolation_target
-            )
+        isolation_ok = isolation_target is None or (
+            snapshot.isolation_db is not None
+            and snapshot.isolation_db >= isolation_target
         )
         insertion_ok = (
             snapshot.insertion_db is not None
             and snapshot.insertion_db <= config.max_insertion_loss_db
         )
-        oob_ok = (
-            oob_target is None
-            or (
-                snapshot.out_of_band_db is not None
-                and snapshot.out_of_band_db <= oob_target
-            )
+        oob_ok = oob_target is None or (
+            snapshot.out_of_band_db is not None
+            and snapshot.out_of_band_db <= oob_target
         )
         if not isolation_ok:
             isolation_failures += 1
@@ -252,9 +246,7 @@ def _max_optional(*values: float | None) -> float | None:
     return max(present) if present else None
 
 
-def _stat(
-    values: list[float], function: Callable[[np.ndarray], float]
-) -> float | None:
+def _stat(values: list[float], function: Callable[[np.ndarray], float]) -> float | None:
     if not values:
         return None
     return float(function(np.asarray(values, dtype=float)))

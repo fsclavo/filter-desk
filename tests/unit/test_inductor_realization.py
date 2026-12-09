@@ -79,9 +79,7 @@ def test_realize_from_toroid_design_preserves_model_fields() -> None:
 
 
 def test_realize_air_coil() -> None:
-    realization = realize_air_coil(
-        _ideal(), diameter_mm=10.0, awg=20
-    )
+    realization = realize_air_coil(_ideal(), diameter_mm=10.0, awg=20)
     element = realization.element
     assert element.winding is not None
     assert element.winding.kind == "air"
@@ -107,9 +105,7 @@ def test_apply_realization_replaces_element() -> None:
 def test_apply_realization_unknown_element() -> None:
     circuit = _circuit(_ideal())
     realization = realize_air_coil(_ideal(), diameter_mm=10.0, awg=20)
-    unknown = replace(
-        realization, element=replace(realization.element, id="L9")
-    )
+    unknown = replace(realization, element=replace(realization.element, id="L9"))
     with pytest.raises(InductorRealizationError):
         apply_realization(circuit, unknown)
 

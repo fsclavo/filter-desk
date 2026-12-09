@@ -35,9 +35,7 @@ def test_q_model_comparison_metrics_and_extrapolation() -> None:
         ModelPoint(3.1622776601683795e6, 70.0),
         ModelPoint(20e6, 40.0),
     )
-    comparison = compare_model_curve(
-        _model(), measured, curve="q", part_mpn="TEST-1"
-    )
+    comparison = compare_model_curve(_model(), measured, curve="q", part_mpn="TEST-1")
     assert len(comparison.points) == 3
     assert comparison.overlap_points == 2
     assert comparison.extrapolated_points == 1
@@ -48,20 +46,14 @@ def test_q_model_comparison_metrics_and_extrapolation() -> None:
     assert comparison.points[0].relative_error_pct == pytest.approx(
         10.0 / 110.0 * 100.0
     )
-    assert comparison.points[1].predicted == pytest.approx(
-        math.sqrt(100.0 * 50.0)
-    )
+    assert comparison.points[1].predicted == pytest.approx(math.sqrt(100.0 * 50.0))
     assert comparison.points[2].predicted == pytest.approx(50.0)
     assert comparison.points[2].extrapolated
     expected_rms = math.sqrt((10.0**2 + (math.sqrt(5000.0) - 70.0) ** 2) / 2)
     assert comparison.rms_error == pytest.approx(expected_rms)
     assert comparison.max_abs_error == pytest.approx(10.0)
     assert comparison.mean_abs_relative_error_pct == pytest.approx(
-        (
-            10.0 / 110.0 * 100.0
-            + (math.sqrt(5000.0) - 70.0) / 70.0 * 100.0
-        )
-        / 2
+        (10.0 / 110.0 * 100.0 + (math.sqrt(5000.0) - 70.0) / 70.0 * 100.0) / 2
     )
     assert "TEST-1 Q model vs measurement" in comparison.summary()
     assert "2 in model range" in comparison.summary()
@@ -80,9 +72,7 @@ def test_esr_model_comparison() -> None:
     assert comparison.extrapolated_points == 0
     assert comparison.points[0].predicted == pytest.approx(0.1)
     assert comparison.points[1].predicted == pytest.approx(1.0)
-    assert comparison.rms_error == pytest.approx(
-        math.sqrt((0.02**2 + 0.2**2) / 2)
-    )
+    assert comparison.rms_error == pytest.approx(math.sqrt((0.02**2 + 0.2**2) / 2))
     assert comparison.max_abs_error == pytest.approx(0.2)
     assert comparison.mean_abs_relative_error_pct == pytest.approx(
         ((0.02 / 0.12 * 100.0) + (0.2 / 0.8 * 100.0)) / 2
@@ -91,9 +81,7 @@ def test_esr_model_comparison() -> None:
 
 
 def test_comparison_with_no_overlap_has_no_metrics() -> None:
-    comparison = compare_model_curve(
-        _model(), (ModelPoint(20e6, 40.0),), curve="q"
-    )
+    comparison = compare_model_curve(_model(), (ModelPoint(20e6, 40.0),), curve="q")
     assert comparison.overlap_points == 0
     assert comparison.extrapolated_points == 1
     assert comparison.rms_error is None
@@ -113,7 +101,6 @@ def test_comparison_rejects_invalid_requests() -> None:
         )
     with pytest.raises(ModelComparisonError, match="no points"):
         compare_model_curve(_model(), (), curve="q")
-
 
 
 def test_cli_component_compare(

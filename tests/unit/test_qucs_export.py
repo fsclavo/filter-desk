@@ -29,9 +29,7 @@ from filterdesk.io.spice import SpiceExportError
 from filterdesk.synthesis import synthesize
 
 _WIRE = re.compile(r"^\s*<(-?\d+) (-?\d+) (-?\d+) (-?\d+) \"\"", re.MULTILINE)
-_COMP = re.compile(
-    r'<(L|C) (\S+) 1 (-?\d+) (-?\d+) -?\d+ -?\d+ 0 (\d) "([^"]+)"'
-)
+_COMP = re.compile(r'<(L|C) (\S+) 1 (-?\d+) (-?\d+) -?\d+ -?\d+ 0 (\d) "([^"]+)"')
 
 
 def _components(text: str) -> dict[str, tuple[int, int, int, str]]:
@@ -68,12 +66,10 @@ def test_qucs_structure() -> None:
     assert text.startswith("<Qucs Schematic 0.0.19>")
     assert "<Components>" in text and "</Components>" in text
     assert "<Wires>" in text and "</Wires>" in text
-    assert '<Pac P1 ' in text and '<Pac P2 ' in text
+    assert "<Pac P1 " in text and "<Pac P2 " in text
     assert "<.SP SP1 " in text
     # Each shunt element adds a GND, plus one reference ground per Pac source.
-    n_shunt = sum(
-        1 for el in circuit.elements if el.role == ElementRole.SHUNT
-    )
+    n_shunt = sum(1 for el in circuit.elements if el.role == ElementRole.SHUNT)
     assert text.count("<GND ") == n_shunt + 2
 
 

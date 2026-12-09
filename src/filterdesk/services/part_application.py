@@ -133,16 +133,10 @@ def _apply_part(
             ()
             if part.model is None
             else tuple(
-                (point.frequency_hz, point.value)
-                for point in part.model.q_points
+                (point.frequency_hz, point.value) for point in part.model.q_points
             )
         )
-        if (
-            dcr is not None
-            or part.srf_hz is not None
-            or q_ref is not None
-            or q_curve
-        ):
+        if dcr is not None or part.srf_hz is not None or q_ref is not None or q_curve:
             updated = set_element_parasitics(
                 updated,
                 element_id,
@@ -157,8 +151,7 @@ def _apply_part(
             ()
             if part.model is None
             else tuple(
-                (point.frequency_hz, point.value)
-                for point in part.model.esr_points
+                (point.frequency_hz, point.value) for point in part.model.esr_points
             )
         )
         if part.esr_ohm is not None or part.esl_h is not None or esr_curve:

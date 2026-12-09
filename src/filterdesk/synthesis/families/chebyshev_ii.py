@@ -18,9 +18,7 @@ def synthesize_chebyshev_ii_prototype(
     if stopband_attenuation_db <= 0.0:
         raise ValueError("stopband_attenuation_db must be > 0")
     z, p, k = signal.cheb2ap(order, stopband_attenuation_db)
-    arms = extract_cauer_arms_from_zpk(
-        z, p, float(k), reflection_zeros_at_origin=True
-    )
+    arms = extract_cauer_arms_from_zpk(z, p, float(k), reflection_zeros_at_origin=True)
     return Prototype(
         family=ApproximationFamily.CHEBYSHEV_TYPE_II,
         order=order,

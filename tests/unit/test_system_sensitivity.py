@@ -80,9 +80,7 @@ def test_triplexer_sensitivity_handles_composite_parts() -> None:
     assert report.rows[0].out_of_band_delta_db is not None
 
 
-def test_cli_multiplexer_sensitivity_json(
-    tmp_path: Path, capsys
-) -> None:
+def test_cli_multiplexer_sensitivity_json(tmp_path: Path, capsys) -> None:
     code = main(
         [
             "multiplexer",

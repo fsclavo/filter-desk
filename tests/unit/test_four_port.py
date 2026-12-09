@@ -117,8 +117,6 @@ def test_cli_mixed_mode_json(tmp_path, capsys: pytest.CaptureFixture[str]) -> No
     assert payload["metrics"]["worst"]["worst_cmrr_db"] == pytest.approx(300.0)
 
 
-
-
 def test_mixed_mode_csv_and_json_export() -> None:
     from filterdesk.io.mixed_mode_export import mixed_mode_csv, mixed_mode_json
 
@@ -130,9 +128,7 @@ def test_mixed_mode_csv_and_json_export() -> None:
     assert ",0.000000" in csv_text
 
     metrics = four_port_metrics(_thru_pairs(), [100e6])
-    payload = json.loads(
-        mixed_mode_json(report, source="device.s4p", metrics=metrics)
-    )
+    payload = json.loads(mixed_mode_json(report, source="device.s4p", metrics=metrics))
     assert payload["n_ports"] == 4
     assert payload["metrics"]["worst"]["worst_cmrr_db"] == pytest.approx(300.0)
     assert payload["n_points"] == 1

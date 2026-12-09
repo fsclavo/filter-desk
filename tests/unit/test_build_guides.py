@@ -59,12 +59,10 @@ def test_guide_for_spec_maps_common_ham_bands() -> None:
         is GUIDE_80M_BPF
     )
     assert (
-        guide_for_spec(band_preset_spec(find_band("6 m"), BandKind.LPF))
-        is GUIDE_6M_LPF
+        guide_for_spec(band_preset_spec(find_band("6 m"), BandKind.LPF)) is GUIDE_6M_LPF
     )
     assert (
-        guide_for_spec(band_preset_spec(find_band("2 m"), BandKind.LPF))
-        is GUIDE_2M_LPF
+        guide_for_spec(band_preset_spec(find_band("2 m"), BandKind.LPF)) is GUIDE_2M_LPF
     )
     assert (
         guide_for_spec(band_preset_spec(find_band("70 cm"), BandKind.LPF))
@@ -75,13 +73,9 @@ def test_guide_for_spec_maps_common_ham_bands() -> None:
         is GUIDE_10M_BPF
     )
     assert (
-        guide_for_spec(band_preset_spec(find_band("6 m"), BandKind.BPF))
-        is GUIDE_6M_BPF
+        guide_for_spec(band_preset_spec(find_band("6 m"), BandKind.BPF)) is GUIDE_6M_BPF
     )
-    assert (
-        guide_for_spec(band_preset_spec(find_band("30 m"), BandKind.LPF))
-        is None
-    )
+    assert guide_for_spec(band_preset_spec(find_band("30 m"), BandKind.LPF)) is None
 
 
 def test_build_sheet_includes_guide_note(tmp_path: Path) -> None:
@@ -101,12 +95,7 @@ def test_build_sheet_includes_guide_note(tmp_path: Path) -> None:
 
 def test_build_guide_note_is_optional() -> None:
     assert build_guide_note(None) is None
-    assert (
-        build_guide_note(
-            band_preset_spec(find_band("30 m"), BandKind.LPF)
-        )
-        is None
-    )
+    assert build_guide_note(band_preset_spec(find_band("30 m"), BandKind.LPF)) is None
 
 
 def test_diplexer_guide_note_matches_2m() -> None:

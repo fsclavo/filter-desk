@@ -55,9 +55,7 @@ def validate_spec(spec: FilterSpec) -> None:
         if spec.cutoff_hz <= 0.0:
             raise SpecValidationError("cutoff_hz must be > 0 for LP/HP")
         if spec.f_center_hz is not None or spec.bandwidth_hz is not None:
-            raise SpecValidationError(
-                "f_center_hz / bandwidth_hz apply only to BP/BS"
-            )
+            raise SpecValidationError("f_center_hz / bandwidth_hz apply only to BP/BS")
     elif spec.response in (FilterResponse.BAND_PASS, FilterResponse.BAND_STOP):
         if spec.f_center_hz is None or spec.f_center_hz <= 0.0:
             raise SpecValidationError("f_center_hz must be > 0 for BP/BS")
@@ -87,17 +85,13 @@ def validate_spec(spec: FilterSpec) -> None:
                 "chebyshev_type_i must not set stopband_attenuation_db"
             )
     elif spec.family == ApproximationFamily.CHEBYSHEV_TYPE_II:
-        if (
-            spec.stopband_attenuation_db is None
-            or spec.stopband_attenuation_db <= 0.0
-        ):
+        if spec.stopband_attenuation_db is None or spec.stopband_attenuation_db <= 0.0:
             raise SpecValidationError(
                 "chebyshev_type_ii requires stopband_attenuation_db > 0"
             )
         if spec.cutoff_definition != CutoffDefinition.STOPBAND_EDGE:
             raise SpecValidationError(
-                "chebyshev_type_ii requires cutoff_definition=stopband_edge "
-                "(ADR-013)"
+                "chebyshev_type_ii requires cutoff_definition=stopband_edge (ADR-013)"
             )
         if spec.passband_ripple_db is not None:
             raise SpecValidationError(
@@ -106,13 +100,8 @@ def validate_spec(spec: FilterSpec) -> None:
     elif spec.family == ApproximationFamily.ELLIPTIC:
         if spec.passband_ripple_db is None or spec.passband_ripple_db <= 0.0:
             raise SpecValidationError("elliptic requires passband_ripple_db > 0")
-        if (
-            spec.stopband_attenuation_db is None
-            or spec.stopband_attenuation_db <= 0.0
-        ):
-            raise SpecValidationError(
-                "elliptic requires stopband_attenuation_db > 0"
-            )
+        if spec.stopband_attenuation_db is None or spec.stopband_attenuation_db <= 0.0:
+            raise SpecValidationError("elliptic requires stopband_attenuation_db > 0")
         if spec.stopband_attenuation_db <= spec.passband_ripple_db:
             raise SpecValidationError(
                 "elliptic requires stopband_attenuation_db > passband_ripple_db"
@@ -145,13 +134,9 @@ def validate_spec(spec: FilterSpec) -> None:
             raise SpecValidationError("legendre requires order >= 2")
         if spec.family == ApproximationFamily.BESSEL and not (1 <= spec.order <= 10):
             raise SpecValidationError("bessel supports order 1..10")
-        if spec.family == ApproximationFamily.GAUSSIAN and not (
-            1 <= spec.order <= 10
-        ):
+        if spec.family == ApproximationFamily.GAUSSIAN and not (1 <= spec.order <= 10):
             raise SpecValidationError("gaussian supports order 1..10")
-        if spec.family == ApproximationFamily.LEGENDRE and not (
-            2 <= spec.order <= 9
-        ):
+        if spec.family == ApproximationFamily.LEGENDRE and not (2 <= spec.order <= 9):
             raise SpecValidationError("legendre supports order 2..9")
     elif spec.family == ApproximationFamily.CONSTANT_K:
         if spec.cutoff_definition != CutoffDefinition.HALF_POWER_3DB:

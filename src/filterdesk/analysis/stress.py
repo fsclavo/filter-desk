@@ -389,19 +389,13 @@ def compute_stress_sweep(
     if not frequencies:
         raise StressError("stress sweep needs at least one positive frequency")
     reports = [
-        compute_stress(
-            circuit, power_w=power_w, frequency_hz=frequency, z0_ohm=z0_ohm
-        )
+        compute_stress(circuit, power_w=power_w, frequency_hz=frequency, z0_ohm=z0_ohm)
         for frequency in frequencies
     ]
     entries: list[ElementStress] = []
     for index, first in enumerate(reports[0].entries):
-        voltage_report = max(
-            reports, key=lambda report: report.entries[index].v_peak_v
-        )
-        current_report = max(
-            reports, key=lambda report: report.entries[index].i_peak_a
-        )
+        voltage_report = max(reports, key=lambda report: report.entries[index].v_peak_v)
+        current_report = max(reports, key=lambda report: report.entries[index].i_peak_a)
         entries.append(
             ElementStress(
                 ref=first.ref,
@@ -416,9 +410,7 @@ def compute_stress_sweep(
     start = min(frequencies)
     stop = max(frequencies)
     reference = (
-        reference_hz
-        if reference_hz is not None
-        else frequencies[len(frequencies) // 2]
+        reference_hz if reference_hz is not None else frequencies[len(frequencies) // 2]
     )
     return StressReport(
         power_w=power_w,

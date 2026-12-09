@@ -33,25 +33,11 @@ def test_registry_has_expected_levels() -> None:
     assert confidence_for("thermal").level is ConfidenceLevel.ESTIMATED
     assert confidence_for("distributed").level is ConfidenceLevel.EXPERIMENTAL
     assert confidence_for("cavity").level is ConfidenceLevel.CROSS_CHECKED
-    assert (
-        confidence_for("cavity_physical").level is ConfidenceLevel.ESTIMATED
-    )
-    assert (
-        confidence_for("cavity_calibration").level
-        is ConfidenceLevel.ESTIMATED
-    )
-    assert (
-        confidence_for("four_port_asymmetry").level
-        is ConfidenceLevel.CROSS_CHECKED
-    )
-    assert (
-        confidence_for("distributed_hp").level
-        is ConfidenceLevel.EXPERIMENTAL
-    )
-    assert (
-        confidence_for("distributed_hp_shunt").level
-        is ConfidenceLevel.EXPERIMENTAL
-    )
+    assert confidence_for("cavity_physical").level is ConfidenceLevel.ESTIMATED
+    assert confidence_for("cavity_calibration").level is ConfidenceLevel.ESTIMATED
+    assert confidence_for("four_port_asymmetry").level is ConfidenceLevel.CROSS_CHECKED
+    assert confidence_for("distributed_hp").level is ConfidenceLevel.EXPERIMENTAL
+    assert confidence_for("distributed_hp_shunt").level is ConfidenceLevel.EXPERIMENTAL
     with pytest.raises(KeyError):
         confidence_for("nope")
 

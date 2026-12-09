@@ -41,6 +41,8 @@ jobs:
         run: uv sync --frozen
       - name: Ruff
         run: uv run --frozen ruff check src tests packaging
+      - name: Ruff format
+        run: uv run --frozen ruff format --check src tests packaging
       - name: Mypy
         run: uv run --frozen mypy
       - name: Import-linter

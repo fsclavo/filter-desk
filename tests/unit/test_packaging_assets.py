@@ -44,17 +44,13 @@ def test_appimage_assets() -> None:
     for name in ("logo-64.png", "logo-256.png", "logo-512.png", "logo.svg"):
         assert (ROOT / "assets" / name).stat().st_size > 0
     assert (
-        ROOT / "packaging" / "linux"
-        / "io.github.fsclavo.filterdesk.appdata.xml"
+        ROOT / "packaging" / "linux" / "io.github.fsclavo.filterdesk.appdata.xml"
     ).is_file()
 
 
 def test_desktop_entry_uses_app_id_icon_and_wm_class() -> None:
     text = (
-        ROOT
-        / "packaging"
-        / "appimage"
-        / "io.github.fsclavo.filterdesk.desktop"
+        ROOT / "packaging" / "appimage" / "io.github.fsclavo.filterdesk.desktop"
     ).read_text(encoding="utf-8")
     assert "Icon=io.github.fsclavo.filterdesk" in text
     assert "StartupWMClass=FilterDesk" in text
@@ -73,12 +69,7 @@ def test_deb_installs_app_id_icon_and_refreshes_caches() -> None:
 
 
 def test_appstream_metadata_matches_desktop_and_version() -> None:
-    path = (
-        ROOT
-        / "packaging"
-        / "linux"
-        / "io.github.fsclavo.filterdesk.appdata.xml"
-    )
+    path = ROOT / "packaging" / "linux" / "io.github.fsclavo.filterdesk.appdata.xml"
     root = ET.parse(path).getroot()
     assert root.tag == "component"
     assert root.get("type") == "desktop-application"
@@ -105,5 +96,5 @@ def test_deb_build_script_cleans_stale_packages() -> None:
         encoding="utf-8"
     )
     assert "CLEAN_OLD_DEBS" in script
-    assert 'FilterDesk-*-${ARCH}.deb' in script
+    assert "FilterDesk-*-${ARCH}.deb" in script
     assert "-delete" in script

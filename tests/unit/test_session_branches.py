@@ -238,8 +238,7 @@ def test_session_limits_and_markers() -> None:
         session.set_markers([*markers, Marker("extra", 1e6)])
 
     limits = [
-        LimitRegion(f"l{i}", "s21_db", 1e6, 2e6, y_max=0.0)
-        for i in range(MAX_LIMITS)
+        LimitRegion(f"l{i}", "s21_db", 1e6, 2e6, y_max=0.0) for i in range(MAX_LIMITS)
     ]
     session.set_limits(limits)
     assert len(session.limits) == MAX_LIMITS

@@ -57,9 +57,7 @@ class BandFilterRequest:
         if self.passband_ripple_db <= 0.0:
             raise BandFilterDesignError("passband ripple must be > 0")
         if self.max_insertion_loss_db < self.passband_ripple_db:
-            raise BandFilterDesignError(
-                "max insertion loss must be >= passband ripple"
-            )
+            raise BandFilterDesignError("max insertion loss must be >= passband ripple")
         if self.min_stopband_attenuation_db <= 0.0:
             raise BandFilterDesignError("stopband attenuation must be > 0")
         if not 0.0 <= self.stopband_guard < 1.0:
@@ -72,13 +70,9 @@ class BandFilterRequest:
             if pass_edge <= 0.0 or stop_edge <= 0.0:
                 raise BandFilterDesignError("pass/stop edges must be > 0")
             if self.kind is BandKind.LPF and stop_edge <= pass_edge:
-                raise BandFilterDesignError(
-                    "LPF stop edge must be above the pass edge"
-                )
+                raise BandFilterDesignError("LPF stop edge must be above the pass edge")
             if self.kind is BandKind.HPF and stop_edge >= pass_edge:
-                raise BandFilterDesignError(
-                    "HPF stop edge must be below the pass edge"
-                )
+                raise BandFilterDesignError("HPF stop edge must be below the pass edge")
 
     @property
     def pass_edge(self) -> float:

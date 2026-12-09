@@ -71,9 +71,7 @@ def _notes_for_toroid(
             f"(B/Bsat = {design.saturation_ratio:.2f})"
         )
     elif design.saturation_ratio is not None:
-        notes.append(
-            f"B/Bsat = {design.saturation_ratio:.2f} at {current_a:g} A"
-        )
+        notes.append(f"B/Bsat = {design.saturation_ratio:.2f} at {current_a:g} A")
     return notes
 
 
@@ -142,9 +140,7 @@ def realize_toroid(
     current_a: float = 0.0,
 ) -> InductorRealization:
     """Design a toroid for the element's inductance and apply it."""
-    design = design_toroid(
-        core, inductance_h=element.value_h, current_a=current_a
-    )
+    design = design_toroid(core, inductance_h=element.value_h, current_a=current_a)
     return realize_from_toroid_design(element, design, current_a=current_a)
 
 
@@ -210,9 +206,7 @@ def realize_air_coil(
     return realize_from_air_design(element, design)
 
 
-def apply_realization(
-    circuit: Circuit, realization: InductorRealization
-) -> Circuit:
+def apply_realization(circuit: Circuit, realization: InductorRealization) -> Circuit:
     """Return a copy of ``circuit`` with the realized inductor installed."""
     target = realization.element.id
     replaced = False

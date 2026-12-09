@@ -89,10 +89,7 @@ def test_spec_panel_response_repopulates_topologies() -> None:
         panel._response.findData(FilterResponse.BAND_PASS.value)
     )
     assert panel._topology.count() == 2
-    assert (
-        panel._topology.itemData(0)
-        == TopologyId.LADDER_BP_SERIES_RES_INPUT.value
-    )
+    assert panel._topology.itemData(0) == TopologyId.LADDER_BP_SERIES_RES_INPUT.value
     assert panel._cutoff.isHidden()
     assert not panel._f_center.isHidden()
     panel.close()

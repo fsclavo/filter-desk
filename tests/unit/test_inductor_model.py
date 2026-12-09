@@ -64,9 +64,7 @@ def test_q_sets_reference_resistance() -> None:
 
 
 def test_skin_model_raises_resistance_with_frequency() -> None:
-    el = _inductor(
-        q_ref=50.0, q_frequency_hz=10e6, loss_model="dc_skin"
-    )
+    el = _inductor(q_ref=50.0, q_frequency_hz=10e6, loss_model="dc_skin")
     f_ref = 10e6
     r_ref = element_impedance_ohm(el, f_ref).real
     r_up = element_impedance_ohm(el, 4.0 * f_ref).real
@@ -140,9 +138,7 @@ def test_project_roundtrip_preserves_model() -> None:
 def test_nonidealize_circuit_accepts_real_model() -> None:
     port_in, port_out = _ports()
     circuit = Circuit(
-        elements=[
-            IdealInductor("L1", 1e-6, "in", "out", ElementRole.SERIES)
-        ],
+        elements=[IdealInductor("L1", 1e-6, "in", "out", ElementRole.SERIES)],
         port_in=port_in,
         port_out=port_out,
     )
@@ -173,9 +169,7 @@ def test_set_element_parasitics_preserves_extended_fields() -> None:
         saturation_current_a=3.0,
         winding=winding,
     )
-    updated = set_element_parasitics(
-        _circuit(el), "L1", series_resistance_ohm=0.3
-    )
+    updated = set_element_parasitics(_circuit(el), "L1", series_resistance_ohm=0.3)
     result = updated.elements[0]
     assert isinstance(result, NonIdealInductor)
     assert result.series_resistance_ohm == pytest.approx(0.3)
@@ -186,9 +180,7 @@ def test_set_element_parasitics_preserves_extended_fields() -> None:
 
 
 def test_build_sheet_includes_winding() -> None:
-    winding = WindingSpec(
-        kind="toroid", core="T50-2", turns=12, wire_awg=26
-    )
+    winding = WindingSpec(kind="toroid", core="T50-2", turns=12, wire_awg=26)
     el = _inductor(series_resistance_ohm=0.2, winding=winding)
     row = build_sheet_rows(_circuit(el))[0]
     assert row.core == "T50-2"

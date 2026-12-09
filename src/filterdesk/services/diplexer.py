@@ -194,9 +194,7 @@ def make_bandpass_spec(
         stopband = stopband if family == ApproximationFamily.ELLIPTIC else None
     elif family == ApproximationFamily.CHEBYSHEV_TYPE_II:
         if stopband is None:
-            raise DiplexerError(
-                "chebyshev_type_ii requires stopband_attenuation_db"
-            )
+            raise DiplexerError("chebyshev_type_ii requires stopband_attenuation_db")
         ripple = None
     else:
         ripple = None
@@ -254,9 +252,7 @@ def _branch_spec(
         stopband = stopband if family == ApproximationFamily.ELLIPTIC else None
     elif family == ApproximationFamily.CHEBYSHEV_TYPE_II:
         if stopband is None:
-            raise DiplexerError(
-                "chebyshev_type_ii requires stopband_attenuation_db"
-            )
+            raise DiplexerError("chebyshev_type_ii requires stopband_attenuation_db")
         ripple = None
     else:
         ripple = None
@@ -350,12 +346,8 @@ def _analyze_branches(
     try:
         low_synthesis = synthesize(low_spec)
         high_synthesis = synthesize(high_spec)
-        low_analysis = analyze_circuit(
-            low_synthesis.circuit, sweep, backend=backend
-        )
-        high_analysis = analyze_circuit(
-            high_synthesis.circuit, sweep, backend=backend
-        )
+        low_analysis = analyze_circuit(low_synthesis.circuit, sweep, backend=backend)
+        high_analysis = analyze_circuit(high_synthesis.circuit, sweep, backend=backend)
     except (SpecValidationError, ValueError) as exc:
         raise DiplexerError(str(exc)) from exc
     low_network = SParameters.from_analysis(low_analysis)
@@ -370,9 +362,7 @@ def _analyze_branches(
     )
 
 
-def evaluate_diplexer(
-    network: SParameters, config: DiplexerConfig
-) -> DiplexerMetrics:
+def evaluate_diplexer(network: SParameters, config: DiplexerConfig) -> DiplexerMetrics:
     """Compute passband insertion loss, rejection, return loss and crossover."""
     if network.n_ports != 3:
         raise DiplexerError("diplexer evaluation needs a 3-port network")
@@ -416,9 +406,7 @@ def evaluate_band_diplexer(
     network: SParameters, config: BandDiplexerConfig
 ) -> DiplexerMetrics:
     low_spec, high_spec = band_diplexer_specs(config)
-    return evaluate_diplexer_bands(
-        network, band_edges(low_spec), band_edges(high_spec)
-    )
+    return evaluate_diplexer_bands(network, band_edges(low_spec), band_edges(high_spec))
 
 
 def _db(values: np.ndarray) -> NDArray[np.float64]:

@@ -367,8 +367,7 @@ def run_transformer(args: argparse.Namespace) -> int:
                 else [
                     {
                         "frequency_hz": float(freq),
-                        "sdd21_db": 20.0
-                        * math.log10(max(abs(complex(s21)), 1e-15)),
+                        "sdd21_db": 20.0 * math.log10(max(abs(complex(s21)), 1e-15)),
                         "scc": abs(complex(scc)),
                     }
                     for freq, s21, scc in zip(
@@ -504,9 +503,7 @@ def run_air_coil(args: argparse.Namespace) -> int:
             wire_diameter_mm=wire_mm,
             enamel_build_mm=enamel_mm,
             inductance_h=(
-                parse_si(str(args.inductance))
-                if args.inductance is not None
-                else None
+                parse_si(str(args.inductance)) if args.inductance is not None else None
             ),
             turns=args.turns,
         )
@@ -606,10 +603,7 @@ def run_coax_stub(args: argparse.Namespace) -> int:
         f"Coax {coax_design.kind.value} notch at "
         f"{format_engineering(coax_design.frequency_hz, 'Hz')}"
     )
-    print(
-        f"  Z0 = {coax_design.z0_ohm:g} Ohm, vf = "
-        f"{coax_design.velocity_factor:g}"
-    )
+    print(f"  Z0 = {coax_design.z0_ohm:g} Ohm, vf = {coax_design.velocity_factor:g}")
     print(
         f"  Length = {coax_design.length_m * 1000.0:.2f} mm "
         f"({coax_design.electrical_length_deg:g} deg), "
@@ -660,9 +654,7 @@ def run_toroid(args: argparse.Namespace) -> int:
         toroid = design_toroid(
             core,
             inductance_h=(
-                parse_si(str(args.inductance))
-                if args.inductance is not None
-                else None
+                parse_si(str(args.inductance)) if args.inductance is not None else None
             ),
             turns=args.turns,
             current_a=float(args.current),
@@ -708,9 +700,7 @@ def run_toroid(args: argparse.Namespace) -> int:
         )
         return 0
 
-    print(
-        f"{core.name}  ({core.kind}, mix {core.material}, AL={core.al_nh:g} nH/N^2)"
-    )
+    print(f"{core.name}  ({core.kind}, mix {core.material}, AL={core.al_nh:g} nH/N^2)")
     if toroid.target_inductance_h is not None:
         print(
             "  Target L = "
@@ -767,12 +757,7 @@ def run_attenuator(args: argparse.Namespace) -> int:
             f"{design.z0_ohm:g} Ohm:"
         )
         print(
-            f"  series R = "
-            f"{format_engineering(design.r_series_ohm, 'Ohm', digits=4)}"
+            f"  series R = {format_engineering(design.r_series_ohm, 'Ohm', digits=4)}"
         )
-        print(
-            f"  shunt  R = "
-            f"{format_engineering(design.r_shunt_ohm, 'Ohm', digits=4)}"
-        )
+        print(f"  shunt  R = {format_engineering(design.r_shunt_ohm, 'Ohm', digits=4)}")
     return 0
-

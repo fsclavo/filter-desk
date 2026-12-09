@@ -188,9 +188,7 @@ def _pi_arms(
                 continue
             xs = xs1 + xs2
             if xs == 0.0:
-                degenerate.append(
-                    [(ElementRole.SHUNT, xp1), (ElementRole.SHUNT, xp2)]
-                )
+                degenerate.append([(ElementRole.SHUNT, xp1), (ElementRole.SHUNT, xp2)])
             else:
                 genuine.append(
                     [

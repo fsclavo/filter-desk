@@ -224,8 +224,7 @@ def estimate_minimum_order(
         res_f_pass, res_f_stop = pass_low, stop_low
     else:
         raise OrderEstimateError(
-            "order estimation supports low-pass, high-pass, band-pass, "
-            "and band-stop"
+            "order estimation supports low-pass, high-pass, band-pass, and band-stop"
         )
 
     if family == ApproximationFamily.BUTTERWORTH:
@@ -257,8 +256,7 @@ def estimate_minimum_order(
             f_3db = f_pass_hz * omega_pass
         wn = 2.0 * math.pi * f_3db
         notes = (
-            f"{family.value}: numeric prototype search, -3 dB normalization "
-            "(ADR-012)"
+            f"{family.value}: numeric prototype search, -3 dB normalization (ADR-012)"
         )
 
     order = int(n)

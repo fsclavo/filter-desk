@@ -76,9 +76,7 @@ class _FakeSerial:
 
     @staticmethod
     def _frequencies(points: int) -> bytes:
-        return "\r\n".join(str(7_000_000 + i) for i in range(points)).encode(
-            "ascii"
-        )
+        return "\r\n".join(str(7_000_000 + i) for i in range(points)).encode("ascii")
 
 
 class _ShortSweepSerial(_FakeSerial):
@@ -110,18 +108,14 @@ class _CommandFailureSerial(_FakeSerial):
 
 
 def test_available_ports_empty(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(
-        "filterdesk.services.nanovna.list_ports.comports", lambda: []
-    )
+    monkeypatch.setattr("filterdesk.services.nanovna.list_ports.comports", lambda: [])
     assert available_ports() == []
 
 
 def test_read_classic_sweep(monkeypatch: pytest.MonkeyPatch) -> None:
     _FakeSerial.instances.clear()
     monkeypatch.setattr("filterdesk.services.nanovna.serial.Serial", _FakeSerial)
-    sweep = read_nanovna_sweep(
-        "COM1", start_hz=7e6, stop_hz=7.3e6, points=11
-    )
+    sweep = read_nanovna_sweep("COM1", start_hz=7e6, stop_hz=7.3e6, points=11)
     assert sweep.method == "sweep"
     assert sweep.data.n_ports == 2
     assert sweep.data.n_points == 11
@@ -135,12 +129,8 @@ def test_read_classic_sweep(monkeypatch: pytest.MonkeyPatch) -> None:
 def test_scan_fallback_when_classic_returns_wrong_length(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    monkeypatch.setattr(
-        "filterdesk.services.nanovna.serial.Serial", _ShortSweepSerial
-    )
-    sweep = read_nanovna_sweep(
-        "COM1", start_hz=7e6, stop_hz=7.3e6, points=11
-    )
+    monkeypatch.setattr("filterdesk.services.nanovna.serial.Serial", _ShortSweepSerial)
+    sweep = read_nanovna_sweep("COM1", start_hz=7e6, stop_hz=7.3e6, points=11)
     assert sweep.method == "scan"
     assert sweep.data.n_points == 11
 
@@ -164,12 +154,8 @@ def test_available_ports_prefers_likely_adapters(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     entries = [
-        SimpleNamespace(
-            device="COM9", description="Generic UART", hwid="VID:PID=0001"
-        ),
-        SimpleNamespace(
-            device="COM1", description="NanoVNA-H", hwid="VID:PID=0483"
-        ),
+        SimpleNamespace(device="COM9", description="Generic UART", hwid="VID:PID=0001"),
+        SimpleNamespace(device="COM1", description="NanoVNA-H", hwid="VID:PID=0483"),
     ]
     monkeypatch.setattr(
         "filterdesk.services.nanovna.list_ports.comports", lambda: entries
@@ -219,9 +205,7 @@ def test_close_ignores_serial_errors(monkeypatch: pytest.MonkeyPatch) -> None:
         def close(self) -> None:
             raise serial.SerialException("close failed")
 
-    monkeypatch.setattr(
-        "filterdesk.services.nanovna.serial.Serial", _BadCloseSerial
-    )
+    monkeypatch.setattr("filterdesk.services.nanovna.serial.Serial", _BadCloseSerial)
     with _NanoVnaSerial("COM1", 115200, 0.5) as client:
         assert client is not None
 
@@ -237,12 +221,8 @@ def test_command_failure_is_reported(monkeypatch: pytest.MonkeyPatch) -> None:
 def test_scan_fallback_failure_reports_both_errors(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    monkeypatch.setattr(
-        "filterdesk.services.nanovna.serial.Serial", _ShortScanSerial
-    )
-    with pytest.raises(
-        NanoVnaError, match="classic sweep returned.*scan returned"
-    ):
+    monkeypatch.setattr("filterdesk.services.nanovna.serial.Serial", _ShortScanSerial)
+    with pytest.raises(NanoVnaError, match="classic sweep returned.*scan returned"):
         read_nanovna_sweep("COM1", start_hz=7e6, stop_hz=7.3e6, points=11)
 
 

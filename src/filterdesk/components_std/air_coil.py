@@ -105,9 +105,7 @@ def awg_for_diameter_mm(diameter_mm: float) -> int:
     """Nearest standard AWG (8–40) for a bare wire diameter in millimetres."""
     if diameter_mm <= 0.0:
         raise AirCoilError("wire diameter must be > 0")
-    return min(
-        range(8, 41), key=lambda awg: abs(awg_diameter_mm(awg) - diameter_mm)
-    )
+    return min(range(8, 41), key=lambda awg: abs(awg_diameter_mm(awg) - diameter_mm))
 
 
 def air_coil_inductance_h(
@@ -130,9 +128,7 @@ def air_coil_inductance_h(
     pitch_in = (wire_diameter_mm + enamel_build_mm) / _MM_PER_INCH
     radius = diameter_in / 2.0
     length = turns * pitch_in
-    return 1e-6 * (radius * radius * turns * turns) / (
-        9.0 * radius + 10.0 * length
-    )
+    return 1e-6 * (radius * radius * turns * turns) / (9.0 * radius + 10.0 * length)
 
 
 @dataclass(frozen=True, slots=True)

@@ -72,9 +72,7 @@ def render_system_report_html(
     """Render a self-contained, printable HTML report."""
     report = system_report(design)
     heading = html_mod.escape(title or f"System report — {report.title}")
-    timestamp = (generated_at or datetime.now(UTC)).strftime(
-        "%Y-%m-%d %H:%M UTC"
-    )
+    timestamp = (generated_at or datetime.now(UTC)).strftime("%Y-%m-%d %H:%M UTC")
     magnitude = base64.b64encode(render_magnitude_png(design)).decode("ascii")
     summary_rows = "".join(
         f"<tr><th>{html_mod.escape(key)}</th><td>{html_mod.escape(value)}</td></tr>"
@@ -91,9 +89,7 @@ def render_system_report_html(
             f'alt="{html_mod.escape(label)} schematic">'
         )
     all_notes = list(report.notes) + list(notes)
-    notes_html = "".join(
-        f"<li>{html_mod.escape(note)}</li>" for note in all_notes
-    )
+    notes_html = "".join(f"<li>{html_mod.escape(note)}</li>" for note in all_notes)
     return "\n".join(
         [
             "<!DOCTYPE html>",

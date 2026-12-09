@@ -21,9 +21,7 @@ from filterdesk.analysis.types import AnalysisResult
 def _result() -> AnalysisResult:
     frequency = np.array([1e6, 2e6, 4e6], dtype=float)
     s11 = np.array([0.5 + 0j, 0.0 + 0j, 2.0 + 0j])
-    s21 = np.array(
-        [10.0 ** (-3.0 / 20.0), 1.0 + 0j, 10.0 ** (-40.0 / 20.0)]
-    )
+    s21 = np.array([10.0 ** (-3.0 / 20.0), 1.0 + 0j, 10.0 ** (-40.0 / 20.0)])
     s22 = np.array([0.25 + 0j, 0.5 + 0j, 0.75 + 0j])
     z = np.full(frequency.shape, 50.0 + 0j)
     return AnalysisResult(
@@ -73,9 +71,7 @@ def test_vswr_selects_port_and_clamps_high_gamma() -> None:
 def test_phase_helpers_use_degrees_and_radians() -> None:
     values = np.array([1j, -1.0 + 0j, -1j])
     np.testing.assert_allclose(phase_deg(values), [90.0, 180.0, -90.0])
-    np.testing.assert_allclose(
-        phase_rad(values), [np.pi / 2.0, np.pi, -np.pi / 2.0]
-    )
+    np.testing.assert_allclose(phase_rad(values), [np.pi / 2.0, np.pi, -np.pi / 2.0])
 
 
 def test_group_delay_of_linear_phase_on_nonuniform_grid() -> None:

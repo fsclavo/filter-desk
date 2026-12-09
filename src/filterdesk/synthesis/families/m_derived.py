@@ -46,7 +46,5 @@ def synthesize_m_derived_prototype(order: int, m: float) -> Prototype:
         order=order,
         arms=tuple(arms),
         m_parameter=m,
-        notes=(
-            f"image-parameter m-derived m={m:g}; omega_inf'={w_inf:.6g}; Z0'=1"
-        ),
+        notes=(f"image-parameter m-derived m={m:g}; omega_inf'={w_inf:.6g}; Z0'=1"),
     )

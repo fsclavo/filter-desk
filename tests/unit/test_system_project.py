@@ -92,9 +92,9 @@ def test_round_trip_all_kinds(tmp_path: Path) -> None:
         assert write_system_project(project, path) == path
         loaded = read_system_project(path)
         assert loaded == project
-        assert system_project_from_mapping(
-            system_project_to_mapping(project)
-        ) == project
+        assert (
+            system_project_from_mapping(system_project_to_mapping(project)) == project
+        )
 
 
 def test_project_rejects_invalid_format_and_kind(tmp_path: Path) -> None:

@@ -15,9 +15,7 @@ from filterdesk.components_std import (
 
 
 def test_quarter_wave_open_stub_at_2m() -> None:
-    design = design_coax_stub(
-        50.0, 146e6, 0.66, kind=CoaxStubKind.OPEN_QUARTER
-    )
+    design = design_coax_stub(50.0, 146e6, 0.66, kind=CoaxStubKind.OPEN_QUARTER)
     wavelength = 0.66 * 299_792_458.0 / 146e6
     assert design.length_m == pytest.approx(wavelength / 4.0)
     assert design.electrical_length_deg == 90.0
@@ -25,9 +23,7 @@ def test_quarter_wave_open_stub_at_2m() -> None:
 
 
 def test_half_wave_shorted_stub_at_70cm() -> None:
-    design = design_coax_stub(
-        50.0, 435e6, 0.66, kind=CoaxStubKind.SHORT_HALF
-    )
+    design = design_coax_stub(50.0, 435e6, 0.66, kind=CoaxStubKind.SHORT_HALF)
     wavelength = 0.66 * 299_792_458.0 / 435e6
     assert design.length_m == pytest.approx(wavelength / 2.0)
     assert design.electrical_length_deg == 180.0

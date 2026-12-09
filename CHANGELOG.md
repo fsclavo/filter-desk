@@ -3,6 +3,13 @@
 All notable changes to FilterDesk. The project follows a `0.x` versioning
 scheme while the public CLI/GUI stabilizes.
 
+## Unreleased
+
+### Changed
+
+- Applied a `ruff format` baseline across `src/`, `tests/` and `packaging/`,
+  and added `ruff format --check` to CI so formatting stays consistent.
+
 ## v0.90.1 — 2026-12-09
 
 Patch release fixing the application icon association on

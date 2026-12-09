@@ -63,9 +63,7 @@ def test_diplexer_validation_and_family_rules() -> None:
     with pytest.raises(DiplexerError, match="cutoff"):
         _config(low_cutoff_hz=0.0)
     with pytest.raises(DiplexerError, match="stopband"):
-        design_diplexer(
-            _config(family=ApproximationFamily.CHEBYSHEV_TYPE_II), _sweep()
-        )
+        design_diplexer(_config(family=ApproximationFamily.CHEBYSHEV_TYPE_II), _sweep())
 
 
 def test_diplexer_supports_chebyshev_ii() -> None:

@@ -248,9 +248,7 @@ def read_nanovna_sweep(
             if "scan" not in help_text:
                 raise NanoVnaError("; ".join(errors)) from exc
             try:
-                frequencies, s11, s21 = _read_scan_mask(
-                    client, start, stop, points
-                )
+                frequencies, s11, s21 = _read_scan_mask(client, start, stop, points)
                 method = "scan"
             except NanoVnaError as scan_exc:
                 errors.append(str(scan_exc))

@@ -339,9 +339,7 @@ def realize_ladder(spec: FilterSpec, prototype: Prototype) -> Circuit:
     # at the output with an ideal transformer. This is exact for equal-R
     # prototypes (versus the old geometric-mean approximation).
     z0 = spec.z_source_ohm
-    ladder_load = z0 * (
-        1.0 if prototype.arms is not None else prototype.load_ratio
-    )
+    ladder_load = z0 * (1.0 if prototype.arms is not None else prototype.load_ratio)
     transformer_ratio = (
         1.0
         if abs(ladder_load - spec.z_load_ohm)
@@ -439,9 +437,7 @@ def realize_ladder(spec: FilterSpec, prototype: Prototype) -> Circuit:
                 )
 
     out_node = nodes_path[-1] if num_series > 0 else current_node
-    return _circuit(
-        spec, elements, out_node, z0, is_resonator, transformer_ratio
-    )
+    return _circuit(spec, elements, out_node, z0, is_resonator, transformer_ratio)
 
 
 def _realize_from_arms(
@@ -507,9 +503,7 @@ def _realize_from_arms(
         )
 
     out_node = nodes_path[-1] if num_series > 0 else current_node
-    return _circuit(
-        spec, elements, out_node, z0, is_resonator, transformer_ratio
-    )
+    return _circuit(spec, elements, out_node, z0, is_resonator, transformer_ratio)
 
 
 def _circuit(

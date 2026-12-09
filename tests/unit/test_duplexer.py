@@ -57,9 +57,7 @@ def test_duplexer_searches_order_for_isolation() -> None:
 
 
 def test_duplexer_reports_missed_target() -> None:
-    design = design_duplexer(
-        _config(order=3, min_isolation_db=200.0), _sweep()
-    )
+    design = design_duplexer(_config(order=3, min_isolation_db=200.0), _sweep())
     assert design.selected_order == 3
     assert not design.metrics.meets_target
     assert design.metrics.worst_isolation_db is not None
@@ -69,13 +67,9 @@ def test_duplexer_reports_missed_target() -> None:
 
 def test_duplexer_validation() -> None:
     with pytest.raises(DuplexerError, match="overlap"):
-        design_duplexer(
-            _config(rx_center_hz=145.5e6, rx_bandwidth_hz=2e6), _sweep()
-        )
+        design_duplexer(_config(rx_center_hz=145.5e6, rx_bandwidth_hz=2e6), _sweep())
     with pytest.raises(DuplexerError, match="sweep"):
-        design_duplexer(
-            _config(), SweepConfig(144e6, 146e6, 101, SweepSpacing.LINEAR)
-        )
+        design_duplexer(_config(), SweepConfig(144e6, 146e6, 101, SweepSpacing.LINEAR))
     with pytest.raises(DuplexerError, match="max_order"):
         _config(min_order=7, max_order=3)
 

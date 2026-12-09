@@ -133,9 +133,9 @@ def test_monotonic_families_lp_meet_spec() -> None:
             topology_id=TopologyId.LADDER_LP_SERIES_L_INPUT,
         )
         analysis = analyze_circuit(synthesize(spec).circuit, sweep)
-        at_stop = float(np.abs(analysis.s21)[
-            int(np.argmin(np.abs(analysis.frequency_hz - 1e9)))
-        ])
+        at_stop = float(
+            np.abs(analysis.s21)[int(np.argmin(np.abs(analysis.frequency_hz - 1e9)))]
+        )
         assert 20.0 * np.log10(at_stop) <= -40.0
 
 

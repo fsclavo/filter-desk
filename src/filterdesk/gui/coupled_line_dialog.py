@@ -167,8 +167,7 @@ class CoupledLineDialog(QDialog):
 
     def _on_family_changed(self) -> None:
         chebyshev = (
-            self._family.currentData()
-            == ApproximationFamily.CHEBYSHEV_TYPE_I.value
+            self._family.currentData() == ApproximationFamily.CHEBYSHEV_TYPE_I.value
         )
         self._ripple.setEnabled(chebyshev)
         self._run_design()
@@ -289,19 +288,13 @@ class CoupledLineDialog(QDialog):
             QMessageBox.critical(self, tr("Export Gerber"), str(exc))
             return
         if not report.ok:
-            QMessageBox.critical(
-                self, tr("DRC failed"), report.summary()
-            )
+            QMessageBox.critical(self, tr("DRC failed"), report.summary())
             return
-        directory = QFileDialog.getExistingDirectory(
-            self, tr("Export Gerber"), ""
-        )
+        directory = QFileDialog.getExistingDirectory(self, tr("Export Gerber"), "")
         if not directory:
             return
         try:
-            paths = write_layout_gerber(
-                layout, directory, stem="filterdesk_coupled"
-            )
+            paths = write_layout_gerber(layout, directory, stem="filterdesk_coupled")
         except OSError as exc:
             QMessageBox.critical(self, tr("Export failed"), str(exc))
             return

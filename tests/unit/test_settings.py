@@ -41,9 +41,7 @@ def test_in_memory_list_from_scalar() -> None:
 
 
 def test_qsettings_store_roundtrip(tmp_path: Path) -> None:
-    settings = QSettings(
-        str(tmp_path / "settings.ini"), QSettings.Format.IniFormat
-    )
+    settings = QSettings(str(tmp_path / "settings.ini"), QSettings.Format.IniFormat)
     store = QSettingsStore(settings)
     store.set_str("s", "hola")
     store.set_int("i", 42)

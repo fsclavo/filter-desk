@@ -78,11 +78,7 @@ def _section_lengths(design: CoupledLineBpfDesign) -> tuple[float, ...]:
                 "section geometry is missing; design with a substrate first"
             )
         eeff = (section.eeff_even + section.eeff_odd) / 2.0
-        lengths.append(
-            _C0
-            / (4.0 * design.config.center_hz * math.sqrt(eeff))
-            * 1000.0
-        )
+        lengths.append(_C0 / (4.0 * design.config.center_hz * math.sqrt(eeff)) * 1000.0)
     return tuple(lengths)
 
 
@@ -175,19 +171,13 @@ def _hairpin_layout(
         x_right = x_left + width + gap
         net = f"R{index + 1}"
         traces.append(
-            LayoutTrace(
-                x_left, 0.0, x_left, arm, width, f"R{index + 1}a", net=net
-            )
+            LayoutTrace(x_left, 0.0, x_left, arm, width, f"R{index + 1}a", net=net)
         )
         traces.append(
-            LayoutTrace(
-                x_right, 0.0, x_right, arm, width, f"R{index + 1}b", net=net
-            )
+            LayoutTrace(x_right, 0.0, x_right, arm, width, f"R{index + 1}b", net=net)
         )
         traces.append(
-            LayoutTrace(
-                x_left, arm, x_right, arm, width, f"R{index + 1}bend", net=net
-            )
+            LayoutTrace(x_left, arm, x_right, arm, width, f"R{index + 1}bend", net=net)
         )
     return CoupledLayout(
         mode=LayoutMode.HAIRPIN,

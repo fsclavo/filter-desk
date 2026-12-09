@@ -296,8 +296,7 @@ _ES.update(
             "El modo mixto requiere un archivo de 4 puertos (se obtuvo {ports})."
         ),
         "4-port, {points} points, {fmin}–{fmax}; Zd={zd} Ω, Zc={zc} Ω{suffix}": (
-            "4 puertos, {points} puntos, {fmin}–{fmax}; "
-            "Zd={zd} Ω, Zc={zc} Ω{suffix}"
+            "4 puertos, {points} puntos, {fmin}–{fmax}; Zd={zd} Ω, Zc={zc} Ω{suffix}"
         ),
         "Mixed-mode S (dB)": "S en modo mixto (dB)",
         "Asymmetry": "Asimetría",
@@ -409,9 +408,7 @@ _ES.update(
         "Realization": "Realización",
         "Stepped impedance (microstrip)": "Impedancia escalonada (microstrip)",
         "Series stubs (ideal TEM)": "Stubs en serie (TEM ideal)",
-        "All-shunt microstrip (order 3 or 5)": (
-            "Microstrip todo-shunt (orden 3 o 5)"
-        ),
+        "All-shunt microstrip (order 3 or 5)": ("Microstrip todo-shunt (orden 3 o 5)"),
         "All-shunt microstrip supports order 3 (numerical fit) or "
         "order 5 (exact optimum-distributed, Chebyshev-I 0.1 dB); "
         "current order: {order}.": (
@@ -419,8 +416,7 @@ _ES.update(
             "orden 5 (optimum-distributed exacto, Chebyshev-I 0.1 dB); "
             "orden actual: {order}."
         ),
-        "Order-5 all-shunt microstrip requires Chebyshev-I "
-        "with 0.1 dB ripple.": (
+        "Order-5 all-shunt microstrip requires Chebyshev-I with 0.1 dB ripple.": (
             "La microstrip todo-shunt de orden 5 requiere Chebyshev-I "
             "con 0.1 dB de rizado."
         ),
@@ -441,17 +437,13 @@ _ES.update(
             "optimum-distributed (cinco stubs, respuesta conmutada de "
             "orden 9)."
         ),
-        "Please wait for the fit to finish.": (
-            "Espera a que termine el ajuste."
-        ),
+        "Please wait for the fit to finish.": ("Espera a que termine el ajuste."),
         "Minimum Z0 (Ohm)": "Z0 mínima (Ohm)",
         "Maximum Z0 (Ohm)": "Z0 máxima (Ohm)",
         "Practicality": "Practicidad",
         "Practical for home fabrication": "Apto para fabricación casera",
         "Buildable with care": "Fabricable con cuidado",
-        "Not practical for home fabrication": (
-            "Poco práctico para fabricación casera"
-        ),
+        "Not practical for home fabrication": ("Poco práctico para fabricación casera"),
         "Not evaluated.": "No evaluado.",
         "{level}: estimated board {length:.0f} × {width:.0f} mm, "
         "{vias} via(s), min trace {min_width:.2f} mm.": (
@@ -639,12 +631,8 @@ _ES.update(
         "   | meas ΔS21 {ds21:+.2f} ΔS11 {ds11:+.2f}": (
             "   | med ΔS21 {ds21:+.2f} ΔS11 {ds11:+.2f}"
         ),
-        "   | meas Δ∠S21 {dphase:+.1f}°": (
-            "   | med Δ∠S21 {dphase:+.1f}°"
-        ),
-        "   | meas ΔVSWR {dvswr:+.3f}": (
-            "   | med ΔVSWR {dvswr:+.3f}"
-        ),
+        "   | meas Δ∠S21 {dphase:+.1f}°": ("   | med Δ∠S21 {dphase:+.1f}°"),
+        "   | meas ΔVSWR {dvswr:+.3f}": ("   | med ΔVSWR {dvswr:+.3f}"),
         "   | markers: ": "   | marcadores: ",
         "  Dashed = {label} overlay.": "  Discontinuo = superposición {label}.",
         "  Grey band = Monte-Carlo envelope (hover for min…max).": (
@@ -669,8 +657,7 @@ _ES.update(
             "Los límites activos se dibujan como bandas y guían "
             "Diseño → Optimizar a límites…"
         ),
-        "Move the mouse over a plot to read values; "
-        "drag marker lines to move them.": (
+        "Move the mouse over a plot to read values; drag marker lines to move them.": (
             "Mueva el ratón sobre un gráfico para leer valores; "
             "arrastre las líneas de marcador para moverlas."
         ),
@@ -954,9 +941,7 @@ _ES.update(
             "un gap de sintonía o una longitud, no ambos."
         ),
         "Physical estimate ready.": "Estimación física lista.",
-        "Export cavity physical estimate": (
-            "Exportar estimación física de cavidad"
-        ),
+        "Export cavity physical estimate": ("Exportar estimación física de cavidad"),
         "Wave": "Onda",
         "Inner diameter (mm)": "Diámetro interior (mm)",
         "Outer diameter (mm)": "Diámetro exterior (mm)",
@@ -1123,21 +1108,15 @@ _ES.update(
         "Derive center/cutoff and bandwidth from the analyzed response.": (
             "Derivar centro/corte y ancho de banda de la respuesta analizada."
         ),
-        "Design an L/Pi/T matching network.": (
-            "Diseñar una red de adaptación L/Pi/T."
-        ),
+        "Design an L/Pi/T matching network.": ("Diseñar una red de adaptación L/Pi/T."),
         "Design and insert a T/Pi resistive attenuator.": (
             "Diseñar e insertar un atenuador resistivo T/Pi."
         ),
         "Design transformers, baluns, ununs and chokes.": (
             "Diseñar transformadores, baluns, ununs y choques."
         ),
-        "Docks and overlay visibility.": (
-            "Paneles y visibilidad de superposiciones."
-        ),
-        "Theme, font size and language.": (
-            "Tema, tamaño de fuente e idioma."
-        ),
+        "Docks and overlay visibility.": ("Paneles y visibilidad de superposiciones."),
+        "Theme, font size and language.": ("Tema, tamaño de fuente e idioma."),
         "Documentation, model confidence and About.": (
             "Documentación, confianza de modelos y Acerca de."
         ),
@@ -1150,16 +1129,14 @@ _ES.update(
             "Exportar la lista de materiales y la hoja de construcción."
         ),
         "Filter response: low-pass, high-pass, band-pass or band-stop.": (
-            "Respuesta del filtro: paso bajo, paso alto, paso banda o "
-            "rechazo de banda."
+            "Respuesta del filtro: paso bajo, paso alto, paso banda o rechazo de banda."
         ),
         "Geometric center frequency of a band-pass or band-stop filter.": (
             "Frecuencia central geométrica de un filtro de paso banda o "
             "rechazo de banda."
         ),
         "Group delay from the slope of S21 phase (-dφ/dω).": (
-            "Retardo de grupo a partir de la pendiente de la fase de S21 "
-            "(-dφ/dω)."
+            "Retardo de grupo a partir de la pendiente de la fase de S21 (-dφ/dω)."
         ),
         "Import an .s4p and inspect mixed-mode S data.": (
             "Importar un .s4p e inspeccionar datos S en modo mixto."
@@ -1186,17 +1163,14 @@ _ES.update(
             "Impedancia de carga/referencia en el puerto 2."
         ),
         "M-derived prototype parameter controlling the section shape.": (
-            "Parámetro del prototipo derivado m que controla la forma de la "
-            "sección."
+            "Parámetro del prototipo derivado m que controla la forma de la sección."
         ),
-        "Maximum passband ripple for Chebyshev-I, elliptic and related "
-        "families.": (
+        "Maximum passband ripple for Chebyshev-I, elliptic and related families.": (
             "Rizado máximo de banda de paso para Chebyshev-I, elíptica y "
             "familias relacionadas."
         ),
         "Microstrip line, stub and quarter-wave calculators.": (
-            "Calculadoras de línea microstrip, stub y transformador de "
-            "cuarto de onda."
+            "Calculadoras de línea microstrip, stub y transformador de cuarto de onda."
         ),
         "Minimum stopband attenuation target used for order estimation "
         "and compliance checks.": (
@@ -1208,9 +1182,7 @@ _ES.update(
             "Número de elementos reactivos en la escalera. Un orden mayor da "
             "más rechazo pero más componentes."
         ),
-        "Open a saved FilterDesk project.": (
-            "Abrir un proyecto FilterDesk guardado."
-        ),
+        "Open a saved FilterDesk project.": ("Abrir un proyecto FilterDesk guardado."),
         "Open the user manual in a browser.": (
             "Abrir el manual de usuario en el navegador."
         ),
@@ -1229,8 +1201,7 @@ _ES.update(
             "Archivos de proyecto, importaciones y exportaciones."
         ),
         "Quick presets or guided band-filter design by requirements.": (
-            "Presets rápidos o diseño guiado de filtros de banda por "
-            "requisitos."
+            "Presets rápidos o diseño guiado de filtros de banda por requisitos."
         ),
         "Rank components by sensitivity and tuning direction.": (
             "Clasificar componentes por sensibilidad y dirección de ajuste."
@@ -1248,13 +1219,9 @@ _ES.update(
         "Run a Monte-Carlo tolerance analysis.": (
             "Ejecutar un análisis de tolerancias Monte-Carlo."
         ),
-        "S21 and S11 phase versus frequency.": (
-            "Fase de S21 y S11 versus frecuencia."
-        ),
+        "S21 and S11 phase versus frequency.": ("Fase de S21 y S11 versus frecuencia."),
         "Save the current project.": "Guardar el proyecto actual.",
-        "Save the project under a new name.": (
-            "Guardar el proyecto con otro nombre."
-        ),
+        "Save the project under a new name.": ("Guardar el proyecto con otro nombre."),
         "Scale the filter response in frequency.": (
             "Escalar la respuesta del filtro en frecuencia."
         ),
@@ -1576,17 +1543,11 @@ _ES.update(
         "RX out S31 (dB)": "Salida RX S31 (dB)",
         "Export TX .s2p…": "Exportar .s2p TX…",
         "Export RX .s2p…": "Exportar .s2p RX…",
-        "TX branch: {tx} components; RX branch: {rx} components; "
-        "order {order}.": (
-            "Rama TX: {tx} componentes; rama RX: {rx} componentes; "
-            "orden {order}."
+        "TX branch: {tx} components; RX branch: {rx} components; order {order}.": (
+            "Rama TX: {tx} componentes; rama RX: {rx} componentes; orden {order}."
         ),
-        "Diplexer / multiplexer designer": (
-            "Diseñador de diplexer / multiplexer"
-        ),
-        "&Diplexer / multiplexer designer…": (
-            "&Diseñador de diplexer / multiplexer…"
-        ),
+        "Diplexer / multiplexer designer": ("Diseñador de diplexer / multiplexer"),
+        "&Diplexer / multiplexer designer…": ("&Diseñador de diplexer / multiplexer…"),
         "Design a diplexer, TX/RX duplexer or triplexer.": (
             "Diseñar un diplexer, duplexer TX/RX o triplexer."
         ),

@@ -117,9 +117,7 @@ def _normalize_family(spec: FilterSpec, family: ApproximationFamily) -> FilterSp
             stop_att = ripple * 10.0
         m_parameter = None
     elif family == ApproximationFamily.M_DERIVED:
-        m_parameter = (
-            m_parameter if m_parameter and 0.0 < m_parameter < 1.0 else 0.6
-        )
+        m_parameter = m_parameter if m_parameter and 0.0 < m_parameter < 1.0 else 0.6
         ripple = None
         stop_att = None
     else:
@@ -136,9 +134,7 @@ def _normalize_family(spec: FilterSpec, family: ApproximationFamily) -> FilterSp
     )
 
 
-def _apply_axis(
-    spec: FilterSpec, axis: SweepAxis, value: float | str
-) -> FilterSpec:
+def _apply_axis(spec: FilterSpec, axis: SweepAxis, value: float | str) -> FilterSpec:
     if axis == SweepAxis.ORDER:
         return replace(spec, order=int(value))
     if axis == SweepAxis.FAMILY:
@@ -180,9 +176,7 @@ def run_design_sweep(
             validate_spec(spec)
             synth = synthesize(spec)
             analysis = analyze_circuit(synth.circuit, sweep)
-            metrics = band_metrics(
-                analysis, passband=passband, stopband=stopband
-            )
+            metrics = band_metrics(analysis, passband=passband, stopband=stopband)
         except ValueError as exc:
             rows.append(
                 DesignSweepRow(

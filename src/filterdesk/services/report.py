@@ -108,8 +108,7 @@ def _multiplexer_report(design: MultiplexerDesign) -> SystemReport:
             "Ports",
             "1 = common, "
             + ", ".join(
-                f"{index + 2} = {band.label}"
-                for index, band in enumerate(design.bands)
+                f"{index + 2} = {band.label}" for index, band in enumerate(design.bands)
             ),
         ),
         ("Order", str(design.config.order)),
@@ -131,8 +130,7 @@ def _multiplexer_report(design: MultiplexerDesign) -> SystemReport:
         second = metrics.bands[index + 1].label.capitalize()
         summary.append((f"{first}/{second} crossover", _freq(crossover)))
     ports = "1 = common, " + ", ".join(
-        f"{index + 2} = {band.label}"
-        for index, band in enumerate(design.bands)
+        f"{index + 2} = {band.label}" for index, band in enumerate(design.bands)
     )
     return SystemReport(
         title=f"{len(design.bands)}-band BPF multiplexer",
@@ -155,10 +153,7 @@ def _common_notes(ports: str) -> tuple[str, ...]:
 
 
 def _band(band: tuple[float, float]) -> str:
-    return (
-        f"{format_engineering(band[0], 'Hz')}–"
-        f"{format_engineering(band[1], 'Hz')}"
-    )
+    return f"{format_engineering(band[0], 'Hz')}–{format_engineering(band[1], 'Hz')}"
 
 
 def _freq(value: float | None) -> str:

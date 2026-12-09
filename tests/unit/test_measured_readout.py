@@ -108,9 +108,7 @@ def test_compact_measured_readout_bits() -> None:
     assert "Δ∠S21" in panel._compact_measured_bits(2, 100e6, **kwargs)
     assert "ΔVSWR" in panel._compact_measured_bits(3, 100e6, **kwargs)
     assert panel._compact_measured_bits(1, 100e6, **kwargs) == ""
-    assert panel._compact_measured_bits(
-        0, 80e6, **kwargs
-    ) == tr("   | meas: —")
+    assert panel._compact_measured_bits(0, 80e6, **kwargs) == tr("   | meas: —")
     panel.set_measured_visible(False)
     assert panel._compact_measured_bits(0, 100e6, **kwargs) == ""
     panel.close()

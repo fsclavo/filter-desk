@@ -101,9 +101,7 @@ def _butter_band(response: FilterResponse) -> FilterSpec:
     )
 
 
-def _synthetic_analysis(
-    frequency_hz: np.ndarray, s21_db: np.ndarray
-) -> AnalysisResult:
+def _synthetic_analysis(frequency_hz: np.ndarray, s21_db: np.ndarray) -> AnalysisResult:
     frequency = np.asarray(frequency_hz, dtype=float)
     magnitude = np.asarray(s21_db, dtype=float)
     zeros = np.zeros(frequency.size, dtype=complex)
@@ -226,9 +224,7 @@ def test_band_update_requires_two_crossings(response: FilterResponse) -> None:
     spec = _butter_band(response)
     circuit = synthesize(spec).circuit
     frequency = np.geomspace(1e6, 1e8, 200)
-    analysis = _synthetic_analysis(
-        frequency, np.linspace(-60.0, 0.0, frequency.size)
-    )
+    analysis = _synthetic_analysis(frequency, np.linspace(-60.0, 0.0, frequency.size))
     with pytest.raises(SpecUpdateError, match="fewer than two .* crossings"):
         update_spec_from_response(spec, circuit, analysis)
 
@@ -242,11 +238,9 @@ def test_band_update_derives_center_and_bandwidth(
     spec = _butter_band(response)
     circuit = synthesize(spec).circuit
     frequency = np.geomspace(1e6, 1e8, 2001)
-    shape = np.exp(-((np.log10(frequency) - 7.0) / 0.3) ** 2)
+    shape = np.exp(-(((np.log10(frequency) - 7.0) / 0.3) ** 2))
     s21_db = (
-        40.0 * shape - 40.0
-        if response is FilterResponse.BAND_PASS
-        else -40.0 * shape
+        40.0 * shape - 40.0 if response is FilterResponse.BAND_PASS else -40.0 * shape
     )
     analysis = _synthetic_analysis(frequency, s21_db)
     update = update_spec_from_response(spec, circuit, analysis)
@@ -287,9 +281,7 @@ def test_design_menu_has_update_spec() -> None:
 
     app = QApplication.instance() or QApplication([])
     window = MainWindow(DesignSession(), auto_run=False)
-    design = next(
-        a.menu() for a in window.menuBar().actions() if "&Design" in a.text()
-    )
+    design = next(a.menu() for a in window.menuBar().actions() if "&Design" in a.text())
     labels = [a.text().replace("&", "") for a in design.actions()]
     assert any("Update spec from circuit" in label for label in labels)
     window.close()

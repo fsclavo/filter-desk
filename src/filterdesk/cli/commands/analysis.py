@@ -221,4 +221,3 @@ def run_sweep(args: argparse.Namespace) -> int:
     else:
         _print_sweep_human(axis, sweep_rows)
     return 0
-

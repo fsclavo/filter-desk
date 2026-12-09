@@ -33,9 +33,7 @@ def _all_elements() -> list[object]:
         IdealCapacitor("C1", 1e-12, "n1", "gnd", ElementRole.SHUNT),
         IdealSeriesLC("X1", 2e-6, 2e-12, "n1", "out", ElementRole.SERIES),
         IdealParallelLC("X2", 3e-6, 3e-12, "out", "gnd", ElementRole.SHUNT),
-        IdealBruneLC(
-            "X3", 4e-6, 4e-12, 5e-6, 5e-12, "in", "out", ElementRole.SERIES
-        ),
+        IdealBruneLC("X3", 4e-6, 4e-12, 5e-6, 5e-12, "in", "out", ElementRole.SERIES),
         IdealDualBruneLC(
             "X4", 6e-6, 6e-12, 7e-6, 7e-12, "in", "gnd", ElementRole.SHUNT
         ),

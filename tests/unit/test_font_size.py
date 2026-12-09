@@ -41,12 +41,10 @@ def test_font_size_presets_scale_relative_to_base() -> None:
     assert apply_font_size(app, FontSize.LARGE).pointSizeF() == pytest.approx(
         base * 1.15
     )
-    assert apply_font_size(
-        app, FontSize.EXTRA_LARGE
-    ).pointSizeF() == pytest.approx(base * 1.3)
-    assert apply_font_size(app, FontSize.DEFAULT).pointSizeF() == pytest.approx(
-        base
+    assert apply_font_size(app, FontSize.EXTRA_LARGE).pointSizeF() == pytest.approx(
+        base * 1.3
     )
+    assert apply_font_size(app, FontSize.DEFAULT).pointSizeF() == pytest.approx(base)
     assert app is not None
 
 
@@ -59,9 +57,7 @@ def test_main_window_applies_saved_font_size() -> None:
     from filterdesk.gui.main_window import MainWindow
     from filterdesk.services.session import DesignSession
 
-    set_settings_store(
-        InMemorySettingsStore({FONT_SIZE_KEY: FontSize.LARGE.value})
-    )
+    set_settings_store(InMemorySettingsStore({FONT_SIZE_KEY: FontSize.LARGE.value}))
     reset_font_base()
     app = QApplication.instance() or QApplication([])
     window = MainWindow(DesignSession(), auto_run=False)
@@ -80,20 +76,15 @@ def test_request_font_size_applies_and_persists() -> None:
     window = MainWindow(DesignSession(), auto_run=False)
     base = app.font().pointSizeF()
     window._request_font_size(FontSize.EXTRA_LARGE)
-    assert get_settings_store().get_str(FONT_SIZE_KEY) == (
-        FontSize.EXTRA_LARGE.value
-    )
+    assert get_settings_store().get_str(FONT_SIZE_KEY) == (FontSize.EXTRA_LARGE.value)
     assert window._font_size_actions[FontSize.EXTRA_LARGE].isChecked()
     assert app.font().pointSizeF() == pytest.approx(base * 1.3)
     assert "Font size: extra_large" in window._status.text()
-    tick_font = window._plots._mag.getPlotItem().getAxis("left").style.get(
-        "tickFont"
-    )
+    tick_font = window._plots._mag.getPlotItem().getAxis("left").style.get("tickFont")
     assert tick_font is not None
     assert tick_font.pointSizeF() == pytest.approx(app.font().pointSizeF())
     window.close()
     assert app is not None
-
 
 
 def test_menu_and_toolbar_follow_app_font() -> None:
@@ -107,21 +98,15 @@ def test_menu_and_toolbar_follow_app_font() -> None:
     app = QApplication.instance() or QApplication([])
     window = MainWindow(DesignSession(), auto_run=False)
     menu_bar = window.menuBar()
-    assert menu_bar.font().pointSizeF() == pytest.approx(
-        app.font().pointSizeF()
-    )
+    assert menu_bar.font().pointSizeF() == pytest.approx(app.font().pointSizeF())
     assert menu_bar.sizeHint().height() >= menu_bar.fontMetrics().height()
     for action in menu_bar.actions():
         menu = action.menu()
         if menu is not None:
-            assert menu.font().pointSizeF() == pytest.approx(
-                app.font().pointSizeF()
-            )
+            assert menu.font().pointSizeF() == pytest.approx(app.font().pointSizeF())
     toolbar = window.findChild(QToolBar, "MainToolBar")
     assert toolbar is not None
-    assert toolbar.font().pointSizeF() == pytest.approx(
-        app.font().pointSizeF()
-    )
+    assert toolbar.font().pointSizeF() == pytest.approx(app.font().pointSizeF())
     window.close()
     assert app is not None
 
@@ -152,8 +137,6 @@ def test_preferences_submenu_holds_appearance_actions() -> None:
     view_menu = menus["View"]
     assert view_menu is not None
     view_labels = [action.text().replace("&", "") for action in view_menu.actions()]
-    assert not any(
-        label in view_labels for label in ("Theme", "Font size", "Language")
-    )
+    assert not any(label in view_labels for label in ("Theme", "Font size", "Language"))
     window.close()
     assert app is not None

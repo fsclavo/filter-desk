@@ -350,10 +350,7 @@ def _highpass_circuit(
     ):
         line = design_microstrip(z0, substrate, spec.cutoff_hz)
         length_m = (
-            _HP_STUB_ANGLE_DEG
-            / 360.0
-            * _C0
-            / (spec.cutoff_hz * math.sqrt(line.eeff))
+            _HP_STUB_ANGLE_DEG / 360.0 * _C0 / (spec.cutoff_hz * math.sqrt(line.eeff))
         )
         if element.role == ElementRole.SERIES:
             node_a = nodes[series_index]
@@ -486,16 +483,10 @@ def design_distributed_highpass(
             1e-15,
         )
     )
-    passband = (frequencies >= spec.cutoff_hz) & (
-        frequencies <= 2.0 * spec.cutoff_hz
-    )
+    passband = (frequencies >= spec.cutoff_hz) & (frequencies <= 2.0 * spec.cutoff_hz)
     stopband = frequencies <= 0.9 * spec.cutoff_hz
-    passband_error = float(
-        np.max(np.abs(response_db[passband] - target_db[passband]))
-    )
-    stopband_penalty = float(
-        np.max(response_db[stopband] - target_db[stopband])
-    )
+    passband_error = float(np.max(np.abs(response_db[passband] - target_db[passband])))
+    stopband_penalty = float(np.max(response_db[stopband] - target_db[stopband]))
     if (
         passband_error > _MAX_HP_PASSBAND_ERROR_DB
         or stopband_penalty > _MAX_HP_STOPBAND_PENALTY_DB
@@ -513,8 +504,7 @@ def design_distributed_highpass(
         "Ideal TEM series/shunt stub prototype: series stubs are not directly "
         "realizable in microstrip. Use Kuroda/coplanar/slotline and EM "
         "validation before fabrication.",
-        "No bends, tees, dispersion, radiation, coupling or hardware "
-        "validation.",
+        "No bends, tees, dispersion, radiation, coupling or hardware validation.",
         "Stub Z0 values are numerically fitted to the lumped high-pass "
         "prototype; the fit is accepted only inside the pass/stop gates.",
     ]
@@ -594,12 +584,8 @@ def _optimum_highpass_circuit(
     if stub_count != _OPTIMUM_HP_STUB_COUNT:
         raise DistributedSynthesisError("optimum-distributed HP needs five stubs")
     if len(y_lines) != stub_count - 1:
-        raise DistributedSynthesisError(
-            "optimum-distributed HP line count mismatch"
-        )
-    if not math.isclose(
-        spec.z_source_ohm, spec.z_load_ohm, rel_tol=0.0, abs_tol=1e-9
-    ):
+        raise DistributedSynthesisError("optimum-distributed HP line count mismatch")
+    if not math.isclose(spec.z_source_ohm, spec.z_load_ohm, rel_tol=0.0, abs_tol=1e-9):
         raise DistributedSynthesisError(
             "optimum-distributed HP requires equal source and load impedances"
         )
@@ -607,14 +593,9 @@ def _optimum_highpass_circuit(
     nodes = ["in", *[f"n{index}" for index in range(1, stub_count - 1)], "out"]
     elements: list[Element] = []
     for index in range(stub_count):
-        stub = design_microstrip(
-            z_ref / y_stubs[index], substrate, spec.cutoff_hz
-        )
+        stub = design_microstrip(z_ref / y_stubs[index], substrate, spec.cutoff_hz)
         stub_length_m = (
-            theta_c_deg
-            / 360.0
-            * _C0
-            / (spec.cutoff_hz * math.sqrt(stub.eeff))
+            theta_c_deg / 360.0 * _C0 / (spec.cutoff_hz * math.sqrt(stub.eeff))
         )
         elements.append(
             MicrostripStubElement(
@@ -635,9 +616,7 @@ def _optimum_highpass_circuit(
             )
         )
         if index < stub_count - 1:
-            line = design_microstrip(
-                z_ref / y_lines[index], substrate, spec.cutoff_hz
-            )
+            line = design_microstrip(z_ref / y_lines[index], substrate, spec.cutoff_hz)
             line_length_m = (
                 2.0
                 * theta_c_deg
@@ -720,9 +699,7 @@ def design_distributed_highpass_optimum(
         raise DistributedSynthesisError("require 0 < z0_min_ohm < z0_max_ohm")
 
     y_stubs, y_lines = _optimum_hp_admittances(theta_c_deg)
-    circuit = _optimum_highpass_circuit(
-        spec, sub, theta_c_deg, y_stubs, y_lines
-    )
+    circuit = _optimum_highpass_circuit(spec, sub, theta_c_deg, y_stubs, y_lines)
     sweep = SweepConfig(
         f_start_hz=spec.cutoff_hz / 20.0,
         f_stop_hz=2.5 * spec.cutoff_hz,
@@ -733,25 +710,17 @@ def design_distributed_highpass_optimum(
     target_db = 20.0 * np.log10(
         np.maximum(
             np.abs(
-                analyze_circuit(
-                    synthesize(spec).circuit, sweep, backend="abcd"
-                ).s21
+                analyze_circuit(synthesize(spec).circuit, sweep, backend="abcd").s21
             ),
             1e-15,
         )
     )
     response = analyze_circuit(circuit, sweep, backend="abcd")
-    response_db = 20.0 * np.log10(
-        np.maximum(np.abs(response.s21), 1e-15)
-    )
+    response_db = 20.0 * np.log10(np.maximum(np.abs(response.s21), 1e-15))
     s11_db = 20.0 * np.log10(np.maximum(np.abs(response.s11), 1e-15))
-    passband = (frequencies >= spec.cutoff_hz) & (
-        frequencies <= 2.0 * spec.cutoff_hz
-    )
+    passband = (frequencies >= spec.cutoff_hz) & (frequencies <= 2.0 * spec.cutoff_hz)
     stopband = frequencies <= 0.5 * spec.cutoff_hz
-    passband_error = float(
-        np.max(np.abs(response_db[passband] - target_db[passband]))
-    )
+    passband_error = float(np.max(np.abs(response_db[passband] - target_db[passband])))
     min_stopband_db = float(-np.max(response_db[stopband]))
     passband_ripple_db = float(np.ptp(response_db[passband]))
     min_return_loss_db = float(-np.max(s11_db[passband]))
@@ -823,9 +792,7 @@ def design_distributed_highpass_optimum(
             "angles_deg": [
                 element.angle_deg
                 for element in circuit.elements
-                if isinstance(
-                    element, (MicrostripLineElement, MicrostripStubElement)
-                )
+                if isinstance(element, (MicrostripLineElement, MicrostripStubElement))
             ],
             "approximation": "optimum-distributed Chebyshev-I 0.1 dB (2N-1)",
             "confidence": "experimental",
@@ -864,12 +831,7 @@ def _shunt_highpass_circuit(
     elements: list[Element] = []
     for index in range(stub_count):
         line = design_microstrip(z0s[index], substrate, spec.cutoff_hz)
-        length_m = (
-            theta_deg
-            / 360.0
-            * _C0
-            / (spec.cutoff_hz * math.sqrt(line.eeff))
-        )
+        length_m = theta_deg / 360.0 * _C0 / (spec.cutoff_hz * math.sqrt(line.eeff))
         elements.append(
             MicrostripLineElement(
                 id=f"TL{index + 1}",
@@ -886,14 +848,9 @@ def _shunt_highpass_circuit(
                 height_mm=substrate.h_mm,
             )
         )
-        stub = design_microstrip(
-            z0s[stub_count + index], substrate, spec.cutoff_hz
-        )
+        stub = design_microstrip(z0s[stub_count + index], substrate, spec.cutoff_hz)
         stub_length_m = (
-            theta_deg
-            / 360.0
-            * _C0
-            / (spec.cutoff_hz * math.sqrt(stub.eeff))
+            theta_deg / 360.0 * _C0 / (spec.cutoff_hz * math.sqrt(stub.eeff))
         )
         elements.append(
             MicrostripStubElement(
@@ -1006,11 +963,7 @@ def design_distributed_highpass_shunt(
     def residual(values: np.ndarray) -> np.ndarray:
         response = 20.0 * np.log10(
             np.maximum(
-                np.abs(
-                    analyze_circuit(
-                        trial(values), sweep, backend="abcd"
-                    ).s21
-                ),
+                np.abs(analyze_circuit(trial(values), sweep, backend="abcd").s21),
                 1e-15,
             )
         )
@@ -1055,17 +1008,11 @@ def design_distributed_highpass_shunt(
             1e-15,
         )
     )
-    passband = (frequencies >= spec.cutoff_hz) & (
-        frequencies <= 2.0 * spec.cutoff_hz
-    )
+    passband = (frequencies >= spec.cutoff_hz) & (frequencies <= 2.0 * spec.cutoff_hz)
     stopband = frequencies <= 0.5 * spec.cutoff_hz
-    passband_error = float(
-        np.max(np.abs(response_db[passband] - target_db[passband]))
-    )
+    passband_error = float(np.max(np.abs(response_db[passband] - target_db[passband])))
     min_stop_db = float(-np.max(response_db[stopband]))
-    stop_penalty = float(
-        np.max(response_db[stopband] - target_db[stopband])
-    )
+    stop_penalty = float(np.max(response_db[stopband] - target_db[stopband]))
     if passband_error > 2.0 or min_stop_db < 20.0 or stop_penalty > 25.0:
         raise DistributedSynthesisError(
             "all-shunt high-pass fit rejected: "

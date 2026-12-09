@@ -47,19 +47,13 @@ def write_vna_metadata(
     metadata: VnaMeasurementMetadata, touchstone_path: Path | str
 ) -> Path:
     path = metadata_path_for(touchstone_path)
-    path.write_text(
-        json.dumps(asdict(metadata), indent=2) + "\n", encoding="utf-8"
-    )
+    path.write_text(json.dumps(asdict(metadata), indent=2) + "\n", encoding="utf-8")
     return path
 
 
 def read_vna_metadata(touchstone_path: Path | str) -> VnaMeasurementMetadata:
     source = Path(touchstone_path)
-    path = (
-        source
-        if source.name.endswith(".vna.json")
-        else metadata_path_for(source)
-    )
+    path = source if source.name.endswith(".vna.json") else metadata_path_for(source)
     data: Any = json.loads(path.read_text(encoding="utf-8"))
     if not isinstance(data, dict):
         raise ValueError("VNA metadata must be a JSON object")

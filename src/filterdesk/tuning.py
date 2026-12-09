@@ -51,12 +51,8 @@ def tunable_params(circuit: Circuit) -> list[TunableParam]:
         elif isinstance(el, IdealResistor):
             params.append(TunableParam(el.id, el.id, "value_ohm", el.value_ohm))
         elif isinstance(el, (IdealSeriesLC, IdealParallelLC)):
-            params.append(
-                TunableParam(f"{el.id}.L", el.id, "value_h", el.value_h)
-            )
-            params.append(
-                TunableParam(f"{el.id}.C", el.id, "value_f", el.value_f)
-            )
+            params.append(TunableParam(f"{el.id}.L", el.id, "value_h", el.value_h))
+            params.append(TunableParam(f"{el.id}.C", el.id, "value_f", el.value_f))
         elif isinstance(el, (IdealBruneLC, IdealDualBruneLC)):
             params.extend(
                 (

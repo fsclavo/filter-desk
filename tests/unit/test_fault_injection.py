@@ -146,9 +146,7 @@ def test_nanovna_sync_disconnect_is_reported_as_nanovna_error(
     monkeypatch.setattr(
         "filterdesk.services.nanovna.serial.Serial", _SyncReadFaultSerial
     )
-    with pytest.raises(
-        NanoVnaError, match="cannot open COM1: device disconnected"
-    ):
+    with pytest.raises(NanoVnaError, match="cannot open COM1: device disconnected"):
         read_nanovna_sweep("COM1", start_hz=7e6, stop_hz=7.3e6, points=11)
 
 
@@ -167,8 +165,6 @@ def test_nanovna_command_read_timeout_is_reported(
 def test_nanovna_close_ignores_oserror(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    monkeypatch.setattr(
-        "filterdesk.services.nanovna.serial.Serial", _CloseFaultSerial
-    )
+    monkeypatch.setattr("filterdesk.services.nanovna.serial.Serial", _CloseFaultSerial)
     with _NanoVnaSerial("COM1", 115200, 0.5) as client:
         assert client is not None

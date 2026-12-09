@@ -118,7 +118,6 @@ def test_measurement_metadata_roundtrip() -> None:
     assert restored.metadata.operator == "Tester"
 
 
-
 def test_write_measurement_touchstone_and_metadata(tmp_path: Path) -> None:
     record = _record("capture.s2p")
     record.metadata = VnaMeasurementMetadata(

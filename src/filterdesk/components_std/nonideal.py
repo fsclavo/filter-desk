@@ -237,21 +237,13 @@ def set_element_parasitics(
             cur_winding = current.winding if current else None
             cur_q_curve = current.q_curve if current else ()
             r = cur_r if series_resistance_ohm is None else series_resistance_ohm
-            cp = (
-                cur_cp
-                if parallel_capacitance_f is None
-                else parallel_capacitance_f
-            )
+            cp = cur_cp if parallel_capacitance_f is None else parallel_capacitance_f
             q = cur_q if q_ref is None else q_ref
             qf = cur_qf if q_frequency_hz is None else q_frequency_hz
             srf = cur_srf if srf_hz is None else srf_hz
             model = cur_model if loss_model is None else loss_model
             dc = cur_dc if dc_current_a is None else dc_current_a
-            isat = (
-                cur_isat
-                if saturation_current_a is None
-                else saturation_current_a
-            )
+            isat = cur_isat if saturation_current_a is None else saturation_current_a
             wnd = cur_winding if winding is None else winding
             q_curve_value = cur_q_curve if q_curve is None else q_curve
             replaced = True
@@ -301,14 +293,10 @@ def set_element_parasitics(
         elif isinstance(el, (IdealCapacitor, NonIdealCapacitor)):
             cur_esr = el.esr_ohm if isinstance(el, NonIdealCapacitor) else 0.0
             cur_esl = el.esl_h if isinstance(el, NonIdealCapacitor) else 0.0
-            cur_esr_curve = (
-                el.esr_curve if isinstance(el, NonIdealCapacitor) else ()
-            )
+            cur_esr_curve = el.esr_curve if isinstance(el, NonIdealCapacitor) else ()
             esr = cur_esr if esr_ohm is None else esr_ohm
             esl = cur_esl if esl_h is None else esl_h
-            esr_curve_value = (
-                cur_esr_curve if esr_curve is None else esr_curve
-            )
+            esr_curve_value = cur_esr_curve if esr_curve is None else esr_curve
             replaced = True
             if esr == 0.0 and esl == 0.0 and not esr_curve_value:
                 new_elements.append(

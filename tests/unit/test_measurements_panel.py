@@ -76,9 +76,7 @@ def test_measurement_import_and_clear_buttons_emit() -> None:
     events: list[str] = []
     panel.import_requested.connect(lambda: events.append("import"))
     panel.clear_requested.connect(lambda: events.append("clear"))
-    buttons = {
-        button.text(): button for button in panel.findChildren(QPushButton)
-    }
+    buttons = {button.text(): button for button in panel.findChildren(QPushButton)}
     buttons[tr("Import…")].click()
     buttons[tr("Clear")].click()
     assert events == ["import", "clear"]

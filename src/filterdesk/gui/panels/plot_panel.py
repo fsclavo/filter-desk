@@ -39,7 +39,6 @@ if TYPE_CHECKING:
     from filterdesk.montecarlo import MonteCarloResult
 
 
-
 _MARKER_COLORS = (
     "#ff7f0e",
     "#17becf",
@@ -241,12 +240,8 @@ class PlotPanel(QWidget):
         self._readout.setTextInteractionFlags(
             Qt.TextInteractionFlag.TextSelectableByMouse
         )
-        self._readout.setContextMenuPolicy(
-            Qt.ContextMenuPolicy.CustomContextMenu
-        )
-        self._readout.customContextMenuRequested.connect(
-            self._show_readout_menu
-        )
+        self._readout.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
+        self._readout.customContextMenuRequested.connect(self._show_readout_menu)
 
         self._confidence_strip = ConfidenceStrip()
         layout = QVBoxLayout(self)
@@ -869,10 +864,7 @@ class PlotPanel(QWidget):
         # Tab order: Magnitude, S12/S22, Phase, VSWR, GD, Z, Smith.
         tab = self._tabs.currentIndex()
         if tab == 0:
-            compact = (
-                f"f {freq}  S21 {s21:.2f} dB  S11 {s11:.2f} dB  "
-                f"VSWR {vs:.2f}"
-            )
+            compact = f"f {freq}  S21 {s21:.2f} dB  S11 {s11:.2f} dB  VSWR {vs:.2f}"
         elif tab == 1:
             compact = f"f {freq}  S12 {s12:.2f} dB  S22 {s22:.2f} dB"
         elif tab == 2:
@@ -945,18 +937,14 @@ class PlotPanel(QWidget):
     def _set_readout(self, text: str, tooltip: str | None = None) -> None:
         self._readout_full_text = text
         self._readout_details_text = text if tooltip is None else tooltip
-        self._readout.setToolTip(
-            f"<p>{escape(self._readout_details_text)}</p>"
-        )
+        self._readout.setToolTip(f"<p>{escape(self._readout_details_text)}</p>")
         self._elide_readout()
 
     def _show_readout_menu(self, pos: QPoint) -> None:
         menu = QMenu(self)
         copy_values = menu.addAction(tr("Copy displayed values"))
         copy_all = menu.addAction(tr("Copy all values"))
-        copy_all.setEnabled(
-            self._readout_details_text != self._readout_full_text
-        )
+        copy_all.setEnabled(self._readout_details_text != self._readout_full_text)
         chosen = menu.exec(self._readout.mapToGlobal(pos))
         if chosen is copy_values:
             self._copy_readout(full=False)
@@ -964,11 +952,7 @@ class PlotPanel(QWidget):
             self._copy_readout(full=True)
 
     def _copy_readout(self, *, full: bool = False) -> None:
-        text = (
-            self._readout_details_text
-            if full
-            else self._readout_full_text
-        )
+        text = self._readout_details_text if full else self._readout_full_text
         QApplication.clipboard().setText(text)
 
     def _elide_readout(self) -> None:

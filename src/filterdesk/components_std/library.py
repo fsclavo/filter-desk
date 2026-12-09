@@ -61,8 +61,7 @@ class LibraryPart:
 
 
 _COILCRAFT_0603CS_SOURCE = (
-    "https://www.coilcraft.com/getmedia/"
-    "022eb894-7253-40d0-b07c-650d362fc80e/0603cs.pdf"
+    "https://www.coilcraft.com/getmedia/022eb894-7253-40d0-b07c-650d362fc80e/0603cs.pdf"
 )
 _COILCRAFT_0603CS_NOTE = (
     "Q vs frequency from Coilcraft 0603CS Document 195-2 (rev. 06/26/24). "
@@ -106,8 +105,7 @@ def _coilcraft_0603cs(
             confidence="datasheet",
             notes=_COILCRAFT_0603CS_NOTE,
             q_points=tuple(
-                ModelPoint(frequency_hz, value)
-                for frequency_hz, value in q_points
+                ModelPoint(frequency_hz, value) for frequency_hz, value in q_points
             ),
         ),
     )
@@ -188,76 +186,184 @@ STARTER_PARTS: tuple[LibraryPart, ...] = (
         notes="C0G/NP0; verify current datasheet.",
     ),
     _coilcraft_0603cs(
-        "0603CS-3N9XJRW", 3.9, 22, 250, 6.9, 0.08, 700,
-        ((2.5e+08, 22), (9e+08, 49), (1.7e+09, 67)),
+        "0603CS-3N9XJRW",
+        3.9,
+        22,
+        250,
+        6.9,
+        0.08,
+        700,
+        ((2.5e08, 22), (9e08, 49), (1.7e09, 67)),
     ),
     _coilcraft_0603cs(
-        "0603CS-6N8XJRW", 6.8, 27, 250, 5.8, 0.11, 700,
-        ((2.5e+08, 27), (9e+08, 60), (1.7e+09, 81)),
+        "0603CS-6N8XJRW",
+        6.8,
+        27,
+        250,
+        5.8,
+        0.11,
+        700,
+        ((2.5e08, 27), (9e08, 60), (1.7e09, 81)),
     ),
     _coilcraft_0603cs(
-        "0603CS-10NXJRW", 10, 31, 250, 4.8, 0.13, 700,
-        ((2.5e+08, 31), (9e+08, 66), (1.7e+09, 83)),
+        "0603CS-10NXJRW",
+        10,
+        31,
+        250,
+        4.8,
+        0.13,
+        700,
+        ((2.5e08, 31), (9e08, 66), (1.7e09, 83)),
     ),
     _coilcraft_0603cs(
-        "0603CS-12NXJRW", 12, 35, 250, 4, 0.13, 700,
-        ((2.5e+08, 35), (9e+08, 72), (1.7e+09, 83)),
+        "0603CS-12NXJRW",
+        12,
+        35,
+        250,
+        4,
+        0.13,
+        700,
+        ((2.5e08, 35), (9e08, 72), (1.7e09, 83)),
     ),
     _coilcraft_0603cs(
-        "0603CS-18NXJRW", 18, 35, 250, 3.1, 0.17, 700,
-        ((2.5e+08, 35), (9e+08, 70), (1.7e+09, 69)),
+        "0603CS-18NXJRW",
+        18,
+        35,
+        250,
+        3.1,
+        0.17,
+        700,
+        ((2.5e08, 35), (9e08, 70), (1.7e09, 69)),
     ),
     _coilcraft_0603cs(
-        "0603CS-22NXJRW", 22, 38, 250, 3, 0.19, 700,
-        ((2.5e+08, 38), (9e+08, 73), (1.7e+09, 71)),
+        "0603CS-22NXJRW",
+        22,
+        38,
+        250,
+        3,
+        0.19,
+        700,
+        ((2.5e08, 38), (9e08, 73), (1.7e09, 71)),
     ),
     _coilcraft_0603cs(
-        "0603CS-27NXJRW", 27, 40, 250, 2.8, 0.22, 600,
-        ((2.5e+08, 40), (9e+08, 74), (1.7e+09, 65)),
+        "0603CS-27NXJRW",
+        27,
+        40,
+        250,
+        2.8,
+        0.22,
+        600,
+        ((2.5e08, 40), (9e08, 74), (1.7e09, 65)),
     ),
     _coilcraft_0603cs(
-        "0603CS-33NXJRW", 33, 40, 250, 2.3, 0.22, 600,
-        ((2.5e+08, 40), (9e+08, 67), (1.7e+09, 42)),
+        "0603CS-33NXJRW",
+        33,
+        40,
+        250,
+        2.3,
+        0.22,
+        600,
+        ((2.5e08, 40), (9e08, 67), (1.7e09, 42)),
     ),
     _coilcraft_0603cs(
-        "0603CS-39NXJRW", 39, 40, 250, 2.2, 0.25, 600,
-        ((2.5e+08, 40), (9e+08, 60), (1.7e+09, 40)),
+        "0603CS-39NXJRW",
+        39,
+        40,
+        250,
+        2.2,
+        0.25,
+        600,
+        ((2.5e08, 40), (9e08, 60), (1.7e09, 40)),
     ),
     _coilcraft_0603cs(
-        "0603CS-47NXJRW", 47, 38, 200, 2, 0.28, 600,
-        ((2e+08, 38), (9e+08, 62), (1.7e+09, 35)),
+        "0603CS-47NXJRW",
+        47,
+        38,
+        200,
+        2,
+        0.28,
+        600,
+        ((2e08, 38), (9e08, 62), (1.7e09, 35)),
     ),
     _coilcraft_0603cs(
-        "0603CS-68NXJRW", 68, 37, 200, 1.7, 0.34, 600,
-        ((2e+08, 37), (9e+08, 54), (1.7e+09, 21)),
+        "0603CS-68NXJRW",
+        68,
+        37,
+        200,
+        1.7,
+        0.34,
+        600,
+        ((2e08, 37), (9e08, 54), (1.7e09, 21)),
     ),
     _coilcraft_0603cs(
-        "0603CS-82NXJRW", 82, 34, 150, 1.7, 0.54, 400,
-        ((1.5e+08, 34), (9e+08, 54), (1.7e+09, 21)),
+        "0603CS-82NXJRW",
+        82,
+        34,
+        150,
+        1.7,
+        0.54,
+        400,
+        ((1.5e08, 34), (9e08, 54), (1.7e09, 21)),
     ),
     _coilcraft_0603cs(
-        "0603CS-R10XJRW", 100, 34, 150, 1.4, 0.58, 400,
-        ((1.5e+08, 34), (9e+08, 49)),
+        "0603CS-R10XJRW",
+        100,
+        34,
+        150,
+        1.4,
+        0.58,
+        400,
+        ((1.5e08, 34), (9e08, 49)),
     ),
     _coilcraft_0603cs(
-        "0603CS-R12XJRW", 120, 32, 150, 1.3, 0.65, 300,
-        ((1.5e+08, 32), (9e+08, 39)),
+        "0603CS-R12XJRW",
+        120,
+        32,
+        150,
+        1.3,
+        0.65,
+        300,
+        ((1.5e08, 32), (9e08, 39)),
     ),
     _coilcraft_0603cs(
-        "0603CS-R15XJRW", 150, 28, 150, 0.99, 0.92, 280,
-        ((1.5e+08, 28), (9e+08, 25)),
+        "0603CS-R15XJRW",
+        150,
+        28,
+        150,
+        0.99,
+        0.92,
+        280,
+        ((1.5e08, 28), (9e08, 25)),
     ),
     _coilcraft_0603cs(
-        "0603CS-R18XJRW", 180, 25, 100, 0.99, 1.25, 240,
-        ((1e+08, 25), (9e+08, 22)),
+        "0603CS-R18XJRW",
+        180,
+        25,
+        100,
+        0.99,
+        1.25,
+        240,
+        ((1e08, 25), (9e08, 22)),
     ),
     _coilcraft_0603cs(
-        "0603CS-R22XJRW", 220, 25, 100, 0.9, 2.1, 200,
-        ((1e+08, 25),),
+        "0603CS-R22XJRW",
+        220,
+        25,
+        100,
+        0.9,
+        2.1,
+        200,
+        ((1e08, 25),),
     ),
     _coilcraft_0603cs(
-        "0603CS-R27XJRW", 270, 26, 100, 0.83, 2.16, 170,
-        ((1e+08, 26),),
+        "0603CS-R27XJRW",
+        270,
+        26,
+        100,
+        0.83,
+        2.16,
+        170,
+        ((1e08, 26),),
     ),
 )
 
@@ -274,17 +380,21 @@ def search_parts(
     for part in parts:
         if kind is not None and part.kind != kind:
             continue
-        haystack = " ".join(
-            (
-                part.mpn,
-                part.manufacturer,
-                part.kind,
-                part.package,
-                part.value_text,
-                part.notes,
-                "" if part.model is None else part.model.model_id,
+        haystack = (
+            " ".join(
+                (
+                    part.mpn,
+                    part.manufacturer,
+                    part.kind,
+                    part.package,
+                    part.value_text,
+                    part.notes,
+                    "" if part.model is None else part.model.model_id,
+                )
             )
-        ).lower().replace(" ", "")
+            .lower()
+            .replace(" ", "")
+        )
         if needle and needle not in haystack:
             continue
         result.append(part)

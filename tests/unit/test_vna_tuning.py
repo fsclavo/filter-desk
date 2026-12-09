@@ -168,9 +168,7 @@ def test_fit_improves_perturbed_measurement() -> None:
     assert result.final_rms_db < result.initial_rms_db
     assert result.improvement_db > 0.0
     assert result.final_rms_s21_db <= result.initial_rms_s21_db
-    for initial, final in zip(
-        result.initial_values, result.final_values, strict=True
-    ):
+    for initial, final in zip(result.initial_values, result.final_values, strict=True):
         assert 0.8 * initial <= final <= 1.2 * initial
     assert result.n_evaluations > 0
     assert all(value > 0.0 for value in result.final_values)
@@ -182,9 +180,7 @@ def test_holdout_is_evaluated_without_reaching_fit() -> None:
     holdout = _measured(circuit, scale_l=1.03, scale_c=0.98)
     cfg = VnaTuningConfig(max_points=51, max_nfev=80)
     without = fit_circuit_to_measurement(circuit, fit_data, cfg)
-    with_holdout = fit_circuit_to_measurement(
-        circuit, fit_data, cfg, holdout=holdout
-    )
+    with_holdout = fit_circuit_to_measurement(circuit, fit_data, cfg, holdout=holdout)
     assert np.allclose(without.final_values, with_holdout.final_values)
     assert with_holdout.holdout_rms_db is not None
     assert with_holdout.holdout_points > 0

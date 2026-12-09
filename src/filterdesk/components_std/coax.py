@@ -162,9 +162,7 @@ class CoaxStubResponse:
 
 def _stub_zin(design: CoaxStubDesign, frequency_hz: float) -> complex:
     loss_np_m = design.loss_at(frequency_hz) / 8.686
-    beta = 2.0 * math.pi * frequency_hz / (
-        design.velocity_factor * _C0
-    )
+    beta = 2.0 * math.pi * frequency_hz / (design.velocity_factor * _C0)
     gl = complex(loss_np_m * design.length_m, beta * design.length_m)
     if design.kind is CoaxStubKind.OPEN_QUARTER:
         value = cmath.cosh(gl) / cmath.sinh(gl)
@@ -194,10 +192,7 @@ def coax_stub_response(
     if points < 9:
         raise CoaxStubError("points must be >= 9")
     f0 = design.frequency_hz
-    freqs = tuple(
-        f0 * (0.5 + index / (points - 1))
-        for index in range(points)
-    )
+    freqs = tuple(f0 * (0.5 + index / (points - 1)) for index in range(points))
     s21: list[float] = []
     s11: list[float] = []
     for frequency in freqs:
@@ -222,9 +217,7 @@ def coax_stub_response(
         while right < points - 1 and s21[right + 1] <= threshold:
             right += 1
         bandwidth = (
-            freqs[right] - freqs[left]
-            if left > 0 and right < points - 1
-            else None
+            freqs[right] - freqs[left] if left > 0 and right < points - 1 else None
         )
     loaded_q = f0 / bandwidth if bandwidth and bandwidth > 0.0 else None
     return CoaxStubResponse(

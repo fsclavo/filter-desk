@@ -163,9 +163,7 @@ def test_cli_match_pi_tee_json(
 def test_cli_match_invalid_q(capsys: pytest.CaptureFixture[str]) -> None:
     # Q below the minimum for a 50 -> 25 ohm ratio (qmin = 1) must fail cleanly.
     assert (
-        main(
-            ["match", "--rl", "25", "--f", "7.1M", "--topology", "pi", "--q", "0.5"]
-        )
+        main(["match", "--rl", "25", "--f", "7.1M", "--topology", "pi", "--q", "0.5"])
         == 2
     )
     assert "error:" in capsys.readouterr().err
@@ -193,6 +191,8 @@ def test_matching_inserts_into_circuit() -> None:
                 )
             )
     new_circuit = circuit_edit.insert_elements(
-        circuit, elements, at_input=True  # type: ignore[arg-type]
+        circuit,
+        elements,
+        at_input=True,  # type: ignore[arg-type]
     )
     assert len(new_circuit.elements) == n + 2

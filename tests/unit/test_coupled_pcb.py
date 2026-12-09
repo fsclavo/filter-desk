@@ -122,7 +122,6 @@ def test_write_layout_gerber(tmp_path: Path) -> None:
     assert all(path.is_file() for path in paths)
 
 
-
 def test_cli_writes_gerber_and_reports_drc(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -157,9 +156,7 @@ def test_cli_writes_gerber_and_reports_drc(
         assert Path(path).is_file()
 
 
-def test_cli_edge_gerber(
-    tmp_path: Path, capsys: pytest.CaptureFixture[str]
-) -> None:
+def test_cli_edge_gerber(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     output = tmp_path / "coupled.s2p"
     gerber_dir = tmp_path / "gerber"
     assert (
@@ -210,9 +207,7 @@ def test_interdigital_gerber_flashes_vias_and_drills_holes() -> None:
     assert layout.vias
     assert gerber.copper.count("D03*") == len(layout.vias)
     assert "T1C0.300" in gerber.drill
-    hole_lines = [
-        line for line in gerber.drill.splitlines() if line.startswith("X")
-    ]
+    hole_lines = [line for line in gerber.drill.splitlines() if line.startswith("X")]
     assert len(hole_lines) == len(layout.vias)
 
 

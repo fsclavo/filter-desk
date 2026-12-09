@@ -1383,12 +1383,8 @@ class PartAssignmentDialog(QDialog):
         )
         self._bom.verticalHeader().setVisible(False)
         self._bom.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
-        self._bom.setSelectionBehavior(
-            QAbstractItemView.SelectionBehavior.SelectRows
-        )
-        self._bom.setSelectionMode(
-            QAbstractItemView.SelectionMode.SingleSelection
-        )
+        self._bom.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
+        self._bom.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
         self._bom.horizontalHeader().setSectionResizeMode(
             QHeaderView.ResizeMode.Stretch
         )
@@ -1398,12 +1394,8 @@ class PartAssignmentDialog(QDialog):
         )
         self._parts.verticalHeader().setVisible(False)
         self._parts.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
-        self._parts.setSelectionBehavior(
-            QAbstractItemView.SelectionBehavior.SelectRows
-        )
-        self._parts.setSelectionMode(
-            QAbstractItemView.SelectionMode.SingleSelection
-        )
+        self._parts.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
+        self._parts.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
         self._parts.horizontalHeader().setSectionResizeMode(
             QHeaderView.ResizeMode.Stretch
         )
@@ -1432,8 +1424,7 @@ class PartAssignmentDialog(QDialog):
         tables.addLayout(left, 1)
         tables.addLayout(right, 1)
         buttons = QDialogButtonBox(
-            QDialogButtonBox.StandardButton.Ok
-            | QDialogButtonBox.StandardButton.Cancel
+            QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel
         )
         buttons.accepted.connect(self.accept)
         buttons.rejected.connect(self.reject)
@@ -1600,12 +1591,8 @@ class ComponentLibraryDialog(QDialog):
         )
         self._table.verticalHeader().setVisible(False)
         self._table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
-        self._table.setSelectionBehavior(
-            QAbstractItemView.SelectionBehavior.SelectRows
-        )
-        self._table.setSelectionMode(
-            QAbstractItemView.SelectionMode.SingleSelection
-        )
+        self._table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
+        self._table.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
         self._table.horizontalHeader().setSectionResizeMode(
             QHeaderView.ResizeMode.Stretch
         )
@@ -1731,13 +1718,9 @@ class ComponentLibraryDialog(QDialog):
                 f"({part.model.confidence})"
             )
             if part.model.q_points:
-                lines.append(
-                    f"{tr('Q curve points')}: {len(part.model.q_points)}"
-                )
+                lines.append(f"{tr('Q curve points')}: {len(part.model.q_points)}")
             if part.model.esr_points:
-                lines.append(
-                    f"{tr('ESR curve points')}: {len(part.model.esr_points)}"
-                )
+                lines.append(f"{tr('ESR curve points')}: {len(part.model.esr_points)}")
             if part.model.source:
                 lines.append(f"{tr('Model source')}: {part.model.source}")
             if part.model.notes:
@@ -1819,9 +1802,7 @@ class ComponentLibraryDialog(QDialog):
                 confidence=confidence,
             )
         except (OSError, ValueError) as exc:
-            QMessageBox.critical(
-                self, tr("Component library"), str(exc)
-            )
+            QMessageBox.critical(self, tr("Component library"), str(exc))
             return
         updated = replace(part, model=model)
         self._parts = tuple(
@@ -1858,9 +1839,7 @@ class ComponentLibraryDialog(QDialog):
             )
             return
         curve = "q" if part.kind == "inductor" else "esr"
-        model_points = (
-            part.model.q_points if curve == "q" else part.model.esr_points
-        )
+        model_points = part.model.q_points if curve == "q" else part.model.esr_points
         if not model_points:
             QMessageBox.information(
                 self,
@@ -1885,9 +1864,7 @@ class ComponentLibraryDialog(QDialog):
                 part_mpn=part.mpn,
             )
         except (OSError, ValueError) as exc:
-            QMessageBox.critical(
-                self, tr("Model vs measurement"), str(exc)
-            )
+            QMessageBox.critical(self, tr("Model vs measurement"), str(exc))
             return
         self._status.setText(comparison.summary())
         ModelComparisonDialog(comparison, self).exec()
@@ -1935,12 +1912,8 @@ class ModelComparisonDialog(QDialog):
             ]
         )
         self._table.verticalHeader().setVisible(False)
-        self._table.setEditTriggers(
-            QAbstractItemView.EditTrigger.NoEditTriggers
-        )
-        self._table.setSelectionBehavior(
-            QAbstractItemView.SelectionBehavior.SelectRows
-        )
+        self._table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
+        self._table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
         self._table.horizontalHeader().setSectionResizeMode(
             QHeaderView.ResizeMode.Stretch
         )
@@ -1965,9 +1938,7 @@ class ModelComparisonDialog(QDialog):
         self._plot.setLogMode(x=True, y=False)
         self._plot.showGrid(x=True, y=True, alpha=0.3)
         self._plot.setLabel("bottom", tr("Frequency"), units="Hz")
-        self._plot.setLabel(
-            "left", "Q" if comparison.curve == "q" else "ESR (Ω)"
-        )
+        self._plot.setLabel("left", "Q" if comparison.curve == "q" else "ESR (Ω)")
         self._plot.addLegend()
         frequencies = [point.frequency_hz for point in comparison.points]
         self._plot.plot(
@@ -2092,22 +2063,30 @@ class SystemMonteCarloDialog(QDialog):
             (tr("Trials"), str(result.n_trials)),
             (tr("Yield"), f"{result.yield_fraction * 100:.1f}%"),
             (tr("Passes"), str(result.passes)),
-            (tr("Isolation min / p05 / p50"), _mc_triplet(
-                result.isolation_min_db,
-                result.isolation_p05_db,
-                result.isolation_p50_db,
-            )),
-            (tr("Max insertion loss / p95"), _mc_pair(
-                result.insertion_max_db, result.insertion_p95_db
-            )),
-            (tr("Worst out-of-band / p95"), _mc_pair(
-                result.out_of_band_max_db, result.out_of_band_p95_db
-            )),
-            (tr("Failures isolation / IL / OOB"), (
-                f"{result.isolation_failures} / "
-                f"{result.insertion_failures} / "
-                f"{result.out_of_band_failures}"
-            )),
+            (
+                tr("Isolation min / p05 / p50"),
+                _mc_triplet(
+                    result.isolation_min_db,
+                    result.isolation_p05_db,
+                    result.isolation_p50_db,
+                ),
+            ),
+            (
+                tr("Max insertion loss / p95"),
+                _mc_pair(result.insertion_max_db, result.insertion_p95_db),
+            ),
+            (
+                tr("Worst out-of-band / p95"),
+                _mc_pair(result.out_of_band_max_db, result.out_of_band_p95_db),
+            ),
+            (
+                tr("Failures isolation / IL / OOB"),
+                (
+                    f"{result.isolation_failures} / "
+                    f"{result.insertion_failures} / "
+                    f"{result.out_of_band_failures}"
+                ),
+            ),
             (tr("Isolation target"), _mc_value(result.isolation_target_db)),
             (tr("Max insertion target"), f"{result.insertion_target_db:.2f} dB"),
             (tr("Out-of-band target"), _mc_value(result.out_of_band_target_db)),
@@ -2148,12 +2127,8 @@ class SystemCompareDialog(QDialog):
         )
         self._table.verticalHeader().setVisible(False)
         self._table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
-        self._table.setSelectionBehavior(
-            QAbstractItemView.SelectionBehavior.SelectRows
-        )
-        self._table.setSelectionMode(
-            QAbstractItemView.SelectionMode.SingleSelection
-        )
+        self._table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
+        self._table.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
         self._table.horizontalHeader().setSectionResizeMode(
             QHeaderView.ResizeMode.Stretch
         )
@@ -2253,9 +2228,7 @@ class SystemCompareDialog(QDialog):
             )
             for column, value in enumerate(values, start=2):
                 self._table.setItem(row, column, QTableWidgetItem(value))
-        self._status.setText(
-            tr("Compared {count} path(s).", count=len(results))
-        )
+        self._status.setText(tr("Compared {count} path(s).", count=len(results)))
 
 
 class SystemSensitivityDialog(QDialog):
@@ -2313,9 +2286,7 @@ class SystemSensitivityDialog(QDialog):
 
     def run(self) -> None:
         try:
-            report = analyze_system_sensitivity(
-                self._design, self._delta.value()
-            )
+            report = analyze_system_sensitivity(self._design, self._delta.value())
         except (SystemSensitivityError, ValueError) as exc:
             self._status.setText(str(exc))
             return
@@ -3148,12 +3119,8 @@ class CoaxStubDialog(QDialog):
         self._plot.setLabel("left", tr("Magnitude"), units="dB")
         self._plot.addLegend()
         self._plot.setMinimumHeight(260)
-        self._curve_s21 = self._plot.plot(
-            pen=pg.mkPen("#1f77b4", width=2), name="S21"
-        )
-        self._curve_s11 = self._plot.plot(
-            pen=pg.mkPen("#d62728", width=2), name="S11"
-        )
+        self._curve_s21 = self._plot.plot(pen=pg.mkPen("#1f77b4", width=2), name="S21")
+        self._curve_s11 = self._plot.plot(pen=pg.mkPen("#d62728", width=2), name="S11")
         self._export_status = QLabel("")
         self._note = QLabel(
             tr(
@@ -3318,14 +3285,10 @@ class DistributedSynthesisDialog(QDialog):
         self._z_max.setText("250")
         self._realization = QComboBox()
         if spec.response == FilterResponse.LOW_PASS:
-            self._realization.addItem(
-                tr("Stepped impedance (microstrip)"), "lowpass"
-            )
+            self._realization.addItem(tr("Stepped impedance (microstrip)"), "lowpass")
             self._realization.setEnabled(False)
         elif spec.response == FilterResponse.HIGH_PASS:
-            self._realization.addItem(
-                tr("Series stubs (ideal TEM)"), "series"
-            )
+            self._realization.addItem(tr("Series stubs (ideal TEM)"), "series")
             self._realization.addItem(
                 tr("All-shunt microstrip (order 3 or 5)"), "shunt"
             )
@@ -3380,23 +3343,18 @@ class DistributedSynthesisDialog(QDialog):
         self._compute_button = QPushButton(tr("Compute"))
         self._compute_button.clicked.connect(self._recompute)
         buttons = QDialogButtonBox(
-            QDialogButtonBox.StandardButton.Ok
-            | QDialogButtonBox.StandardButton.Cancel
+            QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel
         )
         buttons.accepted.connect(self.accept)
         buttons.rejected.connect(self.reject)
-        buttons.addButton(
-            self._compute_button, QDialogButtonBox.ButtonRole.ActionRole
-        )
+        buttons.addButton(self._compute_button, QDialogButtonBox.ButtonRole.ActionRole)
         form.addRow(buttons)
         self._buttons = buttons
 
         self._substrate.currentIndexChanged.connect(self._schedule_recompute)
         for field in (self._angle, self._z_min, self._z_max):
             field.editingFinished.connect(self._schedule_recompute)
-        self._realization.currentIndexChanged.connect(
-            self._on_realization_changed
-        )
+        self._realization.currentIndexChanged.connect(self._on_realization_changed)
         self._on_realization_changed()
 
     def selected_substrate(self) -> Substrate:
@@ -3487,9 +3445,7 @@ class DistributedSynthesisDialog(QDialog):
             self._design = None
             self._practicality.clear()
             self._preview.setText(self._shunt_ready_text())
-            self._buttons.button(
-                QDialogButtonBox.StandardButton.Ok
-            ).setEnabled(False)
+            self._buttons.button(QDialogButtonBox.StandardButton.Ok).setEnabled(False)
             self._compute_button.setEnabled(True)
             self._confidence.set_key("distributed_hp_shunt")
             return
@@ -3512,9 +3468,7 @@ class DistributedSynthesisDialog(QDialog):
             self._design = None
             self._practicality.clear()
             self._preview.setText(self._shunt_ready_text())
-            self._buttons.button(
-                QDialogButtonBox.StandardButton.Ok
-            ).setEnabled(False)
+            self._buttons.button(QDialogButtonBox.StandardButton.Ok).setEnabled(False)
             self._compute_button.setEnabled(True)
             return
         self._compute_button.setEnabled(True)
@@ -3533,9 +3487,7 @@ class DistributedSynthesisDialog(QDialog):
         self._z_max.setEnabled(not busy)
         self._compute_button.setEnabled(not busy)
         if busy:
-            self._buttons.button(
-                QDialogButtonBox.StandardButton.Ok
-            ).setEnabled(False)
+            self._buttons.button(QDialogButtonBox.StandardButton.Ok).setEnabled(False)
 
     def _apply_design(self, design: DistributedDesign) -> None:
         self._design = design
@@ -3594,9 +3546,7 @@ class DistributedSynthesisDialog(QDialog):
                 design = design_distributed_lowpass(
                     self._spec,
                     self.selected_substrate(),
-                    electrical_length_deg=float(
-                        self._angle.text().strip() or "0"
-                    ),
+                    electrical_length_deg=float(self._angle.text().strip() or "0"),
                     z0_min_ohm=z_min,
                     z0_max_ohm=z_max,
                 )
@@ -3965,11 +3915,7 @@ class BandFilterWizardDialog(QDialog):
         if self._rejection_mode is False:
             self._last_amateur_kind = self.result_kind()
         self._rejection_mode = rejection
-        choices = (
-            (self._KINDS[-1],)
-            if rejection
-            else self._KINDS
-        )
+        choices = (self._KINDS[-1],) if rejection else self._KINDS
         preferred = BandKind.BSF if rejection else self._last_amateur_kind
         self._kind.blockSignals(True)
         self._kind.clear()
@@ -4000,9 +3946,7 @@ class BandFilterWizardDialog(QDialog):
         )
 
     def _sync_snap_series(self) -> None:
-        recommended = (
-            ESeries.E96 if self.result_band().low_hz >= 100e6 else ESeries.E24
-        )
+        recommended = ESeries.E96 if self.result_band().low_hz >= 100e6 else ESeries.E24
         index = self._snap_series.findText(recommended.value)
         if index >= 0:
             self._snap_series.setCurrentIndex(index)
@@ -4223,9 +4167,7 @@ class FourPortMixedModeDialog(QDialog):
         self.setWindowTitle(tr("4-port mixed-mode"))
         self.setMinimumWidth(820)
         self._path = QLabel("-")
-        self._path.setTextInteractionFlags(
-            Qt.TextInteractionFlag.TextSelectableByMouse
-        )
+        self._path.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
         self._open_button = QPushButton(tr("Open .s4p…"))
         self._open_button.clicked.connect(self._choose_file)
         self._report: FourPortMixedMode | None = None
@@ -4266,9 +4208,7 @@ class FourPortMixedModeDialog(QDialog):
             ]
         )
         self._asymmetry.verticalHeader().setVisible(False)
-        self._asymmetry.setEditTriggers(
-            QAbstractItemView.EditTrigger.NoEditTriggers
-        )
+        self._asymmetry.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
         self._asymmetry.horizontalHeader().setSectionResizeMode(
             QHeaderView.ResizeMode.Stretch
         )
@@ -4335,9 +4275,7 @@ class FourPortMixedModeDialog(QDialog):
         if not path.lower().endswith(".csv"):
             path += ".csv"
         try:
-            Path(path).write_text(
-                mixed_mode_csv(self._report), encoding="utf-8"
-            )
+            Path(path).write_text(mixed_mode_csv(self._report), encoding="utf-8")
         except OSError as exc:
             QMessageBox.critical(self, tr("Export failed"), str(exc))
             return
@@ -4390,12 +4328,8 @@ class FourPortMixedModeDialog(QDialog):
                         ports=data.n_ports,
                     )
                 )
-            report = mixed_mode_4port(
-                data.s, data.frequency_hz, z0_ohm=data.z0_ohm
-            )
-            metrics = four_port_metrics(
-                data.s, data.frequency_hz, z0_ohm=data.z0_ohm
-            )
+            report = mixed_mode_4port(data.s, data.frequency_hz, z0_ohm=data.z0_ohm)
+            metrics = four_port_metrics(data.s, data.frequency_hz, z0_ohm=data.z0_ohm)
         except (TouchstoneError, FourPortError, OSError, ValueError) as exc:
             self._table.setRowCount(0)
             empty = np.array([], dtype=float)
@@ -4434,8 +4368,7 @@ class FourPortMixedModeDialog(QDialog):
         )
         self._summary.setText(
             tr(
-                "4-port, {points} points, {fmin}–{fmax}; "
-                "Zd={zd} Ω, Zc={zc} Ω{suffix}",
+                "4-port, {points} points, {fmin}–{fmax}; Zd={zd} Ω, Zc={zc} Ω{suffix}",
                 points=report.frequency_hz.size,
                 fmin=format_engineering(float(report.frequency_hz[0]), "Hz"),
                 fmax=format_engineering(float(report.frequency_hz[-1]), "Hz"),
@@ -4444,9 +4377,7 @@ class FourPortMixedModeDialog(QDialog):
                 suffix=suffix,
             )
         )
-        indices = np.linspace(
-            0, report.frequency_hz.size - 1, shown, dtype=int
-        )
+        indices = np.linspace(0, report.frequency_hz.size - 1, shown, dtype=int)
         self._table.setUpdatesEnabled(False)
         try:
             self._table.setRowCount(indices.size)
@@ -4483,9 +4414,7 @@ class FourPortMixedModeDialog(QDialog):
                     f"{metrics.cmrr_db[index]:.2f}",
                 )
                 for column, text in enumerate(asymmetry_values):
-                    self._asymmetry.setItem(
-                        row, column, QTableWidgetItem(text)
-                    )
+                    self._asymmetry.setItem(row, column, QTableWidgetItem(text))
         finally:
             self._asymmetry.setUpdatesEnabled(True)
 
@@ -4514,8 +4443,12 @@ class DiplexerDialog(QDialog):
         self.setWindowTitle(tr("Diplexer / multiplexer designer"))
         self.setMinimumWidth(760)
         self._design: (
-        DiplexerDesign | BandDiplexerDesign | DuplexerDesign | MultiplexerDesign | None
-    ) = None
+            DiplexerDesign
+            | BandDiplexerDesign
+            | DuplexerDesign
+            | MultiplexerDesign
+            | None
+        ) = None
         self._mode = QComboBox()
         self._mode.addItem(tr("LPF + HPF"), "lp-hp")
         self._mode.addItem(tr("BPF + BPF"), "bp-bp")
@@ -4824,9 +4757,7 @@ class DiplexerDialog(QDialog):
         form.addRow(tr("High band bandwidth"), self._tri_high_bw)
         form.addRow(tr("Bands"), self._multiplexer_table)
         form.addRow(self._multiplexer_buttons)
-        form.addRow(
-            _form_pair(tr("Order"), self._order, tr("Family"), self._family)
-        )
+        form.addRow(_form_pair(tr("Order"), self._order, tr("Family"), self._family))
         form.addRow(
             _form_pair(
                 tr("Ripple (dB)"),
@@ -4844,9 +4775,7 @@ class DiplexerDialog(QDialog):
             )
         )
         form.addRow(
-            _form_pair(
-                tr("Sweep start"), self._f_start, tr("Sweep stop"), self._f_stop
-            )
+            _form_pair(tr("Sweep start"), self._f_start, tr("Sweep stop"), self._f_stop)
         )
         form.addRow(tr("E-series snap"), self._snap_series)
         parasitics_row = QWidget()
@@ -5031,9 +4960,7 @@ class DiplexerDialog(QDialog):
         elif project.kind == "multiplexer":
             self._multiplexer_table.setRowCount(len(project.bands))
             for row, band in enumerate(project.bands):
-                self._multiplexer_table.setItem(
-                    row, 0, QTableWidgetItem(band.label)
-                )
+                self._multiplexer_table.setItem(row, 0, QTableWidgetItem(band.label))
                 self._multiplexer_table.setItem(
                     row, 1, QTableWidgetItem(f"{band.center_hz:g}")
                 )
@@ -5135,9 +5062,7 @@ class DiplexerDialog(QDialog):
         is_triplexer = mode == "triplexer"
         is_multiplexer = mode == "multiplexer"
         if is_duplexer:
-            self._summary.setText(
-                tr("Port 1 = antenna, port 2 = TX, port 3 = RX.")
-            )
+            self._summary.setText(tr("Port 1 = antenna, port 2 = TX, port 3 = RX."))
         elif is_triplexer:
             self._summary.setText(
                 tr("Port 1 = common, port 2 = low, port 3 = mid, port 4 = high.")
@@ -5220,9 +5145,7 @@ class DiplexerDialog(QDialog):
     def _run_assign_parts(self) -> None:
         if self._design is None:
             return
-        dialog = PartAssignmentDialog(
-            self._design, self._part_assignments, self
-        )
+        dialog = PartAssignmentDialog(self._design, self._part_assignments, self)
         if dialog.exec() != QDialog.DialogCode.Accepted:
             return
         self._part_assignments = dialog.assignments()
@@ -5241,9 +5164,7 @@ class DiplexerDialog(QDialog):
         if self._design is None or not self._part_assignments:
             return
         try:
-            result = apply_assigned_parts(
-                self._design, self._part_assignments
-            )
+            result = apply_assigned_parts(self._design, self._part_assignments)
         except PartApplicationError as exc:
             self._status.setText(str(exc))
             return
@@ -5292,10 +5213,7 @@ class DiplexerDialog(QDialog):
                 spacing=SweepSpacing.LOGARITHMIC,
             )
             design: (
-                DiplexerDesign
-                | BandDiplexerDesign
-                | DuplexerDesign
-                | MultiplexerDesign
+                DiplexerDesign | BandDiplexerDesign | DuplexerDesign | MultiplexerDesign
             )
             if self._mode.currentData() == "multiplexer":
                 multiplexer_config = MultiplexerConfig(
@@ -5457,9 +5375,7 @@ class DiplexerDialog(QDialog):
             return False
         report = system_report(self._design)
         schematic_images: list[tuple[str, bytes]] = []
-        for branch, panel in zip(
-            report.branches, self._schematic_panels, strict=False
-        ):
+        for branch, panel in zip(report.branches, self._schematic_panels, strict=False):
             try:
                 schematic_images.append(
                     (branch.label, panel.render_png_bytes(width=1400, height=700))
@@ -5475,9 +5391,7 @@ class DiplexerDialog(QDialog):
             )
         if self._parasitics_info is not None:
             notes.append(
-                "Parasitics: "
-                + _parasitics_text(self._parasitics_info.config)
-                + "."
+                "Parasitics: " + _parasitics_text(self._parasitics_info.config) + "."
             )
         if self._part_application is not None:
             notes.append(
@@ -5541,9 +5455,7 @@ class DiplexerDialog(QDialog):
             )
         if self._parasitics_info is not None:
             notes.append(
-                "Parasitics: "
-                + _parasitics_text(self._parasitics_info.config)
-                + "."
+                "Parasitics: " + _parasitics_text(self._parasitics_info.config) + "."
             )
         if self._part_application is not None:
             notes.append(
@@ -5583,11 +5495,7 @@ class DiplexerDialog(QDialog):
         if not path:
             return
         suffix = (
-            ".csv"
-            if "CSV" in selected
-            else ".html"
-            if "HTML" in selected
-            else ".md"
+            ".csv" if "CSV" in selected else ".html" if "HTML" in selected else ".md"
         )
         if not path.lower().endswith(suffix):
             path += suffix
@@ -5670,10 +5578,7 @@ class DiplexerDialog(QDialog):
     def _populate(
         self,
         design: (
-            DiplexerDesign
-            | BandDiplexerDesign
-            | DuplexerDesign
-            | MultiplexerDesign
+            DiplexerDesign | BandDiplexerDesign | DuplexerDesign | MultiplexerDesign
         ),
     ) -> None:
         if isinstance(design, MultiplexerDesign):
@@ -5827,15 +5732,11 @@ class DiplexerDialog(QDialog):
                         _db_text(band.insertion_loss_db),
                     ),
                     (
-                        tr("{label} out-of-band").format(
-                            label=band.label.capitalize()
-                        ),
+                        tr("{label} out-of-band").format(label=band.label.capitalize()),
                         _db_text(band.out_of_band_db),
                     ),
                     (
-                        tr("{label} return loss").format(
-                            label=band.label.capitalize()
-                        ),
+                        tr("{label} return loss").format(label=band.label.capitalize()),
                         _db_text(band.return_loss_db),
                     ),
                 ]
@@ -5845,12 +5746,8 @@ class DiplexerDialog(QDialog):
             second = metrics.bands[index + 1].label.capitalize()
             rows.append(
                 (
-                    tr("{first}/{second} crossover").format(
-                        first=first, second=second
-                    ),
-                    "n/a"
-                    if crossover is None
-                    else format_engineering(crossover, "Hz"),
+                    tr("{first}/{second} crossover").format(first=first, second=second),
+                    "n/a" if crossover is None else format_engineering(crossover, "Hz"),
                 )
             )
         self._metrics.setUpdatesEnabled(False)
@@ -5866,9 +5763,7 @@ class DiplexerDialog(QDialog):
             f"{band.label}: {len(circuit.elements)}"
             for band, circuit in zip(design.bands, design.circuits, strict=True)
         )
-        self._branch_summary.setText(
-            tr("Branch components: {counts}.", counts=counts)
-        )
+        self._branch_summary.setText(tr("Branch components: {counts}.", counts=counts))
         network = design.network
         headers = [tr("Frequency")]
         headers += [
@@ -5917,18 +5812,13 @@ class DiplexerDialog(QDialog):
     def _update_plot(
         self,
         design: (
-            DiplexerDesign
-            | BandDiplexerDesign
-            | DuplexerDesign
-            | MultiplexerDesign
+            DiplexerDesign | BandDiplexerDesign | DuplexerDesign | MultiplexerDesign
         ),
     ) -> None:
         network = design.network
         frequencies = network.frequency_hz
         if isinstance(design, MultiplexerDesign):
-            outputs = [
-                network.s[:, index + 1, 0] for index in range(len(design.bands))
-            ]
+            outputs = [network.s[:, index + 1, 0] for index in range(len(design.bands))]
             labels = [
                 tr(f"S{index + 2}1 ({band.label})")
                 for index, band in enumerate(design.bands)
@@ -5938,11 +5828,7 @@ class DiplexerDialog(QDialog):
                 for row in range(1, network.n_ports)
                 for column in range(row + 1, network.n_ports)
             ]
-            isolation = (
-                np.maximum.reduce(pairs)
-                if pairs
-                else np.array([], dtype=float)
-            )
+            isolation = np.maximum.reduce(pairs) if pairs else np.array([], dtype=float)
         else:
             outputs = [network.s[:, 1, 0], network.s[:, 2, 0]]
             if isinstance(design, DuplexerDesign):
@@ -5983,10 +5869,7 @@ class DiplexerDialog(QDialog):
     def _update_schematic(
         self,
         design: (
-            DiplexerDesign
-            | BandDiplexerDesign
-            | DuplexerDesign
-            | MultiplexerDesign
+            DiplexerDesign | BandDiplexerDesign | DuplexerDesign | MultiplexerDesign
         ),
     ) -> None:
         if isinstance(design, MultiplexerDesign):
@@ -6075,9 +5958,7 @@ def _mc_pair(first: float | None, second: float | None) -> str:
     return f"{first:.2f} / {second:.2f} dB"
 
 
-def _mc_triplet(
-    first: float | None, second: float | None, third: float | None
-) -> str:
+def _mc_triplet(first: float | None, second: float | None, third: float | None) -> str:
     if first is None or second is None or third is None:
         return "n/a"
     return f"{first:.2f} / {second:.2f} / {third:.2f} dB"

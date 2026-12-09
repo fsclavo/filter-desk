@@ -55,9 +55,7 @@ class ScikitRFAnalyzer:
             s[:, 1, 0] = s21
             s[:, 0, 1] = s12
             s[:, 1, 1] = s22
-            networks.append(
-                rf.Network(frequency=frequency, s=s, z0=z0_ref, name=el.id)
-            )
+            networks.append(rf.Network(frequency=frequency, s=s, z0=z0_ref, name=el.id))
 
         ratio = circuit.output_transformer_ratio
         if ratio != 1.0:
@@ -85,7 +83,7 @@ class ScikitRFAnalyzer:
 
         ntw = networks[0]
         for n in networks[1:]:
-            ntw = ntw ** n
+            ntw = ntw**n
 
         if abs(zs - zl) > 1e-12 * max(zs, zl):
             ntw.renormalize([zs, zl])

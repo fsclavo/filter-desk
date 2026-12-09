@@ -136,12 +136,9 @@ def export_smith_chart(
     suffix = out.suffix.lower()
     if suffix not in {".png", ".svg", ".pdf", ".jpg", ".jpeg", ".tif", ".tiff"}:
         raise ValueError(
-            f"unsupported Smith export format '{out.suffix}' "
-            "(use .png, .svg, .pdf, …)"
+            f"unsupported Smith export format '{out.suffix}' (use .png, .svg, .pdf, …)"
         )
-    fig = render_smith_figure(
-        result, markers=markers, title=title, figsize=figsize
-    )
+    fig = render_smith_figure(result, markers=markers, title=title, figsize=figsize)
     try:
         out.parent.mkdir(parents=True, exist_ok=True)
         fig.savefig(out, dpi=dpi, bbox_inches="tight", facecolor="white")

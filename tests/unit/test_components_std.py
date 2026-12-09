@@ -96,9 +96,7 @@ def test_e_series_values_spans_decades() -> None:
         (1.0, ESeries.E96, 1.0),
     ],
 )
-def test_nearest_e_series(
-    value: float, series: ESeries, expected: float
-) -> None:
+def test_nearest_e_series(value: float, series: ESeries, expected: float) -> None:
     assert nearest_e_series(value, series) == pytest.approx(expected, rel=1e-12)
 
 

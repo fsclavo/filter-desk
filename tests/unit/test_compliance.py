@@ -90,9 +90,7 @@ def _spec(
         (Fam.M_DERIVED, 3),
     ],
 )
-def test_supported_designs_meet_spec(
-    family: Fam, order: int, response: Resp
-) -> None:
+def test_supported_designs_meet_spec(family: Fam, order: int, response: Resp) -> None:
     ap = 0.1 if family == Fam.CHEBYSHEV_TYPE_I else 0.5
     spec = _spec(family, order, response, ap=ap)
     report = check_spec_compliance(spec, synthesize(spec).circuit, points=1200)

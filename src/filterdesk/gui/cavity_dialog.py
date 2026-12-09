@@ -60,9 +60,7 @@ class CavityDialog(QDialog):
         self._family.addItem(
             tr("Chebyshev I"), ApproximationFamily.CHEBYSHEV_TYPE_I.value
         )
-        self._family.addItem(
-            tr("Butterworth"), ApproximationFamily.BUTTERWORTH.value
-        )
+        self._family.addItem(tr("Butterworth"), ApproximationFamily.BUTTERWORTH.value)
         self._ripple = EngineeringLineEdit()
         self._ripple.setText("0.1")
         self._qu = EngineeringLineEdit()
@@ -82,9 +80,7 @@ class CavityDialog(QDialog):
         self._points.setValue(2001)
         self._spacing = QComboBox()
         self._spacing.addItem(tr("Linear"), SweepSpacing.LINEAR.value)
-        self._spacing.addItem(
-            tr("Logarithmic"), SweepSpacing.LOGARITHMIC.value
-        )
+        self._spacing.addItem(tr("Logarithmic"), SweepSpacing.LOGARITHMIC.value)
 
         self._confidence = ConfidenceBadge("cavity")
         self._summary = QLabel("-")
@@ -135,15 +131,9 @@ class CavityDialog(QDialog):
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)
         buttons.rejected.connect(self.reject)
         buttons.accepted.connect(self.accept)
-        buttons.addButton(
-            self._design_button, QDialogButtonBox.ButtonRole.ActionRole
-        )
-        buttons.addButton(
-            self._export_button, QDialogButtonBox.ButtonRole.ActionRole
-        )
-        buttons.addButton(
-            self._physical_button, QDialogButtonBox.ButtonRole.ActionRole
-        )
+        buttons.addButton(self._design_button, QDialogButtonBox.ButtonRole.ActionRole)
+        buttons.addButton(self._export_button, QDialogButtonBox.ButtonRole.ActionRole)
+        buttons.addButton(self._physical_button, QDialogButtonBox.ButtonRole.ActionRole)
         buttons.addButton(
             self._calibration_button, QDialogButtonBox.ButtonRole.ActionRole
         )
@@ -184,8 +174,7 @@ class CavityDialog(QDialog):
 
     def _on_family_changed(self) -> None:
         chebyshev = (
-            self._family.currentData()
-            == ApproximationFamily.CHEBYSHEV_TYPE_I.value
+            self._family.currentData() == ApproximationFamily.CHEBYSHEV_TYPE_I.value
         )
         self._ripple.setEnabled(chebyshev)
         self._run_design()

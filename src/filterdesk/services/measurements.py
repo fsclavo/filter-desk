@@ -29,9 +29,7 @@ class MeasurementRecord:
     s21: tuple[complex, ...] = ()
     s12: tuple[complex, ...] = ()
     s22: tuple[complex, ...] = ()
-    metadata: VnaMeasurementMetadata = field(
-        default_factory=VnaMeasurementMetadata
-    )
+    metadata: VnaMeasurementMetadata = field(default_factory=VnaMeasurementMetadata)
 
     @classmethod
     def from_arrays(
@@ -49,8 +47,7 @@ class MeasurementRecord:
     ) -> MeasurementRecord:
         frequency = tuple(float(value) for value in frequency_hz)
         arrays = [
-            tuple(complex(value) for value in values)
-            for values in (s11, s21, s12, s22)
+            tuple(complex(value) for value in values) for values in (s11, s21, s12, s22)
         ]
         if not frequency or any(len(values) != len(frequency) for values in arrays):
             raise ValueError("measurement arrays must be non-empty and aligned")
@@ -119,9 +116,7 @@ class MeasurementRecord:
         if isinstance(metadata_raw, dict):
             allowed = set(VnaMeasurementMetadata.__dataclass_fields__)
             values = {
-                key: value
-                for key, value in metadata_raw.items()
-                if key in allowed
+                key: value for key, value in metadata_raw.items() if key in allowed
             }
             try:
                 metadata = VnaMeasurementMetadata(**values)
@@ -146,9 +141,7 @@ class MeasurementRecord:
         return result
 
 
-def write_measurement(
-    record: MeasurementRecord, path: Path | str
-) -> tuple[Path, Path]:
+def write_measurement(record: MeasurementRecord, path: Path | str) -> tuple[Path, Path]:
     """Write a stored measurement as ``.s2p`` plus its VNA metadata sidecar."""
     target = Path(path)
     write_touchstone_s2p(

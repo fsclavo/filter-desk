@@ -185,12 +185,8 @@ def _design_at_order(
         )
         tx_synthesis = synthesize(tx_spec)
         rx_synthesis = synthesize(rx_spec)
-        tx_analysis = analyze_circuit(
-            tx_synthesis.circuit, sweep, backend=backend
-        )
-        rx_analysis = analyze_circuit(
-            rx_synthesis.circuit, sweep, backend=backend
-        )
+        tx_analysis = analyze_circuit(tx_synthesis.circuit, sweep, backend=backend)
+        rx_analysis = analyze_circuit(rx_synthesis.circuit, sweep, backend=backend)
     except (DiplexerError, SpecValidationError, ValueError) as exc:
         raise DuplexerError(str(exc)) from exc
     # Port 1 = antenna, port 2 = TX, port 3 = RX (independent of frequency).
@@ -248,11 +244,7 @@ def evaluate_duplexer(
     rx_peak = _max(s32, rx_mask)
     tx_iso = None if tx_peak is None else -tx_peak
     rx_iso = None if rx_peak is None else -rx_peak
-    worst_iso = (
-        None
-        if tx_iso is None or rx_iso is None
-        else min(tx_iso, rx_iso)
-    )
+    worst_iso = None if tx_iso is None or rx_iso is None else min(tx_iso, rx_iso)
     meets = (
         worst_iso is not None
         and tx_il is not None
@@ -308,9 +300,7 @@ def _validate_bands(
     low = min(tx_band[0], rx_band[0])
     high = max(tx_band[1], rx_band[1])
     if sweep.f_start_hz > low or sweep.f_stop_hz < high:
-        raise DuplexerError(
-            f"sweep must cover both passbands: {low:.6g}–{high:.6g} Hz"
-        )
+        raise DuplexerError(f"sweep must cover both passbands: {low:.6g}–{high:.6g} Hz")
 
 
 def _db(values: np.ndarray) -> NDArray[np.float64]:

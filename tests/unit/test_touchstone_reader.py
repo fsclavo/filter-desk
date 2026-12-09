@@ -49,9 +49,7 @@ def test_s2p_roundtrip(tmp_path: Path) -> None:
         ((1, 2), result.s12),
         ((2, 2), result.s22),
     ):
-        np.testing.assert_allclose(
-            data.s_param(i, j), expected, rtol=1e-9, atol=1e-12
-        )
+        np.testing.assert_allclose(data.s_param(i, j), expected, rtol=1e-9, atol=1e-12)
 
 
 def test_s1p_roundtrip(tmp_path: Path) -> None:
@@ -109,9 +107,7 @@ def test_snp_roundtrip_three_port(tmp_path: Path) -> None:
     frequency = np.array([1e6, 2e6, 3e6], dtype=float)
     values = np.arange(27, dtype=float).reshape(3, 3, 3)
     s = values * (0.01 + 0.02j)
-    network = SParameters(
-        frequency_hz=frequency, s=s, z0_ohm=75.0, source="unit-test"
-    )
+    network = SParameters(frequency_hz=frequency, s=s, z0_ohm=75.0, source="unit-test")
     path = tmp_path / "three.s3p"
     write_sparameters(network, path, comment="three-port")
     lines = path.read_text(encoding="utf-8").splitlines()
@@ -137,9 +133,7 @@ def test_s2p_writer_rejects_unequal_impedances(tmp_path: Path) -> None:
     result.z0_load_ohm = result.z0_source_ohm * 1.5
     with pytest.raises(ValueError) as exc:
         write_touchstone_s2p(result, tmp_path / "unequal.s2p")
-    assert str(exc.value) == (
-        "Touchstone writer requires equal real port impedances"
-    )
+    assert str(exc.value) == ("Touchstone writer requires equal real port impedances")
 
 
 def test_s2p_writer_accepts_small_impedance_difference(tmp_path: Path) -> None:
@@ -198,12 +192,7 @@ def test_db_format() -> None:
 
 
 def test_wrapped_records_and_comments() -> None:
-    text = (
-        "! a comment\n"
-        "# HZ S RI R 75\n"
-        "1e6 0.1 0.2 0.3 0.4\n"
-        "0.5 0.6 0.7 0.8\n"
-    )
+    text = "! a comment\n# HZ S RI R 75\n1e6 0.1 0.2 0.3 0.4\n0.5 0.6 0.7 0.8\n"
     data = parse_touchstone(text)
     assert data.n_points == 1
     assert data.z0_ohm == 75.0
@@ -252,11 +241,7 @@ def test_to_analysis_result() -> None:
 
 
 def test_summary_reports_shape_format_and_range() -> None:
-    text = (
-        "# HZ S RI R 75\n"
-        "1e6 0.1 0 0.2 0 0.3 0 0.4 0\n"
-        "2e6 0.5 0 0.6 0 0.7 0 0.8 0\n"
-    )
+    text = "# HZ S RI R 75\n1e6 0.1 0 0.2 0 0.3 0 0.4 0\n2e6 0.5 0 0.6 0 0.7 0 0.8 0\n"
     data = parse_touchstone(text)
     summary = data.summary()
     assert "2-port" in summary
@@ -267,10 +252,7 @@ def test_summary_reports_shape_format_and_range() -> None:
 
 
 def test_default_option_line_and_inline_comment() -> None:
-    text = (
-        "! header\n"
-        "1 0.5 90 0.1 0 0.5 90 0.2 -90 ! inline\n"
-    )
+    text = "! header\n1 0.5 90 0.1 0 0.5 90 0.2 -90 ! inline\n"
     data = parse_touchstone(text)
     assert data.freq_unit == "GHZ"
     assert data.data_format == "MA"
@@ -305,14 +287,10 @@ def test_errors() -> None:
     with pytest.raises(TouchstoneError, match="invalid numeric token"):
         parse_touchstone("# HZ S RI R 50\n1e6 0 oops 0 0 0 0 0 0\n")
     with pytest.raises(TouchstoneError, match="invalid port count"):
-        parse_touchstone(
-            "# HZ S RI R 50\n1e6 0 0 0 0 0 0 0 0\n", n_ports=0
-        )
+        parse_touchstone("# HZ S RI R 50\n1e6 0 0 0 0 0 0 0 0\n", n_ports=0)
     with pytest.raises(TouchstoneError) as exc:
         parse_touchstone("# HZ S RI R 50\n1e6 0 0 0 0 0 0 0 0 0\n")
-    assert str(exc.value) == (
-        "cannot infer port count; use a .sNp filename extension"
-    )
+    assert str(exc.value) == ("cannot infer port count; use a .sNp filename extension")
 
 
 def test_summary_handles_empty_data() -> None:
@@ -326,12 +304,7 @@ def test_summary_handles_empty_data() -> None:
 
 
 def test_blank_lines_tight_comments_and_multiple_inline_comments() -> None:
-    text = (
-        "!tight\n"
-        "\n"
-        "#HZ S RI R 50\n"
-        "1e6 0.5 0 0.2 0 0.3 0 0.25 0 ! first ! second\n"
-    )
+    text = "!tight\n\n#HZ S RI R 50\n1e6 0.5 0 0.2 0 0.3 0 0.25 0 ! first ! second\n"
     data = parse_touchstone(text)
     assert data.comments == ["tight"]
     assert data.freq_unit == "HZ"
@@ -363,9 +336,7 @@ def test_infer_two_port_from_wrapped_record() -> None:
 
 def test_filename_port_hint_overrides_width(tmp_path: Path) -> None:
     path = tmp_path / "wrong.s2p"
-    path.write_text(
-        "# HZ S RI R 50\n1e6 0.5 0\n", encoding="utf-8"
-    )
+    path.write_text("# HZ S RI R 50\n1e6 0.5 0\n", encoding="utf-8")
     with pytest.raises(TouchstoneError, match="data length"):
         read_touchstone(path)
 

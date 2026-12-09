@@ -104,9 +104,7 @@ class NanoVnaDialog(QDialog):
             self._port.addItem(port.label, port.device)
         if not ports:
             self._port.addItem(tr("No serial ports found"), "")
-            self._status.setText(
-                tr("Connect the NanoVNA and press Refresh.")
-            )
+            self._status.setText(tr("Connect the NanoVNA and press Refresh."))
         elif current:
             index = self._port.findData(current)
             if index >= 0:

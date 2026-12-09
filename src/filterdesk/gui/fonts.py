@@ -56,9 +56,7 @@ def apply_font_size(app: QApplication, mode: FontSize) -> QFont:
 
 def apply_saved_font_size(app: QApplication) -> FontSize:
     """Apply the font size stored in QSettings and return the chosen preset."""
-    raw = get_settings_store().get_str(
-        FONT_SIZE_KEY, FontSize.DEFAULT.value
-    )
+    raw = get_settings_store().get_str(FONT_SIZE_KEY, FontSize.DEFAULT.value)
     mode = font_size_from_code(raw)
     apply_font_size(app, mode)
     return mode

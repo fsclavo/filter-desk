@@ -73,9 +73,7 @@ def test_sensitivity_matches_analytic_series_inductor() -> None:
         * 0.01
     )
     magnitudes = np.abs(analytic)
-    assert row.max_abs_db_per_pct == pytest.approx(
-        float(np.max(magnitudes)), rel=1e-3
-    )
+    assert row.max_abs_db_per_pct == pytest.approx(float(np.max(magnitudes)), rel=1e-3)
     assert row.worst_frequency_hz == pytest.approx(
         float(frequency[int(np.argmax(magnitudes))])
     )
@@ -144,9 +142,7 @@ def test_cli_sensitivity(capsys: pytest.CaptureFixture[str]) -> None:
     assert "Component sensitivity" in out
 
 
-def test_cli_sensitivity_json(
-    capsys: pytest.CaptureFixture[str], tmp_path
-) -> None:
+def test_cli_sensitivity_json(capsys: pytest.CaptureFixture[str], tmp_path) -> None:
     limits = tmp_path / "limits.json"
     limits.write_text(
         json.dumps(

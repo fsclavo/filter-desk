@@ -64,11 +64,7 @@ def _ports() -> tuple[Port, Port]:
 def _series_lc_circuit() -> Circuit:
     port_in, port_out = _ports()
     return Circuit(
-        elements=[
-            IdealSeriesLC(
-                "X1", 1e-6, 1e-12, "in", "out", ElementRole.SERIES
-            )
-        ],
+        elements=[IdealSeriesLC("X1", 1e-6, 1e-12, "in", "out", ElementRole.SERIES)],
         port_in=port_in,
         port_out=port_out,
     )
@@ -121,9 +117,7 @@ def test_rows_include_tolerances_and_stress() -> None:
     assert base
     ref = base[0].ref
     stress = compute_stress(circuit, power_w=10.0, frequency_hz=100e6)
-    rows = build_sheet_rows(
-        circuit, tolerances={ref: 5.0}, stress=stress
-    )
+    rows = build_sheet_rows(circuit, tolerances={ref: 5.0}, stress=stress)
     row = next(r for r in rows if r.ref == ref)
     assert row.tolerance_pct == pytest.approx(5.0)
     assert row.v_peak_v is not None and row.v_peak_v > 0.0

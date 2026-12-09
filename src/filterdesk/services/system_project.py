@@ -65,18 +65,12 @@ class SystemProject:
                 raise SystemProjectError("high cutoff must be above low cutoff")
         elif self.kind in {"bp-bp", "triplexer", "multiplexer"}:
             expected = (
-                2
-                if self.kind == "bp-bp"
-                else 3
-                if self.kind == "triplexer"
-                else None
+                2 if self.kind == "bp-bp" else 3 if self.kind == "triplexer" else None
             )
             if len(self.bands) < 2:
                 raise SystemProjectError("at least two bands are required")
             if expected is not None and len(self.bands) != expected:
-                raise SystemProjectError(
-                    f"{self.kind} needs exactly {expected} bands"
-                )
+                raise SystemProjectError(f"{self.kind} needs exactly {expected} bands")
         elif self.kind == "duplexer":
             if any(
                 value is None
@@ -168,9 +162,7 @@ def system_project_from_mapping(data: MappingLike) -> SystemProject:
             sweep=sweep,
             snap_series=ESeries(str(snap_raw)) if snap_raw else None,
             parasitics=(
-                _parasitics_from_mapping(parasitics_raw)
-                if parasitics_raw
-                else None
+                _parasitics_from_mapping(parasitics_raw) if parasitics_raw else None
             ),
             bands=bands,
             low_cutoff_hz=_optional_float(data.get("low_cutoff_hz")),
@@ -180,9 +172,7 @@ def system_project_from_mapping(data: MappingLike) -> SystemProject:
             rx_center_hz=_optional_float(data.get("rx_center_hz")),
             rx_bandwidth_hz=_optional_float(data.get("rx_bandwidth_hz")),
             min_isolation_db=float(data.get("min_isolation_db", 60.0)),
-            max_insertion_loss_db=float(
-                data.get("max_insertion_loss_db", 3.0)
-            ),
+            max_insertion_loss_db=float(data.get("max_insertion_loss_db", 3.0)),
             auto_order=bool(data.get("auto_order", True)),
             max_order=int(data.get("max_order", 9)),
         )
@@ -223,9 +213,7 @@ def _parasitics_to_mapping(
     return {
         "inductor_q": config.inductor_q,
         "inductor_dcr_ohm": config.inductor_dcr_ohm,
-        "inductor_parallel_capacitance_f": (
-            config.inductor_parallel_capacitance_f
-        ),
+        "inductor_parallel_capacitance_f": (config.inductor_parallel_capacitance_f),
         "inductor_srf_hz": config.inductor_srf_hz,
         "capacitor_esr_ohm": config.capacitor_esr_ohm,
         "capacitor_esl_h": config.capacitor_esl_h,

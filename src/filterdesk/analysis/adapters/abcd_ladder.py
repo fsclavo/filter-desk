@@ -378,9 +378,7 @@ def _interp_model_curve(
     target = np.asarray(frequency_hz, dtype=float)
     log_f = np.log10(np.maximum(target, frequencies[0]))
     if np.all(values > 0.0):
-        result = 10.0 ** np.interp(
-            log_f, np.log10(frequencies), np.log10(values)
-        )
+        result = 10.0 ** np.interp(log_f, np.log10(frequencies), np.log10(values))
     else:
         result = np.interp(log_f, np.log10(frequencies), values)
     return np.asarray(result, dtype=np.float64)
@@ -394,9 +392,7 @@ def _z_nonideal_inductor(
     if el.q_curve:
         frequency_hz = np.asarray(omega, dtype=float) / (2.0 * np.pi)
         q_curve = _interp_model_curve(frequency_hz, el.q_curve)
-        resistance = (
-            2.0 * np.pi * frequency_hz * el.effective_inductance_h / q_curve
-        )
+        resistance = 2.0 * np.pi * frequency_hz * el.effective_inductance_h / q_curve
         if el.series_resistance_ohm > 0.0:
             resistance = np.maximum(resistance, el.series_resistance_ohm)
     elif (
@@ -469,9 +465,7 @@ def _element_abcd_impl(
             return _series_abcd(z)
         return _shunt_abcd(1.0 / z)
     if isinstance(el, NonIdealCapacitor):
-        z = _z_nonideal_capacitor(
-            omega, el.value_f, el.esr_ohm, el.esl_h, el.esr_curve
-        )
+        z = _z_nonideal_capacitor(omega, el.value_f, el.esr_ohm, el.esl_h, el.esr_curve)
         if el.role == ElementRole.SERIES:
             return _series_abcd(z)
         return _shunt_abcd(1.0 / z)
@@ -522,9 +516,7 @@ def _element_abcd_impl(
     if isinstance(el, MicrostripLineElement):
         return _microstrip_line_abcd(el, np.asarray(omega / (2.0 * np.pi), dtype=float))
     if isinstance(el, MicrostripStubElement):
-        z = _stub_input_impedance(
-            el, np.asarray(omega / (2.0 * np.pi), dtype=float)
-        )
+        z = _stub_input_impedance(el, np.asarray(omega / (2.0 * np.pi), dtype=float))
         if el.role == ElementRole.SERIES:
             return _series_abcd(np.asarray(z, dtype=np.complex128))
         y = 1.0 / z

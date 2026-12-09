@@ -160,9 +160,7 @@ def test_confirm_close_save_discard_cancel(
     assert window._confirm_close()
 
     saved: list[bool] = []
-    monkeypatch.setattr(
-        window, "_save_project", lambda: saved.append(True) or True
-    )
+    monkeypatch.setattr(window, "_save_project", lambda: saved.append(True) or True)
     assert window._confirm_close()
     assert saved == [True]
 
@@ -204,9 +202,7 @@ def test_rename_project_updates_title(monkeypatch: pytest.MonkeyPatch) -> None:
     session = DesignSession()
     session.synthesize_and_analyze()
     window = mw.MainWindow(session, auto_run=False)
-    monkeypatch.setattr(
-        mw.QInputDialog, "getText", lambda *a, **k: ("My Filter", True)
-    )
+    monkeypatch.setattr(mw.QInputDialog, "getText", lambda *a, **k: ("My Filter", True))
     window._rename_project()
     assert session.title == "My Filter"
     assert "My Filter" in window.windowTitle()
@@ -276,9 +272,7 @@ def test_schematic_context_menu_emits_on_right_click() -> None:
     view_pt = panel._view.mapFromScene(group.sceneBoundingRect().center())
     received: list[str] = []
     panel.context_menu_requested.connect(lambda eid, pos: received.append(eid))
-    QTest.mousePress(
-        panel._view.viewport(), Qt.MouseButton.RightButton, pos=view_pt
-    )
+    QTest.mousePress(panel._view.viewport(), Qt.MouseButton.RightButton, pos=view_pt)
     app.processEvents()
     assert received == [group.element_id]
     panel.close()
@@ -376,9 +370,7 @@ def test_schematic_edit_insert_and_undo(monkeypatch: pytest.MonkeyPatch) -> None
     assert "Series inductor" in sub_labels
     assert "Shunt capacitor" in sub_labels
 
-    monkeypatch.setattr(
-        QInputDialog, "getText", lambda *a, **k: ("10p", True)
-    )
+    monkeypatch.setattr(QInputDialog, "getText", lambda *a, **k: ("10p", True))
     window._insert_arm(first_id, ElementRole.SHUNT, "C", True)
     assert len(session.circuit.elements) == n + 1
     assert len(window._schematic._groups) == n + 1
@@ -420,9 +412,7 @@ def test_measured_overlay_toggles() -> None:
 
 
 @pytest.mark.parametrize("language", ["en", "es"])
-@pytest.mark.parametrize(
-    "mode", ["small", "default", "large", "extra_large"]
-)
+@pytest.mark.parametrize("mode", ["small", "default", "large", "extra_large"])
 def test_measurements_panel_can_shrink(language: str, mode: str) -> None:
     from PySide6.QtGui import QFont
     from PySide6.QtWidgets import QApplication, QPushButton
@@ -589,9 +579,7 @@ def test_file_menu_has_import_touchstone() -> None:
 
     app = QApplication.instance() or QApplication([])
     window = MainWindow(DesignSession(), auto_run=False)
-    menus = {
-        a.text(): a.menu() for a in window.menuBar().actions() if a.menu()
-    }
+    menus = {a.text(): a.menu() for a in window.menuBar().actions() if a.menu()}
     file_menu = menus.get("&File")
     assert file_menu is not None
     submenus = {a.text(): a.menu() for a in file_menu.actions() if a.menu()}
@@ -622,13 +610,9 @@ def test_file_menu_has_builtin_examples(monkeypatch: pytest.MonkeyPatch) -> None
 
     app = QApplication.instance() or QApplication([])
     window = MainWindow(DesignSession(), auto_run=False)
-    menus = {
-        a.text(): a.menu() for a in window.menuBar().actions() if a.menu()
-    }
+    menus = {a.text(): a.menu() for a in window.menuBar().actions() if a.menu()}
     examples_menu = {
-        a.text(): a.menu()
-        for a in menus["&File"].actions()
-        if a.menu()
+        a.text(): a.menu() for a in menus["&File"].actions() if a.menu()
     }.get("Open &example")
     assert examples_menu is not None
     assert len(examples_menu.actions()) == len(BUILTIN_EXAMPLES)
@@ -649,9 +633,7 @@ def test_tools_menu_holds_calculators() -> None:
 
     app = QApplication.instance() or QApplication([])
     window = MainWindow(DesignSession(), auto_run=False)
-    menus = {
-        a.text(): a.menu() for a in window.menuBar().actions() if a.menu()
-    }
+    menus = {a.text(): a.menu() for a in window.menuBar().actions() if a.menu()}
     design_menu = menus.get("&Design")
     tools_menu = menus.get("&Tools")
     assert design_menu is not None and tools_menu is not None
@@ -1014,9 +996,9 @@ def test_monte_carlo_dialog_builds_config() -> None:
     dialog._trials.setValue(250)
     dialog._tol.setText("2.5")
     dialog._seed.setText("7")
-    dialog._dist.setCurrentIndex(list(ToleranceDistribution).index(
-        ToleranceDistribution.NORMAL
-    ))
+    dialog._dist.setCurrentIndex(
+        list(ToleranceDistribution).index(ToleranceDistribution.NORMAL)
+    )
     config = dialog.to_config()
     assert config.n_trials == 250
     assert config.tolerance_pct == 2.5
@@ -1601,12 +1583,8 @@ def test_diplexer_dialog_applies_parasitics(tmp_path: Path) -> None:
     assert "parasitics" in dialog._status.text()
     design = dialog.current_design()
     assert design is not None
-    assert any(
-        isinstance(el, NonIdealInductor) for el in design.low_circuit.elements
-    )
-    assert any(
-        isinstance(el, NonIdealCapacitor) for el in design.high_circuit.elements
-    )
+    assert any(isinstance(el, NonIdealInductor) for el in design.low_circuit.elements)
+    assert any(isinstance(el, NonIdealCapacitor) for el in design.high_circuit.elements)
     bom_path = tmp_path / "parasitic_bom.md"
     assert dialog.export_build_sheet(bom_path)
     bom = bom_path.read_text(encoding="utf-8")
@@ -2423,9 +2401,7 @@ def test_main_window_power_stress() -> None:
     window._power.setValue(0.0)
     assert window._stress_label.text() == ""
     table2 = window._table._table
-    assert all(
-        table2.item(r, 6).text() == "" for r in range(table2.rowCount())
-    )
+    assert all(table2.item(r, 6).text() == "" for r in range(table2.rowCount()))
     window.close()
     assert app is not None
 
@@ -2936,10 +2912,7 @@ def test_theme_menu_persists_and_applies() -> None:
     window._apply_theme(ThemeMode.LIGHT)
     assert get_settings_store().get_str(THEME_KEY) == "light"
     assert window._theme_mode is ThemeMode.LIGHT
-    assert (
-        window._plots._mag.backgroundBrush().color().name()
-        == LIGHT.plot_background
-    )
+    assert window._plots._mag.backgroundBrush().color().name() == LIGHT.plot_background
     window._apply_theme(ThemeMode.SYSTEM)
     assert get_settings_store().get_str(THEME_KEY) == "system"
     window.close()

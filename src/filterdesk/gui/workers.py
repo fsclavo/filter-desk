@@ -51,9 +51,7 @@ class AnalyzeWorker(QObject):
 
     def run(self) -> None:
         try:
-            result = analyze_circuit(
-                self._circuit, self._sweep, backend=self._backend
-            )
+            result = analyze_circuit(self._circuit, self._sweep, backend=self._backend)
             self.finished.emit(result)
         except Exception as exc:  # noqa: BLE001 — surface to UI
             self.failed.emit(str(exc))
@@ -70,9 +68,7 @@ def start_analyze_thread(
     worker = AnalyzeWorker(circuit, sweep, backend)
     worker.moveToThread(thread)
     thread.started.connect(worker.run)
-    worker.finished.connect(
-        on_finished, Qt.ConnectionType.QueuedConnection
-    )
+    worker.finished.connect(on_finished, Qt.ConnectionType.QueuedConnection)
     worker.failed.connect(on_failed, Qt.ConnectionType.QueuedConnection)
     worker.finished.connect(thread.quit)
     worker.failed.connect(thread.quit)
@@ -131,9 +127,7 @@ def start_monte_carlo_thread(
     worker = MonteCarloWorker(circuit, sweep, config, limits)
     worker.moveToThread(thread)
     thread.started.connect(worker.run)
-    worker.finished.connect(
-        on_finished, Qt.ConnectionType.QueuedConnection
-    )
+    worker.finished.connect(on_finished, Qt.ConnectionType.QueuedConnection)
     worker.failed.connect(on_failed, Qt.ConnectionType.QueuedConnection)
     worker.finished.connect(thread.quit)
     worker.failed.connect(thread.quit)
@@ -190,9 +184,7 @@ def start_optimize_thread(
     worker = OptimizeWorker(circuit, sweep, limits, config)
     worker.moveToThread(thread)
     thread.started.connect(worker.run)
-    worker.finished.connect(
-        on_finished, Qt.ConnectionType.QueuedConnection
-    )
+    worker.finished.connect(on_finished, Qt.ConnectionType.QueuedConnection)
     worker.failed.connect(on_failed, Qt.ConnectionType.QueuedConnection)
     worker.finished.connect(thread.quit)
     worker.failed.connect(thread.quit)
@@ -229,9 +221,7 @@ def start_import_thread(
     worker = ImportTouchstoneWorker(path)
     worker.moveToThread(thread)
     thread.started.connect(worker.run)
-    worker.finished.connect(
-        on_finished, Qt.ConnectionType.QueuedConnection
-    )
+    worker.finished.connect(on_finished, Qt.ConnectionType.QueuedConnection)
     worker.failed.connect(on_failed, Qt.ConnectionType.QueuedConnection)
     worker.finished.connect(thread.quit)
     worker.failed.connect(thread.quit)
@@ -289,17 +279,13 @@ def start_nanovna_thread(
     worker = NanoVnaWorker(port, baudrate, start_hz, stop_hz, points)
     worker.moveToThread(thread)
     thread.started.connect(worker.run)
-    worker.finished.connect(
-        on_finished, Qt.ConnectionType.QueuedConnection
-    )
+    worker.finished.connect(on_finished, Qt.ConnectionType.QueuedConnection)
     worker.failed.connect(on_failed, Qt.ConnectionType.QueuedConnection)
     worker.finished.connect(thread.quit)
     worker.failed.connect(thread.quit)
     thread.finished.connect(worker.deleteLater)
     thread._filterdesk_worker = worker  # type: ignore[attr-defined]
     return thread, worker
-
-
 
 
 class DistributedDesignSignals(QObject):
@@ -381,9 +367,7 @@ def start_distributed_design(
     survives the runnable and the queued callback.
     """
     signals = DistributedDesignSignals(parent)
-    signals.finished.connect(
-        on_finished, Qt.ConnectionType.QueuedConnection
-    )
+    signals.finished.connect(on_finished, Qt.ConnectionType.QueuedConnection)
     signals.failed.connect(on_failed, Qt.ConnectionType.QueuedConnection)
     QThreadPool.globalInstance().start(
         DistributedDesignWorker(

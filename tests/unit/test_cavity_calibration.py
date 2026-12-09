@@ -75,10 +75,7 @@ def test_csv_parsing_comments_and_curve_direction(tmp_path: Path) -> None:
 def test_duplicate_dimensions_use_median(tmp_path: Path) -> None:
     path = _csv(
         tmp_path,
-        "dimension_mm,quantity,value\n"
-        "1.0,k,0.004\n"
-        "1.0,k,0.006\n"
-        "2.0,k,0.008\n",
+        "dimension_mm,quantity,value\n1.0,k,0.004\n1.0,k,0.006\n2.0,k,0.008\n",
     )
     curve = read_calibration_csv(path)[0]
     assert curve.points[0].value == pytest.approx(0.005)
@@ -138,9 +135,7 @@ def test_invalid_calibration_tables(tmp_path: Path) -> None:
             )
         )
     with pytest.raises(CalibrationError):
-        read_calibration_csv(
-            _csv(tmp_path, "dimension_mm,quantity,value\n1,k,0.1\n")
-        )
+        read_calibration_csv(_csv(tmp_path, "dimension_mm,quantity,value\n1,k,0.1\n"))
     with pytest.raises(CalibrationError):
         read_calibration_csv(
             _csv(
@@ -264,12 +259,8 @@ def test_cli_cavity_calibrate_json_text_and_errors(
     assert payload["kind"] == "cavity-calibration"
     assert len(payload["curves"]) == 3
     assert payload["targets"][0]["label"] == "k12"
-    assert payload["targets"][0]["dimension_mm"] == pytest.approx(
-        2.4463681, abs=1e-5
-    )
-    assert payload["targets"][2]["dimension_mm"] == pytest.approx(
-        6.02119, abs=1e-5
-    )
+    assert payload["targets"][0]["dimension_mm"] == pytest.approx(2.4463681, abs=1e-5)
+    assert payload["targets"][2]["dimension_mm"] == pytest.approx(6.02119, abs=1e-5)
 
     code = main(
         [
@@ -288,8 +279,7 @@ def test_cli_cavity_calibrate_json_text_and_errors(
 
     partial = _csv(
         tmp_path,
-        "dimension_mm,quantity,value\n"
-        "1,k,0.004\n2,k,0.006\n",
+        "dimension_mm,quantity,value\n1,k,0.004\n2,k,0.006\n",
     )
     code = main(
         [

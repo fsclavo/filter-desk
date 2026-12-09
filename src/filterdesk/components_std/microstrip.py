@@ -73,14 +73,10 @@ def _z0_eeff(wh: float, er: float) -> tuple[float, float]:
         eeff = (er + 1.0) / 2.0 + (er - 1.0) / 2.0 * (
             1.0 / math.sqrt(1.0 + 12.0 / wh) + 0.04 * (1.0 - wh) ** 2
         )
-        z0 = ETA0 / (2.0 * math.pi * math.sqrt(eeff)) * math.log(
-            8.0 / wh + wh / 4.0
-        )
+        z0 = ETA0 / (2.0 * math.pi * math.sqrt(eeff)) * math.log(8.0 / wh + wh / 4.0)
     else:
         eeff = (er + 1.0) / 2.0 + (er - 1.0) / 2.0 / math.sqrt(1.0 + 12.0 / wh)
-        z0 = ETA0 / math.sqrt(eeff) / (
-            wh + 1.393 + 0.667 * math.log(wh + 1.444)
-        )
+        z0 = ETA0 / math.sqrt(eeff) / (wh + 1.393 + 0.667 * math.log(wh + 1.444))
     return z0, eeff
 
 
@@ -157,9 +153,12 @@ def _losses(
         conductor_np_m *= roughness
     lambda0 = C0 / frequency_hz
     if substrate.er > 1.0:
-        dielectric_np_m = (math.pi / lambda0) * (substrate.er / math.sqrt(eeff)) * (
-            (eeff - 1.0) / (substrate.er - 1.0)
-        ) * substrate.tan_delta
+        dielectric_np_m = (
+            (math.pi / lambda0)
+            * (substrate.er / math.sqrt(eeff))
+            * ((eeff - 1.0) / (substrate.er - 1.0))
+            * substrate.tan_delta
+        )
     else:
         dielectric_np_m = 0.0
     return conductor_np_m * 8.686, dielectric_np_m * 8.686
@@ -181,9 +180,7 @@ def design_microstrip(
     wh = width_mm / substrate.h_mm
     z0, eeff = _z0_eeff(wh, substrate.er)
     wavelength = C0 / (frequency_hz * math.sqrt(eeff))
-    conductor, dielectric = _losses(
-        z0, width_mm, eeff, substrate, frequency_hz
-    )
+    conductor, dielectric = _losses(z0, width_mm, eeff, substrate, frequency_hz)
     return MicrostripLine(
         substrate=substrate,
         z0_ohm=z0,

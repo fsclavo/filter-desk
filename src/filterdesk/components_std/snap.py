@@ -126,17 +126,13 @@ def snap_circuit(
             new_elements.append(dataclasses.replace(el, value_ohm=r_new))
         elif isinstance(el, (IdealSeriesLC, IdealParallelLC)):
             if preserve:
-                l_new, c_new = _snap_pair_preserve(
-                    el.value_h, el.value_f, series_enum
-                )
+                l_new, c_new = _snap_pair_preserve(el.value_h, el.value_f, series_enum)
             else:
                 l_new = snap(el.value_h, snap_l)
                 c_new = snap(el.value_f, snap_c)
             record(el.id, "L", el.value_h, l_new)
             record(el.id, "C", el.value_f, c_new)
-            new_elements.append(
-                dataclasses.replace(el, value_h=l_new, value_f=c_new)
-            )
+            new_elements.append(dataclasses.replace(el, value_h=l_new, value_f=c_new))
         elif isinstance(el, (IdealBruneLC, IdealDualBruneLC)):
             if preserve:
                 ls_new, cs_new = _snap_pair_preserve(

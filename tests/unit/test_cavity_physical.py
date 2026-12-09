@@ -86,9 +86,7 @@ def test_length_and_gap_are_consistent() -> None:
 def test_inner_diameter_and_z0_warning() -> None:
     matched = design_coaxial_cavity(
         _filter_design(),
-        CoaxialCavityConfig(
-            outer_diameter_mm=50.0, inner_diameter_mm=21.7299104
-        ),
+        CoaxialCavityConfig(outer_diameter_mm=50.0, inner_diameter_mm=21.7299104),
     )
     assert matched.characteristic_impedance_ohm == pytest.approx(50.0, abs=1e-6)
     assert not any("Specified inner diameter" in w for w in matched.warnings)
@@ -139,9 +137,7 @@ def test_invalid_physical_config() -> None:
     with pytest.raises(CavityPhysicalError):
         CoaxialCavityConfig(outer_diameter_mm=50.0, length_mm=0.0)
     with pytest.raises(CavityPhysicalError):
-        CoaxialCavityConfig(
-            outer_diameter_mm=50.0, length_mm=400.0, tuning_gap_mm=1.0
-        )
+        CoaxialCavityConfig(outer_diameter_mm=50.0, length_mm=400.0, tuning_gap_mm=1.0)
     with pytest.raises(CavityPhysicalError):
         CoaxialCavityConfig(
             outer_diameter_mm=50.0,

@@ -84,9 +84,7 @@ def _networks(draw: st.DrawFn) -> SParameters:
             max_size=count,
         )
     )
-    s = np.asarray(values, dtype=np.complex128).reshape(
-        frequency.size, ports, ports
-    )
+    s = np.asarray(values, dtype=np.complex128).reshape(frequency.size, ports, ports)
     z0 = draw(
         st.floats(
             min_value=1.0,
@@ -110,9 +108,7 @@ def test_touchstone_snp_roundtrip(network: SParameters, io_dir: Path) -> None:
     np.testing.assert_allclose(
         loaded.frequency_hz, network.frequency_hz, rtol=1e-13, atol=0.0
     )
-    np.testing.assert_allclose(
-        loaded.s, network.s, rtol=1e-12, atol=1e-15
-    )
+    np.testing.assert_allclose(loaded.s, network.s, rtol=1e-12, atol=1e-15)
     assert loaded.z0_ohm == pytest.approx(network.z0_ohm, rel=1e-11)
 
 

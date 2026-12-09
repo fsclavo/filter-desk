@@ -140,9 +140,7 @@ def _rms(values: NDArray[np.float64]) -> float:
     return float(np.sqrt(np.mean(np.asarray(values, dtype=float) ** 2)))
 
 
-def _select_points(
-    measured: AnalysisResult, cfg: VnaTuningConfig
-) -> NDArray[np.int_]:
+def _select_points(measured: AnalysisResult, cfg: VnaTuningConfig) -> NDArray[np.int_]:
     freq = np.asarray(measured.frequency_hz, dtype=float)
     if freq.ndim != 1 or freq.size < 2:
         raise VnaTuningError("measured data must have at least two frequency points")
@@ -179,9 +177,7 @@ def _selected_params(
     return params
 
 
-def _component_bounds(
-    x0: NDArray[np.float64], cfg: VnaTuningConfig
-) -> Bounds:
+def _component_bounds(x0: NDArray[np.float64], cfg: VnaTuningConfig) -> Bounds:
     mode = VnaBoundMode(str(cfg.bound_mode))
     if mode is VnaBoundMode.LOCAL:
         return relative_bounds(x0, cfg.bound_pct)
@@ -299,9 +295,7 @@ def fit_circuit_to_measurement(
     )
     n_components = len(params)
     if cfg.fit_phase:
-        nuisance_x0 = np.asarray(
-            [delay_ns, phase_s21_deg, phase_s11_deg], dtype=float
-        )
+        nuisance_x0 = np.asarray([delay_ns, phase_s21_deg, phase_s11_deg], dtype=float)
         nuisance_bounds = Bounds(
             lower=np.asarray([-cfg.max_delay_ns, -180.0, -180.0]),
             upper=np.asarray([cfg.max_delay_ns, 180.0, 180.0]),
@@ -422,9 +416,7 @@ def fit_circuit_to_measurement(
         h_sim = analyze_at_frequencies(final_circuit, h_freq, backend=cfg.backend)
         h_s11_sim = np.maximum(mag_db(h_sim.s11), cfg.floor_db)
         h_s21_sim = np.maximum(mag_db(h_sim.s21), cfg.floor_db)
-        holdout_rms = _rms(
-            np.concatenate((h_s11_sim - h_s11, h_s21_sim - h_s21))
-        )
+        holdout_rms = _rms(np.concatenate((h_s11_sim - h_s11, h_s21_sim - h_s21)))
         holdout_s11 = _rms(h_s11_sim - h_s11)
         holdout_s21 = _rms(h_s21_sim - h_s21)
         holdout_points = int(h_freq.size)

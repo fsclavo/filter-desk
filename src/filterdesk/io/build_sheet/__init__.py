@@ -609,9 +609,7 @@ def render_build_sheet_html(
         parts.append("</table>")
 
     if harmonics is not None and harmonics.harmonics:
-        fundamental = html.escape(
-            format_engineering(harmonics.fundamental_hz, "Hz")
-        )
+        fundamental = html.escape(format_engineering(harmonics.fundamental_hz, "Hz"))
         parts += [
             "<h2>Harmonic rejection</h2>",
             (
@@ -822,8 +820,7 @@ def render_multiplexer_build_sheet_markdown(
         "| " + " | ".join("---" for _ in headers) + " |",
     ]
     lines += [
-        "| " + " | ".join((label, *_table_cells(row))) + " |"
-        for label, row in rows
+        "| " + " | ".join((label, *_table_cells(row))) + " |" for label, row in rows
     ]
     if assumptions:
         lines += ["", "## Assumptions", ""]
@@ -887,8 +884,7 @@ def render_multiplexer_build_sheet_html(
     for label, row in rows:
         html_parts.append("<tr>")
         html_parts += [
-            f"<td>{html.escape(cell)}</td>"
-            for cell in (label, *_table_cells(row))
+            f"<td>{html.escape(cell)}</td>" for cell in (label, *_table_cells(row))
         ]
         html_parts.append("</tr>")
     html_parts.append("</table>")
@@ -923,9 +919,7 @@ def write_multiplexer_build_sheet(
     """Write a combined system BOM/build sheet (CSV, Markdown or HTML)."""
     target = Path(path)
     assumption_items = (
-        _multiplexer_assumptions(branches)
-        if assumptions is None
-        else list(assumptions)
+        _multiplexer_assumptions(branches) if assumptions is None else list(assumptions)
     )
     suffix = target.suffix.lower()
     if suffix == ".csv":
@@ -1015,8 +1009,7 @@ def write_build_sheet(
     if practicality is not None:
         note_items.append(f"Practicality: {practicality.summary}")
         note_items.extend(
-            f"Practicality warning: {warning}"
-            for warning in practicality.warnings
+            f"Practicality warning: {warning}" for warning in practicality.warnings
         )
         note_items.extend(
             f"Practicality suggestion: {suggestion}"

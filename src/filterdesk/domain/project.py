@@ -309,12 +309,8 @@ def circuit_from_mapping(data: dict[str, Any]) -> Circuit:
                     node_b=str(row["node_b"]),
                     role=role,
                     g=g,
-                    l_series_resistance_ohm=float(
-                        row.get("l_series_R_Ohm", 0.0)
-                    ),
-                    l_parallel_capacitance_f=float(
-                        row.get("l_parallel_C_F", 0.0)
-                    ),
+                    l_series_resistance_ohm=float(row.get("l_series_R_Ohm", 0.0)),
+                    l_parallel_capacitance_f=float(row.get("l_parallel_C_F", 0.0)),
                     l_srf_hz=_opt_float(row.get("l_srf_hz")),
                     c_esr_ohm=float(row.get("c_esr_Ohm", 0.0)),
                     c_esl_h=float(row.get("c_esl_H", 0.0)),
@@ -330,12 +326,8 @@ def circuit_from_mapping(data: dict[str, Any]) -> Circuit:
                     node_b=str(row["node_b"]),
                     role=role,
                     g=g,
-                    l_series_resistance_ohm=float(
-                        row.get("l_series_R_Ohm", 0.0)
-                    ),
-                    l_parallel_capacitance_f=float(
-                        row.get("l_parallel_C_F", 0.0)
-                    ),
+                    l_series_resistance_ohm=float(row.get("l_series_R_Ohm", 0.0)),
+                    l_parallel_capacitance_f=float(row.get("l_parallel_C_F", 0.0)),
                     l_srf_hz=_opt_float(row.get("l_srf_hz")),
                     c_esr_ohm=float(row.get("c_esr_Ohm", 0.0)),
                     c_esl_h=float(row.get("c_esl_H", 0.0)),

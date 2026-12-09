@@ -13,9 +13,7 @@ from filterdesk.services.system_rebuild import SystemDesign, rebuild_system_desi
 
 @dataclass(frozen=True, slots=True)
 class SystemSnapResult:
-    design: (
-        DiplexerDesign | BandDiplexerDesign | DuplexerDesign | MultiplexerDesign
-    )
+    design: DiplexerDesign | BandDiplexerDesign | DuplexerDesign | MultiplexerDesign
     reports: tuple[SnapReport, ...]
     series: ESeries
     strategy: SnapStrategy

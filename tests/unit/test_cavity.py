@@ -100,13 +100,8 @@ def test_coupling_values_match_prototype(order: int) -> None:
         _sweep(),
     )
     fbw = 0.1
-    expected_k = [
-        fbw / math.sqrt(g[index] * g[index + 1])
-        for index in range(1, order)
-    ]
-    assert [coupling.k for coupling in design.couplings] == pytest.approx(
-        expected_k
-    )
+    expected_k = [fbw / math.sqrt(g[index] * g[index + 1]) for index in range(1, order)]
+    assert [coupling.k for coupling in design.couplings] == pytest.approx(expected_k)
     assert design.qe_in == pytest.approx(g[0] * g[1] / fbw)
     assert design.qe_out == pytest.approx(g[order] * g[order + 1] / fbw)
 

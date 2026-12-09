@@ -95,9 +95,7 @@ class CoupledLineBpfDesign:
 
     def summary(self) -> str:
         substrate = (
-            ""
-            if self.substrate is None
-            else f", substrate {self.substrate.name}"
+            "" if self.substrate is None else f", substrate {self.substrate.name}"
         )
         return (
             f"Coupled-line BPF: {self.config.order} resonators, "
@@ -115,15 +113,11 @@ def _g_values(config: CoupledLineBpfConfig) -> tuple[float, ...]:
     return chebyshev_type_i_g_values(config.order, config.ripple_db)
 
 
-def _inverter_values(
-    g: tuple[float, ...], fbw: float
-) -> tuple[float, ...]:
+def _inverter_values(g: tuple[float, ...], fbw: float) -> tuple[float, ...]:
     n = len(g) - 2
     values = [math.sqrt(math.pi * fbw / (2.0 * g[0] * g[1]))]
     for index in range(1, n):
-        values.append(
-            math.pi * fbw / (2.0 * math.sqrt(g[index] * g[index + 1]))
-        )
+        values.append(math.pi * fbw / (2.0 * math.sqrt(g[index] * g[index + 1])))
     values.append(math.sqrt(math.pi * fbw / (2.0 * g[n] * g[n + 1])))
     return tuple(values)
 
@@ -210,9 +204,7 @@ def design_coupled_line_bpf(
     inductance = 1.0 / ((2.0 * math.pi * config.center_hz) ** 2 * capacitance)
     response = np.zeros((frequencies.size, 2, 2), dtype=np.complex128)
     for index, frequency in enumerate(omega):
-        susceptance = 1j * (
-            frequency * capacitance - 1.0 / (frequency * inductance)
-        )
+        susceptance = 1j * (frequency * capacitance - 1.0 / (frequency * inductance))
         matrix = np.eye(2, dtype=np.complex128)
         for section_index, value in enumerate(j_norm):
             inverter = value * y0
@@ -243,8 +235,7 @@ def design_coupled_line_bpf(
     ]
     if sub is None:
         warnings.append(
-            "No substrate selected; physical width/gap geometry was not "
-            "synthesized."
+            "No substrate selected; physical width/gap geometry was not synthesized."
         )
     else:
         warnings.append(

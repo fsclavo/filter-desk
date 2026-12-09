@@ -96,9 +96,7 @@ def write_touchstone_s1p(
     out.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
-def sample_s21_db_at(
-    result: AnalysisResult, frequency_hz: float
-) -> float:
+def sample_s21_db_at(result: AnalysisResult, frequency_hz: float) -> float:
     """Interpolate |S21| dB at a frequency (nearest neighbor)."""
     idx = int(np.argmin(np.abs(result.frequency_hz - frequency_hz)))
     mag = abs(result.s21[idx])

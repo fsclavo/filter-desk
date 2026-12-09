@@ -103,9 +103,7 @@ def run_components(args: argparse.Namespace) -> int:
         if args.export is not None:
             write_component_library(catalog_parts, args.export)
             print(f"Wrote {args.export}", file=sys.stderr)
-        selected = search_parts(
-            catalog_parts, kind=args.kind, query=str(args.search)
-        )
+        selected = search_parts(catalog_parts, kind=args.kind, query=str(args.search))
     except (ComponentLibraryError, OSError, ValueError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
@@ -135,9 +133,7 @@ def run_components(args: argparse.Namespace) -> int:
                             "source": part.source,
                             "notes": part.notes,
                             "model": (
-                                None
-                                if part.model is None
-                                else part.model.to_mapping()
+                                None if part.model is None else part.model.to_mapping()
                             ),
                         }
                         for part in selected
@@ -175,8 +171,7 @@ def run_component_curve(args: argparse.Namespace) -> int:
         )
         updated = replace(target, model=model)
         new_parts = tuple(
-            updated if part.id == target.id else part
-            for part in library_parts
+            updated if part.id == target.id else part for part in library_parts
         )
         write_component_library(new_parts, args.output)
     except (ComponentLibraryError, OSError, ValueError) as exc:
@@ -212,16 +207,13 @@ def run_mixed_mode(args: argparse.Namespace) -> int:
             raise FourPortError(
                 f"mixed-mode requires a 4-port file (got {data.n_ports})"
             )
-        mixed_report = mixed_mode_4port(
-            data.s, data.frequency_hz, z0_ohm=data.z0_ohm
-        )
-        metrics = four_port_metrics(
-            data.s, data.frequency_hz, z0_ohm=data.z0_ohm
-        )
+        mixed_report = mixed_mode_4port(data.s, data.frequency_hz, z0_ohm=data.z0_ohm)
+        metrics = four_port_metrics(data.s, data.frequency_hz, z0_ohm=data.z0_ohm)
     except (TouchstoneError, FourPortError, OSError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
     if args.json:
+
         def _complex_matrix(
             matrix: NDArray[np.complex128],
         ) -> list[list[list[list[float]]]]:
@@ -268,8 +260,7 @@ def run_mixed_mode(args: argparse.Namespace) -> int:
                 mixed_report.scc[index, 1, 0],
             )
             dbs = [
-                20.0 * math.log10(max(float(np.abs(value)), 1e-15))
-                for value in values
+                20.0 * math.log10(max(float(np.abs(value)), 1e-15)) for value in values
             ]
             print(
                 f"{freq:12.6g}  {dbs[0]:10.2f}  {dbs[1]:10.2f}  "
@@ -318,9 +309,7 @@ def run_network(args: argparse.Namespace) -> int:
                 load = 0j
             else:
                 load = complex(parse_si(text))
-            network_result = network.terminate(
-                args.port, z_load_ohm=load
-            )
+            network_result = network.terminate(args.port, z_load_ohm=load)
         elif args.network_command == "combine":
             network_result = SParameters.parallel_branches(
                 [read_sparameters(path) for path in args.branches]
@@ -425,9 +414,7 @@ def run_coupled_line(args: argparse.Namespace) -> int:
         )
         write_sparameters(coupled_design.network, args.output)
         if args.layout_output is not None and args.layout is None:
-            raise CoupledLayoutError(
-                "--layout-output requires --layout"
-            )
+            raise CoupledLayoutError("--layout-output requires --layout")
         layout = None
         layout_mode = args.layout or (
             "hairpin" if args.gerber_dir is not None else None
@@ -548,9 +535,7 @@ def run_cavity(args: argparse.Namespace) -> int:
             bandwidth_hz=bandwidth,
             order=int(args.order),
             family=ApproximationFamily(str(args.family)),
-            ripple_db=(
-                float(args.ripple) if args.ripple is not None else None
-            ),
+            ripple_db=(float(args.ripple) if args.ripple is not None else None),
             qu=float(args.qu) if args.qu is not None else None,
             z0_ohm=parse_si(str(args.z0)),
         )
@@ -596,9 +581,7 @@ def run_cavity(args: argparse.Namespace) -> int:
                         else None
                     ),
                     z0_ohm=parse_si(str(args.z0)),
-                    conductivity_s_m=parse_si(
-                        str(args.metal_conductivity)
-                    ),
+                    conductivity_s_m=parse_si(str(args.metal_conductivity)),
                     dielectric_er=parse_si(str(args.dielectric_er)),
                     loss_tangent=parse_si(str(args.loss_tangent)),
                     tuning_gap_mm=(
@@ -607,9 +590,7 @@ def run_cavity(args: argparse.Namespace) -> int:
                         else None
                     ),
                     length_mm=(
-                        parse_si(str(args.length))
-                        if args.length is not None
-                        else None
+                        parse_si(str(args.length)) if args.length is not None else None
                     ),
                 ),
             )
@@ -659,21 +640,15 @@ def run_cavity(args: argparse.Namespace) -> int:
                         }
                         for coupling in design.couplings
                     ],
-                    "coupling_matrix": [
-                        list(row) for row in design.coupling_matrix
-                    ],
+                    "coupling_matrix": [list(row) for row in design.coupling_matrix],
                     "qe_in": design.qe_in,
                     "qe_out": design.qe_out,
                     "center_il_db": design.center_il_db,
                     "n_points": design.network.n_points,
                     "warnings": list(
-                        design.warnings
-                        if physical is None
-                        else physical.warnings
+                        design.warnings if physical is None else physical.warnings
                     ),
-                    "physical": (
-                        None if physical is None else physical.to_mapping()
-                    ),
+                    "physical": (None if physical is None else physical.to_mapping()),
                 },
                 indent=2,
             )
@@ -696,9 +671,7 @@ def run_cavity(args: argparse.Namespace) -> int:
                     f"BW={target.coupling_bandwidth_hz / 1e6:.6g} MHz"
                 )
             if config.qu is None:
-                print(
-                    "  using the estimated physical Qu for the exported .s2p"
-                )
+                print("  using the estimated physical Qu for the exported .s2p")
             for warning in physical.warnings:
                 print(f"warning: {warning}", file=sys.stderr)
         else:
@@ -732,8 +705,7 @@ def run_cavity_calibrate(args: argparse.Namespace) -> int:
                 dimension = f"{target.dimension_mm:.6g} mm"
             suffix = " (extrapolated)" if target.extrapolated else ""
             print(
-                f"  {target.label}: target {target.target:.6g} -> "
-                f"{dimension}{suffix}"
+                f"  {target.label}: target {target.target:.6g} -> {dimension}{suffix}"
             )
         for warning in result.warnings:
             print(f"warning: {warning}", file=sys.stderr)
@@ -752,9 +724,7 @@ def run_component_compare(args: argparse.Namespace) -> int:
         if target is None:
             raise ComponentLibraryError(f"unknown part {args.part}")
         if target.model is None:
-            raise ComponentLibraryError(
-                f"part {target.mpn} has no model curve"
-            )
+            raise ComponentLibraryError(f"part {target.mpn} has no model curve")
         measured_points = read_curve_csv(args.csv)
         comparison = compare_model_curve(
             target.model,
@@ -969,4 +939,3 @@ def run_tune_vna(args: argparse.Namespace) -> int:
         pct = (final / initial - 1.0) * 100.0
         print(f"  {ref}: {initial:.6g} -> {final:.6g} ({pct:+.2f}%)")
     return 0
-

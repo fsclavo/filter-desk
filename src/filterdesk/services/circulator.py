@@ -72,9 +72,7 @@ def _amplitude(db: float) -> float:
     return float(10.0 ** (-db / 20.0))
 
 
-def design_circulator(
-    config: CirculatorConfig, sweep: SweepConfig
-) -> CirculatorDesign:
+def design_circulator(config: CirculatorConfig, sweep: SweepConfig) -> CirculatorDesign:
     """Build a 3-port circulating network: 1→2, 2→3, 3→1."""
     frequencies = np.asarray(sweep.frequencies_hz(), dtype=np.float64)
     through = _amplitude(config.insertion_loss_db)
@@ -103,9 +101,7 @@ def design_isolator(config: CirculatorConfig, sweep: SweepConfig) -> IsolatorDes
     """Terminate port 3 of the circulator model with a matched load."""
     circulator = design_circulator(config, sweep)
     try:
-        network = circulator.network.terminate(
-            3, z_load_ohm=complex(config.z0_ohm)
-        )
+        network = circulator.network.terminate(3, z_load_ohm=complex(config.z0_ohm))
     except MultiportError as exc:  # pragma: no cover - defensive
         raise CirculatorError(str(exc)) from exc
     return IsolatorDesign(config=config, sweep=sweep, network=network)

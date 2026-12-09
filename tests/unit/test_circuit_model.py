@@ -148,9 +148,7 @@ def test_element_types_and_self_resonance() -> None:
     expected_l = 1.0 / (2.0 * math.pi * math.sqrt(1e-6 * 1e-12))
     assert inductor_cp.self_resonant_frequency_hz == pytest.approx(expected_l)
 
-    capacitor = NonIdealCapacitor(
-        "C", 1e-12, "a", "b", ElementRole.SHUNT, esl_h=0.0
-    )
+    capacitor = NonIdealCapacitor("C", 1e-12, "a", "b", ElementRole.SHUNT, esl_h=0.0)
     assert capacitor.self_resonant_frequency_hz is None
     capacitor_esl = NonIdealCapacitor(
         "C", 1e-12, "a", "b", ElementRole.SHUNT, esl_h=1e-9

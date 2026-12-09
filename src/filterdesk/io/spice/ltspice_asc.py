@@ -49,9 +49,7 @@ class _Layout:
         (ax, ay), (bx, by) = _PINS[symbol]
         return [(cx + ax, cy + ay), (cx + bx, cy + by)]
 
-    def place(
-        self, symbol: str, name: str, value: str, net_a: str, net_b: str
-    ) -> None:
+    def place(self, symbol: str, name: str, value: str, net_a: str, net_b: str) -> None:
         cx, cy = self.x, _Y
         self.x += _STEP
         self.lines.append(f"SYMBOL {symbol} {cx} {cy} R0")
@@ -76,9 +74,7 @@ def ltspice_asc(
     balun = circuit.output_balun
     ratio = balun.turns_ratio if balun is not None else circuit.output_transformer_ratio
     has_transformer = ratio != 1.0 or balun is not None
-    load_net = (
-        "0" if circuit.port_out.node == circuit.ground else circuit.port_out.node
-    )
+    load_net = "0" if circuit.port_out.node == circuit.ground else circuit.port_out.node
     if balun is not None:
         alias = {load_net: "BAL1_p"}
     elif has_transformer:
@@ -138,30 +134,16 @@ def ltspice_asc(
 
     if balun is not None:
         gain = _value(1.0 / ratio)
-        lines.append(
-            f"TEXT 96 704 Left 2 !E_BAL1 BAL1_s 0 BAL1_p 0 {gain}"
-        )
-        lines.append(
-            "TEXT 96 736 Left 2 !V_BAL1sense BAL1_s BAL1_sense 0"
-        )
-        lines.append(
-            f"TEXT 96 768 Left 2 !F_BAL1 BAL1_p 0 V_BAL1sense {gain}"
-        )
+        lines.append(f"TEXT 96 704 Left 2 !E_BAL1 BAL1_s 0 BAL1_p 0 {gain}")
+        lines.append("TEXT 96 736 Left 2 !V_BAL1sense BAL1_s BAL1_sense 0")
+        lines.append(f"TEXT 96 768 Left 2 !F_BAL1 BAL1_p 0 V_BAL1sense {gain}")
         if balun.kind != "ideal":
-            lines.append(
-                "TEXT 96 800 Left 2 ;BAL1 leakage/core loss not exported"
-            )
+            lines.append("TEXT 96 800 Left 2 ;BAL1 leakage/core loss not exported")
     elif has_transformer:
         gain = _value(1.0 / ratio)
-        lines.append(
-            f"TEXT 96 704 Left 2 !E_T1 {load_net} 0 T1_p 0 {gain}"
-        )
-        lines.append(
-            f"TEXT 96 736 Left 2 !V_T1sense {load_net} T1_s 0"
-        )
-        lines.append(
-            f"TEXT 96 768 Left 2 !F_T1 T1_p 0 V_T1sense {gain}"
-        )
+        lines.append(f"TEXT 96 704 Left 2 !E_T1 {load_net} 0 T1_p 0 {gain}")
+        lines.append(f"TEXT 96 736 Left 2 !V_T1sense {load_net} T1_s 0")
+        lines.append(f"TEXT 96 768 Left 2 !F_T1 T1_p 0 V_T1sense {gain}")
 
     directive = ".ac dec 101 1meg 1g"
     if ac is not None:

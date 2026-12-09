@@ -57,9 +57,7 @@ class TouchstoneData:
     def n_points(self) -> int:
         return int(self.frequency_hz.shape[0])
 
-    def s_param(
-        self, out_port: int, in_port: int
-    ) -> NDArray[np.complex128]:
+    def s_param(self, out_port: int, in_port: int) -> NDArray[np.complex128]:
         """Return ``S[out_port, in_port]`` (1-based) across frequency."""
         return self.s[:, out_port - 1, in_port - 1]
 
@@ -114,9 +112,7 @@ def read_touchstone(path: Path | str) -> TouchstoneData:
         text = p.read_text(encoding="utf-8", errors="replace")
     except OSError as exc:  # pragma: no cover - filesystem errors
         raise TouchstoneError(f"cannot read {p}: {exc}") from exc
-    return parse_touchstone(
-        text, source=str(p), n_ports=ports_from_filename(p)
-    )
+    return parse_touchstone(text, source=str(p), n_ports=ports_from_filename(p))
 
 
 def _parse_option(
@@ -169,9 +165,7 @@ def _infer_ports(first_values: int, total_values: int) -> int:
         per_freq = 2 * n * n + 1
         if per_freq <= total_values and total_values % per_freq == 0:
             return n
-    raise TouchstoneError(
-        "cannot infer port count; use a .sNp filename extension"
-    )
+    raise TouchstoneError("cannot infer port count; use a .sNp filename extension")
 
 
 def parse_touchstone(
@@ -212,9 +206,7 @@ def parse_touchstone(
             try:
                 values.append(float(token))
             except ValueError as exc:
-                raise TouchstoneError(
-                    f"invalid numeric token {token!r}"
-                ) from exc
+                raise TouchstoneError(f"invalid numeric token {token!r}") from exc
 
     total = len(values)
     if n_ports is not None:

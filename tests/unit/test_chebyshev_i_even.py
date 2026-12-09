@@ -45,9 +45,7 @@ def _ref_db(order: int, f: np.ndarray, response: FilterResponse) -> np.ndarray:
     elif response == FilterResponse.HIGH_PASS:
         z, p, k = signal.lp2hp_zpk(z, p, k, wo=2 * np.pi * FC)
     else:
-        z, p, k = signal.lp2bp_zpk(
-            z, p, k, wo=2 * np.pi * FC, bw=2 * np.pi * 20e6
-        )
+        z, p, k = signal.lp2bp_zpk(z, p, k, wo=2 * np.pi * FC, bw=2 * np.pi * 20e6)
     _, h = signal.freqs_zpk(z, p, k, worN=2 * np.pi * f)
     return np.asarray(20 * np.log10(np.abs(h) + 1e-30), dtype=float)
 

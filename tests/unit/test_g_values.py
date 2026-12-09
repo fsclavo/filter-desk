@@ -49,4 +49,4 @@ def test_chebyshev_table_anchors(
 
 def test_chebyshev_epsilon_0p01() -> None:
     eps = chebyshev_epsilon(0.01)
-    assert abs(eps - math.sqrt(10 ** 0.001 - 1.0)) < 1e-15
+    assert abs(eps - math.sqrt(10**0.001 - 1.0)) < 1e-15

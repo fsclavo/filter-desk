@@ -176,15 +176,10 @@ def test_shunt_highpass_order5_is_exact_optimum_distributed() -> None:
     assert len(stubs) == 5
     assert len(lines) == 4
     assert all(element.role is ElementRole.SHUNT for element in stubs)
-    assert all(
-        element.stub_kind is MicrostripStubKind.SHORT for element in stubs
-    )
+    assert all(element.stub_kind is MicrostripStubKind.SHORT for element in stubs)
     assert all(element.role is ElementRole.SERIES for element in lines)
     assert all(element.angle_deg == pytest.approx(70.0) for element in lines)
-    assert any(
-        "optimum-distributed" in warning.lower()
-        for warning in design.warnings
-    )
+    assert any("optimum-distributed" in warning.lower() for warning in design.warnings)
     net = spice_netlist(design.circuit)
     assert all(f"TST{index}" in net for index in range(1, 6))
     assert all(f"TTL{index}" in net for index in range(1, 5))

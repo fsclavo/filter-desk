@@ -77,9 +77,7 @@ class CoaxialCavityConfig:
         if self.length_mm is not None and self.length_mm <= 0.0:
             raise CavityPhysicalError("length_mm must be > 0")
         if self.tuning_gap_mm is not None and self.length_mm is not None:
-            raise CavityPhysicalError(
-                "provide length_mm or tuning_gap_mm, not both"
-            )
+            raise CavityPhysicalError("provide length_mm or tuning_gap_mm, not both")
         if self.wave is CavityWave.HALF and (
             self.tuning_gap_mm is not None or self.length_mm is not None
         ):
@@ -119,11 +117,7 @@ class CoaxialCavityDesign:
 
     def summary(self) -> str:
         wave = "λ/4" if self.config.wave is CavityWave.QUARTER else "λ/2"
-        gap = (
-            ""
-            if self.tuning_gap_mm is None
-            else f", gap {self.tuning_gap_mm:.3g} mm"
-        )
+        gap = "" if self.tuning_gap_mm is None else f", gap {self.tuning_gap_mm:.3g} mm"
         return (
             f"Coaxial {wave} cavity: {self.filter_design.config.order} "
             f"resonators, OD {self.outer_diameter_mm:.4g} mm, "
@@ -191,19 +185,13 @@ def design_coaxial_cavity(
     er = config.dielectric_er
     outer_radius_m = config.outer_diameter_mm / 2000.0
     if config.inner_diameter_mm is None:
-        inner_radius_m = outer_radius_m / math.exp(
-            config.z0_ohm * math.sqrt(er) / 60.0
-        )
+        inner_radius_m = outer_radius_m / math.exp(config.z0_ohm * math.sqrt(er) / 60.0)
     else:
         inner_radius_m = config.inner_diameter_mm / 2000.0
     if not 0.0 < inner_radius_m < outer_radius_m:
-        raise CavityPhysicalError(
-            "inner conductor must fit inside the outer conductor"
-        )
+        raise CavityPhysicalError("inner conductor must fit inside the outer conductor")
 
-    z0_actual = (
-        60.0 / math.sqrt(er) * math.log(outer_radius_m / inner_radius_m)
-    )
+    z0_actual = 60.0 / math.sqrt(er) * math.log(outer_radius_m / inner_radius_m)
     beta = 2.0 * math.pi * center * math.sqrt(er) / _C0
     quarter_length_m = math.pi / (2.0 * beta)
     half_length_m = math.pi / beta
@@ -219,22 +207,14 @@ def design_coaxial_cavity(
                 "length_mm must be between 0 and the ideal quarter-wave length"
             )
         tan_bl = math.tan(beta * length_m)
-        capacitance_f = 1.0 / (
-            2.0 * math.pi * center * z0_actual * tan_bl
-        )
-        gap_m = (
-            _EPS0 * er * math.pi * inner_radius_m**2 / capacitance_f
-        )
+        capacitance_f = 1.0 / (2.0 * math.pi * center * z0_actual * tan_bl)
+        gap_m = _EPS0 * er * math.pi * inner_radius_m**2 / capacitance_f
         tuning_gap_mm = gap_m * 1000.0
         tuning_capacitance_pf = capacitance_f * 1e12
     elif config.tuning_gap_mm is not None:
         gap_m = config.tuning_gap_mm / 1000.0
-        capacitance_f = (
-            _EPS0 * er * math.pi * inner_radius_m**2 / gap_m
-        )
-        tan_bl = 1.0 / (
-            2.0 * math.pi * center * z0_actual * capacitance_f
-        )
+        capacitance_f = _EPS0 * er * math.pi * inner_radius_m**2 / gap_m
+        tan_bl = 1.0 / (2.0 * math.pi * center * z0_actual * capacitance_f)
         length_m = math.atan(tan_bl) / beta
         if not 0.0 < length_m < quarter_length_m:
             raise CavityPhysicalError(
@@ -247,9 +227,7 @@ def design_coaxial_cavity(
 
     overall_height_mm = length_m * 1000.0 + (tuning_gap_mm or 0.0)
 
-    surface_resistance = math.sqrt(
-        math.pi * center * _MU0 / config.conductivity_s_m
-    )
+    surface_resistance = math.sqrt(math.pi * center * _MU0 / config.conductivity_s_m)
     eta = _ETA0 / math.sqrt(er)
     alpha_c = (
         surface_resistance
@@ -257,9 +235,7 @@ def design_coaxial_cavity(
         * (1.0 / inner_radius_m + 1.0 / outer_radius_m)
     )
     conductor_q = beta / (2.0 * alpha_c)
-    dielectric_q = (
-        None if config.loss_tangent <= 0.0 else 1.0 / config.loss_tangent
-    )
+    dielectric_q = None if config.loss_tangent <= 0.0 else 1.0 / config.loss_tangent
     inverse_qu = 1.0 / conductor_q
     if dielectric_q is not None:
         inverse_qu += 1.0 / dielectric_q
@@ -284,8 +260,7 @@ def design_coaxial_cavity(
         "thermal effects are not modeled.",
         "Coupling hardware dimensions are not synthesized; use the k/Qe "
         "targets with an EM solver or measurement.",
-        "No EM or VNA validation; verify the mechanical design before "
-        "fabrication.",
+        "No EM or VNA validation; verify the mechanical design before fabrication.",
     ]
     if config.wave is CavityWave.HALF:
         warnings.append(
@@ -301,9 +276,10 @@ def design_coaxial_cavity(
                 f"Estimated tuning gap {tuning_gap_mm:.3g} mm is outside the "
                 "0.1–10 mm practical range."
             )
-    if config.inner_diameter_mm is not None and abs(
-        z0_actual - config.z0_ohm
-    ) > 0.05 * config.z0_ohm:
+    if (
+        config.inner_diameter_mm is not None
+        and abs(z0_actual - config.z0_ohm) > 0.05 * config.z0_ohm
+    ):
         warnings.append(
             f"Specified inner diameter gives Z0 = {z0_actual:.4g} Ω, not the "
             f"requested {config.z0_ohm:g} Ω."

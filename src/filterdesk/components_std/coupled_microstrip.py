@@ -48,8 +48,7 @@ class CoupledMicrostripGeometry:
 def _ab(u: float, er: float) -> tuple[float, float]:
     a = (
         1.0
-        + (1.0 / 49.0)
-        * math.log((u**4 + (u / 52.0) ** 2) / (u**4 + 0.432))
+        + (1.0 / 49.0) * math.log((u**4 + (u / 52.0) ** 2) / (u**4 + 0.432))
         + (1.0 / 18.7) * math.log(1.0 + (u / 18.1) ** 3)
     )
     b = 0.564 * ((er - 0.9) / (er + 3.0)) ** 0.053
@@ -94,40 +93,27 @@ def coupled_microstrip_impedances(
         + (4.113 + (20.36 / g) ** 6) ** (-0.251)
         + (1.0 / 323.0) * math.log(g**10 / (1.0 + (g / 13.8) ** 10))
     )
-    phi_even = phi / (
-        psi * (alpha * u**m + (1.0 - alpha) * u ** (-m))
-    )
-    theta = 1.729 + 1.175 * math.log(
-        1.0 + 0.627 / (g + 0.327 * g**2.17)
-    )
+    phi_even = phi / (psi * (alpha * u**m + (1.0 - alpha) * u ** (-m)))
+    theta = 1.729 + 1.175 * math.log(1.0 + 0.627 / (g + 0.327 * g**2.17))
     beta = (
         0.2306
         + (1.0 / 301.8) * math.log(g**10 / (1.0 + (g / 3.73) ** 10))
         + (1.0 / 5.3) * math.log(1.0 + 0.646 * g**1.175)
     )
     n = (
-        1.0 / 17.7
-        + math.exp(-6.424 - 0.76 * math.log(g) - (g / 0.23) ** 5)
+        1.0 / 17.7 + math.exp(-6.424 - 0.76 * math.log(g) - (g / 0.23) ** 5)
     ) * math.log((10.0 + 68.3 * g * g) / (1.0 + 32.5 * g**3.093))
-    phi_odd = phi_even - theta / psi * math.exp(
-        beta * u**n * math.log(u)
-    )
+    phi_odd = phi_even - theta / psi * math.exp(beta * u**n * math.log(u))
     z01_even = z0_free / (1.0 - z0_free * phi_even / ETA0)
     z01_odd = z0_free / (1.0 - z0_free * phi_odd / ETA0)
 
     p = math.exp(-0.745 * g**0.295) / math.cosh(g**0.68)
     q = math.exp(-1.366 - g)
-    r = 1.0 + 0.15 * (
-        1.0
-        - math.exp(1.0 - (er - 1.0) ** 2 / 8.2) / (1.0 + g**-6)
-    )
+    r = 1.0 + 0.15 * (1.0 - math.exp(1.0 - (er - 1.0) ** 2 / 8.2) / (1.0 + g**-6))
     f_o1 = 1.0 - math.exp(
-        -0.179 * g**0.15
-        - 0.328 * g**r / math.log(math.e + (g / 7.0) ** 2.8)
+        -0.179 * g**0.15 - 0.328 * g**r / math.log(math.e + (g / 7.0) ** 2.8)
     )
-    f_o = f_o1 * math.exp(
-        p * math.log(u) + q * math.sin(math.pi * math.log10(u))
-    )
+    f_o = f_o1 * math.exp(p * math.log(u) + q * math.sin(math.pi * math.log10(u)))
     f_odd = f_o * (1.0 + 10.0 / u) ** (-a_u * b_er)
     eeff_odd = (er + 1.0) / 2.0 + (er - 1.0) / 2.0 * f_odd
     z0e = z01_even / math.sqrt(eeff_even)
@@ -146,9 +132,7 @@ def _residual(
         )
     except (CoupledMicrostripError, ValueError, OverflowError):
         return np.asarray([1e6, 1e6], dtype=float)
-    return np.asarray(
-        [(actual_e - z0e) / z0e, (actual_o - z0o) / z0o], dtype=float
-    )
+    return np.asarray([(actual_e - z0e) / z0e, (actual_o - z0o) / z0o], dtype=float)
 
 
 def design_coupled_microstrip(

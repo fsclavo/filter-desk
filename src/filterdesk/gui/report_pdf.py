@@ -22,9 +22,7 @@ def write_system_report_pdf(html: str, path: Path | str) -> None:
     writer = QPdfWriter(str(path))
     writer.setPageSize(QPageSize(QPageSize.PageSizeId.A4))
     writer.setResolution(150)
-    writer.setPageMargins(
-        QMarginsF(12, 12, 12, 12), QPageLayout.Unit.Millimeter
-    )
+    writer.setPageMargins(QMarginsF(12, 12, 12, 12), QPageLayout.Unit.Millimeter)
     document = QTextDocument()
     document.setDefaultFont(QFont("Sans Serif", 9))
     document.setHtml(html)

@@ -115,12 +115,8 @@ class CavityCalibrationDialog(QDialog):
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)
         buttons.rejected.connect(self.reject)
         buttons.accepted.connect(self.accept)
-        buttons.addButton(
-            self._load_button, QDialogButtonBox.ButtonRole.ActionRole
-        )
-        buttons.addButton(
-            self._export_button, QDialogButtonBox.ButtonRole.ActionRole
-        )
+        buttons.addButton(self._load_button, QDialogButtonBox.ButtonRole.ActionRole)
+        buttons.addButton(self._export_button, QDialogButtonBox.ButtonRole.ActionRole)
 
         layout = QVBoxLayout(self)
         layout.addWidget(self._file_label)
@@ -155,9 +151,7 @@ class CavityCalibrationDialog(QDialog):
             return
         try:
             curves = read_calibration_csv(self._csv_path)
-            self._result = calibrate(
-                curves, requests_for_design(self._filter_design)
-            )
+            self._result = calibrate(curves, requests_for_design(self._filter_design))
         except (CalibrationError, OSError, ValueError) as exc:
             self._clear_result()
             self._status.setText(str(exc))
@@ -181,11 +175,7 @@ class CavityCalibrationDialog(QDialog):
                 self._table.setItem(row, column, QTableWidgetItem(value))
         for quantity, curve in self._curves.items():
             calibration = next(
-                (
-                    item
-                    for item in self._result.curves
-                    if item.quantity == quantity
-                ),
+                (item for item in self._result.curves if item.quantity == quantity),
                 None,
             )
             if calibration is None:

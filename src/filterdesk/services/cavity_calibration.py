@@ -202,14 +202,10 @@ def _linear_dimension(
     if abs(span) < 1e-15:
         return None
     fraction = (target - left.value) / span
-    return left.dimension_mm + fraction * (
-        right.dimension_mm - left.dimension_mm
-    )
+    return left.dimension_mm + fraction * (right.dimension_mm - left.dimension_mm)
 
 
-def _make_curve(
-    quantity: str, points: Sequence[CalibrationPoint]
-) -> CalibrationCurve:
+def _make_curve(quantity: str, points: Sequence[CalibrationPoint]) -> CalibrationCurve:
     ordered = tuple(sorted(points, key=lambda point: point.dimension_mm))
     if len(ordered) < 2:
         raise CalibrationError(
@@ -226,9 +222,7 @@ def _make_curve(
         raise CalibrationError(
             f"curve {quantity!r} must be strictly monotonic in value"
         )
-    return CalibrationCurve(
-        quantity=quantity, points=ordered, increasing=increasing
-    )
+    return CalibrationCurve(quantity=quantity, points=ordered, increasing=increasing)
 
 
 def read_calibration_csv(path: Path | str) -> tuple[CalibrationCurve, ...]:
@@ -302,12 +296,8 @@ def requests_for_design(
         )
         for coupling in design.couplings
     ]
-    requests.append(
-        CalibrationRequest("qe_in", "Qe in", design.qe_in)
-    )
-    requests.append(
-        CalibrationRequest("qe_out", "Qe out", design.qe_out)
-    )
+    requests.append(CalibrationRequest("qe_in", "Qe in", design.qe_in))
+    requests.append(CalibrationRequest("qe_out", "Qe out", design.qe_out))
     return tuple(requests)
 
 
@@ -316,9 +306,7 @@ def requests_from_mapping(
 ) -> tuple[CalibrationRequest, ...]:
     """Build requests from ``filterdesk cavity --json`` or physical JSON."""
     nested = data.get("physical")
-    source: Mapping[str, object] = (
-        nested if isinstance(nested, Mapping) else data
-    )
+    source: Mapping[str, object] = nested if isinstance(nested, Mapping) else data
     couplings = source.get("couplings", data.get("couplings"))
     if couplings is None:
         couplings = source.get("coupling_targets")
@@ -335,22 +323,16 @@ def requests_from_mapping(
             raise CalibrationError(
                 "target JSON coupling entries need an index and k"
             ) from exc
-        requests.append(
-            CalibrationRequest("k", f"k{index}{index + 1}", target)
-        )
+        requests.append(CalibrationRequest("k", f"k{index}{index + 1}", target))
     qe_in = source.get("qe_in", data.get("qe_in"))
     qe_out = source.get("qe_out", data.get("qe_out"))
     if qe_in is not None:
         requests.append(
-            CalibrationRequest(
-                "qe_in", "Qe in", _positive_number(qe_in, "qe_in")
-            )
+            CalibrationRequest("qe_in", "Qe in", _positive_number(qe_in, "qe_in"))
         )
     if qe_out is not None:
         requests.append(
-            CalibrationRequest(
-                "qe_out", "Qe out", _positive_number(qe_out, "qe_out")
-            )
+            CalibrationRequest("qe_out", "Qe out", _positive_number(qe_out, "qe_out"))
         )
     return tuple(requests)
 

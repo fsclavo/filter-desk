@@ -64,9 +64,7 @@ def test_library_validation(tmp_path: Path) -> None:
 def test_cli_components_list_search_and_export(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    code = main(
-        ["components", "--kind", "capacitor", "--search", "100pF", "--json"]
-    )
+    code = main(["components", "--kind", "capacitor", "--search", "100pF", "--json"])
     assert code == 0
     payload = json.loads(capsys.readouterr().out)
     assert payload["count"] == 1
@@ -115,11 +113,7 @@ def test_cli_component_curve_import(
 
 
 def test_starter_0603cs_q_curves_match_datasheet() -> None:
-    inductors = [
-        part
-        for part in STARTER_PARTS
-        if part.mpn.startswith("0603CS-")
-    ]
+    inductors = [part for part in STARTER_PARTS if part.mpn.startswith("0603CS-")]
     assert len(inductors) == 18
     assert all(part.model is not None for part in inductors)
     assert all(

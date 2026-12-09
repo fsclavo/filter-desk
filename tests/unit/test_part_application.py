@@ -76,12 +76,10 @@ def test_composite_parts_apply_subpart_models() -> None:
     result = apply_assigned_parts(design, assigned.assignments)
     assert result.applied
     assert any(
-        "manufacturer Q/ESR curve not applied" in warning
-        for warning in result.warnings
+        "manufacturer Q/ESR curve not applied" in warning for warning in result.warnings
     )
     assert any(
-        el.l_series_resistance_ohm > 0.0
-        or el.l_srf_hz is not None
+        el.l_series_resistance_ohm > 0.0 or el.l_srf_hz is not None
         for el in result.design.circuits[0].elements
         if hasattr(el, "l_series_resistance_ohm")
     )
@@ -113,9 +111,7 @@ def test_manufacturer_q_curve_is_applied_to_simple_inductor() -> None:
     result = apply_assigned_parts(design, {key: modelled})
     branch, ref = key.split(":", 1)
     circuit = (
-        result.design.low_circuit
-        if branch == "Low"
-        else result.design.high_circuit
+        result.design.low_circuit if branch == "Low" else result.design.high_circuit
     )
     element = next(
         el
@@ -147,12 +143,8 @@ def test_replace_composite_value_branches() -> None:
     )
     from filterdesk.services.part_application import _replace_composite_value
 
-    series = IdealSeriesLC(
-        "X1", 1e-6, 1e-12, "a", "b", ElementRole.SERIES
-    )
-    parallel = IdealParallelLC(
-        "X2", 1e-6, 1e-12, "a", "b", ElementRole.SHUNT
-    )
+    series = IdealSeriesLC("X1", 1e-6, 1e-12, "a", "b", ElementRole.SERIES)
+    parallel = IdealParallelLC("X2", 1e-6, 1e-12, "a", "b", ElementRole.SHUNT)
     inductor = _part("inductor", 2e-6, dcr_ohm=0.5, srf_hz=1e9)
     capacitor = _part("capacitor", 2e-12, esr_ohm=0.2, esl_h=1e-10)
     for element in (series, parallel):
@@ -168,16 +160,10 @@ def test_replace_composite_value_branches() -> None:
     q_part = _part("inductor", 2e-6, q_min=100.0)
     updated = _replace_composite_value(series, ".L", q_part)
     expected_r = 2.0 * 3.141592653589793 * 250e6 * 2e-6 / 100.0
-    assert updated.l_series_resistance_ohm == pytest.approx(
-        expected_r, abs=1e-9
-    )
+    assert updated.l_series_resistance_ohm == pytest.approx(expected_r, abs=1e-9)
 
-    brune = IdealBruneLC(
-        "X3", 1e-6, 1e-12, 2e-6, 2e-12, "a", "b", ElementRole.SERIES
-    )
-    dual = IdealDualBruneLC(
-        "X4", 1e-6, 1e-12, 2e-6, 2e-12, "a", "b", ElementRole.SHUNT
-    )
+    brune = IdealBruneLC("X3", 1e-6, 1e-12, 2e-6, 2e-12, "a", "b", ElementRole.SERIES)
+    dual = IdealDualBruneLC("X4", 1e-6, 1e-12, 2e-6, 2e-12, "a", "b", ElementRole.SHUNT)
     brune_inductor = _part("inductor", 3e-6)
     brune_capacitor = _part("capacitor", 3e-12)
     for element in (brune, dual):
@@ -219,9 +205,7 @@ def test_apply_part_errors_and_composite_warnings() -> None:
         "X1", 1e-6, 1e-12, 2e-6, 2e-12, "in", "out", ElementRole.SERIES
     )
     circuit = Circuit([brune], ports[0], ports[1])
-    updated, warnings = _apply_part(
-        circuit, "X1.Ls", _part("inductor", 3e-6)
-    )
+    updated, warnings = _apply_part(circuit, "X1.Ls", _part("inductor", 3e-6))
     assert updated.elements[0].series_l_h == pytest.approx(3e-6)
     assert any("value only" in warning for warning in warnings)
 
@@ -338,9 +322,7 @@ def _low_assignment(design, kind: str, value_si: float):  # type: ignore[no-unty
     from filterdesk.domain.circuit import physical_components
 
     component = next(
-        item
-        for item in physical_components(design.low_circuit)
-        if item.kind == kind
+        item for item in physical_components(design.low_circuit) if item.kind == kind
     )
     return f"Low:{component.ref}", _part(kind, value_si)
 
@@ -418,9 +400,7 @@ def test_apply_assigned_parts_exact_errors_and_control_flow() -> None:
 
     result = apply_assigned_parts(design, {key: part, "Low:L1:extra": part})
     assert result.applied == (key,)
-    assert result.warnings == (
-        "Low:L1:extra: 'unknown component L1:extra'",
-    )
+    assert result.warnings == ("Low:L1:extra: 'unknown component L1:extra'",)
 
 
 def test_apply_assigned_parts_keeps_earlier_branch_update() -> None:
@@ -473,23 +453,17 @@ def test_apply_part_capacitor_curve_and_single_parasitic_branches() -> None:
     model = ManufacturerModel(
         esr_points=(ModelPoint(1e6, 0.1), ModelPoint(10e6, 1.0)),
     )
-    updated, _ = _apply_part(
-        circuit, "C1", _part("capacitor", 2e-12, model=model)
-    )
+    updated, _ = _apply_part(circuit, "C1", _part("capacitor", 2e-12, model=model))
     capacitor = updated.elements[0]
     assert capacitor.value_f == pytest.approx(2e-12, abs=0.0)
     assert capacitor.esr_curve == ((1e6, 0.1), (10e6, 1.0))
 
-    updated, _ = _apply_part(
-        circuit, "C1", _part("capacitor", 3e-12, esl_h=1e-10)
-    )
+    updated, _ = _apply_part(circuit, "C1", _part("capacitor", 3e-12, esl_h=1e-10))
     capacitor = updated.elements[0]
     assert capacitor.value_f == pytest.approx(3e-12, abs=0.0)
     assert capacitor.esl_h == pytest.approx(1e-10)
 
-    updated, _ = _apply_part(
-        circuit, "C1", _part("capacitor", 4e-12, esr_ohm=0.2)
-    )
+    updated, _ = _apply_part(circuit, "C1", _part("capacitor", 4e-12, esr_ohm=0.2))
     capacitor = updated.elements[0]
     assert capacitor.value_f == pytest.approx(4e-12, abs=0.0)
     assert capacitor.esr_ohm == pytest.approx(0.2)
@@ -525,17 +499,12 @@ def test_apply_part_non_lc_and_missing_element_errors(
     assert str(info.value) == "'unknown element missing'"
 
 
-
 def test_replace_composite_capacitor_defaults_zero() -> None:
     from filterdesk.domain.circuit import IdealSeriesLC
     from filterdesk.services.part_application import _replace_composite_value
 
-    series = IdealSeriesLC(
-        "X1", 1e-6, 1e-12, "a", "b", ElementRole.SERIES
-    )
-    updated = _replace_composite_value(
-        series, ".C", _part("capacitor", 2e-12)
-    )
+    series = IdealSeriesLC("X1", 1e-6, 1e-12, "a", "b", ElementRole.SERIES)
+    updated = _replace_composite_value(series, ".C", _part("capacitor", 2e-12))
     assert updated.value_f == pytest.approx(2e-12, abs=0.0)
     assert updated.c_esr_ohm == 0.0
     assert updated.c_esl_h == 0.0

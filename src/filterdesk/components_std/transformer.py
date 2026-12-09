@@ -151,9 +151,7 @@ def design_transformer(
     fit = wire_fit(core, total_turns)
     reactance_ratio = 2.0 * math.pi * frequency_hz * lm / z_low_ohm
     hf_caution = (
-        frequency_max_hz is not None
-        and frequency_max_hz >= 20e6
-        and total_turns > 24
+        frequency_max_hz is not None and frequency_max_hz >= 20e6 and total_turns > 24
     )
 
     notes: list[str] = []

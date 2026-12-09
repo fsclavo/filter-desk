@@ -47,9 +47,7 @@ def _result() -> AnalysisResult:
 
 
 def test_band_metrics_passband_and_stopband() -> None:
-    metrics = band_metrics(
-        _result(), passband=(1e6, 3e6), stopband=(10e6, 11e6)
-    )
+    metrics = band_metrics(_result(), passband=(1e6, 3e6), stopband=(10e6, 11e6))
     assert metrics.passband_ripple_db == pytest.approx(1.0)
     assert metrics.min_return_loss_db == pytest.approx(10.0)
     assert metrics.stopband_attenuation_db == pytest.approx(35.0)
@@ -79,9 +77,7 @@ def test_band_metrics_invalid_band() -> None:
 
 
 def test_band_metrics_without_samples_returns_none() -> None:
-    metrics = band_metrics(
-        _result(), passband=(100e6, 200e6), stopband=(300e6, 400e6)
-    )
+    metrics = band_metrics(_result(), passband=(100e6, 200e6), stopband=(300e6, 400e6))
     assert metrics.passband_ripple_db is None
     assert metrics.min_return_loss_db is None
     assert metrics.group_delay_ripple_s is None

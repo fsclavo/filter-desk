@@ -41,9 +41,10 @@ def test_golden_e24_snapped_components() -> None:
 
     circuit = synthesize(spec).circuit
     snapped, report = snap_circuit(circuit, series, strategy)
-    assert report.max_delta_pct == np.float64(expected["max_delta_pct"]) or abs(
-        report.max_delta_pct - float(expected["max_delta_pct"])
-    ) <= 1e-9
+    assert (
+        report.max_delta_pct == np.float64(expected["max_delta_pct"])
+        or abs(report.max_delta_pct - float(expected["max_delta_pct"])) <= 1e-9
+    )
 
     by_ref = {
         el.id: el

@@ -54,9 +54,7 @@ class SParameters:
             raise MultiportError("S-parameters must be finite")
         if not np.isfinite(self.z0_ohm) or self.z0_ohm <= 0.0:
             raise MultiportError("z0_ohm must be finite and > 0")
-        object.__setattr__(
-            self, "frequency_hz", np.ascontiguousarray(frequency)
-        )
+        object.__setattr__(self, "frequency_hz", np.ascontiguousarray(frequency))
         object.__setattr__(self, "s", np.ascontiguousarray(s))
 
     @classmethod
@@ -248,9 +246,7 @@ class SParameters:
         return self.connect((self, other), ((0, 2, 1, 1),))
 
     @classmethod
-    def parallel_branches(
-        cls, branches: Sequence[SParameters]
-    ) -> SParameters:
+    def parallel_branches(cls, branches: Sequence[SParameters]) -> SParameters:
         """Combine grounded 2-port branches at a common input port.
 
         Each branch must have the same frequency grid and reference impedance.
@@ -273,9 +269,7 @@ class SParameters:
                     "parallel branches must use the same reference impedance"
                 )
         total = len(items) + 1
-        y = np.zeros(
-            (first.n_points, total, total), dtype=np.complex128
-        )
+        y = np.zeros((first.n_points, total, total), dtype=np.complex128)
         for offset, branch in enumerate(items):
             branch_y = _s_to_y(branch.s, branch.z0_ohm)
             output = offset + 1
@@ -310,8 +304,7 @@ def _s_to_y(s: NDArray[np.complex128], z0_ohm: float) -> NDArray[np.complex128]:
     try:
         return np.asarray(
             [
-                np.linalg.solve(identity + s[index], identity - s[index])
-                / z0_ohm
+                np.linalg.solve(identity + s[index], identity - s[index]) / z0_ohm
                 for index in range(points)
             ],
             dtype=np.complex128,

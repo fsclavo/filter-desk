@@ -42,9 +42,7 @@ def test_width_monotonic_and_round_trip() -> None:
     assert widths[0] > widths[1] > widths[2]
     for z0 in (25.0, 50.0, 75.0, 100.0):
         width = microstrip_width_for_z0(z0, substrate)
-        back = design_microstrip(
-            z0, substrate, 1e9, length_m=0.0
-        )
+        back = design_microstrip(z0, substrate, 1e9, length_m=0.0)
         assert back.width_mm == pytest.approx(width, rel=1e-9)
         assert back.z0_ohm == pytest.approx(z0, rel=1e-9)
 
@@ -65,9 +63,7 @@ def test_open_and_short_stub_reactance() -> None:
     assert open_stub.input_impedance_ohm().imag == pytest.approx(-50.0, rel=1e-6)
     assert short_stub.input_impedance_ohm().real == pytest.approx(0.0, abs=1e-9)
     assert short_stub.input_impedance_ohm().imag == pytest.approx(50.0, rel=1e-6)
-    assert open_stub.line.length_m == pytest.approx(
-        open_stub.line.wavelength_m / 8.0
-    )
+    assert open_stub.line.length_m == pytest.approx(open_stub.line.wavelength_m / 8.0)
 
 
 def test_loss_increases_with_frequency_and_tan_delta() -> None:

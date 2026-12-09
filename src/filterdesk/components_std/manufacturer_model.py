@@ -65,15 +65,11 @@ def read_curve_csv(path: Path | str) -> tuple[ModelPoint, ...]:
             frequency = parse_si(row[0])
             value = parse_si(row[1])
         except ValueError as exc:
-            raise ManufacturerModelError(
-                f"line {line_number}: {exc}"
-            ) from exc
+            raise ManufacturerModelError(f"line {line_number}: {exc}") from exc
         try:
             points.append(ModelPoint(frequency, value))
         except ManufacturerModelError as exc:
-            raise ManufacturerModelError(
-                f"line {line_number}: {exc}"
-            ) from exc
+            raise ManufacturerModelError(f"line {line_number}: {exc}") from exc
 
     if not points:
         raise ManufacturerModelError("curve CSV has no data rows")
@@ -107,9 +103,7 @@ def model_from_curve_csv(
     )
 
 
-def _interp_log(
-    frequency_hz: float, points: tuple[ModelPoint, ...]
-) -> float:
+def _interp_log(frequency_hz: float, points: tuple[ModelPoint, ...]) -> float:
     if not points:
         raise ManufacturerModelError("no model points")
     ordered = sorted(points, key=lambda point: point.frequency_hz)
@@ -180,9 +174,7 @@ class ManufacturerModel:
             "source": self.source,
             "confidence": self.confidence,
             "notes": self.notes,
-            "q_points": [
-                [point.frequency_hz, point.value] for point in self.q_points
-            ],
+            "q_points": [[point.frequency_hz, point.value] for point in self.q_points],
             "esr_points": [
                 [point.frequency_hz, point.value] for point in self.esr_points
             ],

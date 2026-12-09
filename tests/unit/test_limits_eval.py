@@ -64,9 +64,7 @@ def test_metric_trace_covers_every_limit_metric() -> None:
     np.testing.assert_allclose(
         metric_trace(result, LimitMetric.S11_DB), mag_db(result.s11)
     )
-    np.testing.assert_allclose(
-        metric_trace(result, LimitMetric.VSWR), vswr(result)
-    )
+    np.testing.assert_allclose(metric_trace(result, LimitMetric.VSWR), vswr(result))
     np.testing.assert_allclose(
         metric_trace(result, LimitMetric.S11_MAG), np.abs(result.s11)
     )

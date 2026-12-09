@@ -37,9 +37,7 @@ def default_measurement_paths(design: SystemDesign) -> tuple[MeasurementPath, ..
     """Return the useful 2-port paths for the current system."""
     if isinstance(design, MultiplexerDesign):
         paths = [
-            MeasurementPath(
-                f"Common → {band.label.capitalize()}", 0, index + 1
-            )
+            MeasurementPath(f"Common → {band.label.capitalize()}", 0, index + 1)
             for index, band in enumerate(design.bands)
         ]
         paths += [
@@ -98,9 +96,7 @@ def compare_system_paths(
     return tuple(results)
 
 
-def _simulated_path(
-    network: SParameters, path: MeasurementPath
-) -> AnalysisResult:
+def _simulated_path(network: SParameters, path: MeasurementPath) -> AnalysisResult:
     if not 0 <= path.from_port < network.n_ports:
         raise SystemCompareError(f"invalid from port: {path.from_port}")
     if not 0 <= path.to_port < network.n_ports:

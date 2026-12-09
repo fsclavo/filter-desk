@@ -45,9 +45,7 @@ _SETTINGS = settings(
 
 @_SETTINGS
 @given(
-    st.floats(
-        min_value=1e-15, max_value=1e12, allow_nan=False, allow_infinity=False
-    )
+    st.floats(min_value=1e-15, max_value=1e12, allow_nan=False, allow_infinity=False)
 )
 def test_units_roundtrip(value: float) -> None:
     text = format_engineering(value, "H", digits=12)

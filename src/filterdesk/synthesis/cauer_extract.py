@@ -221,9 +221,7 @@ def _pack_series_first(x: np.ndarray, tz: Sequence[float]) -> list[NormalizedArm
         idx += 1
         lt = float(x[idx])
         idx += 1
-        arms.append(
-            NormalizedArm(kind="shunt_series_LC", L=lt, C=1.0 / (lt * wz * wz))
-        )
+        arms.append(NormalizedArm(kind="shunt_series_LC", L=lt, C=1.0 / (lt * wz * wz)))
     arms.append(NormalizedArm(kind="series_L", value=float(x[idx])))
     return arms
 
@@ -259,9 +257,7 @@ def _refine_positive_arms(
     if x_seed.size != 2 * len(tz_order) + 1:
         return None
 
-    ws = np.concatenate(
-        [np.logspace(-2.0, 0.0, 64), np.linspace(1.0, 4.0, 48)]
-    )
+    ws = np.concatenate([np.logspace(-2.0, 0.0, 64), np.linspace(1.0, 4.0, 48)])
     _, href = signal.freqs_zpk(z, p, k, worN=ws)
     target = np.asarray(20.0 * np.log10(np.abs(href) + 1e-30), dtype=float)
 
@@ -348,9 +344,7 @@ def lp_arms_to_hp(arms: Sequence[NormalizedArm]) -> tuple[NormalizedArm, ...]:
             out.append(NormalizedArm(kind="series_L", value=1.0 / a.value))
         elif a.kind == "shunt_series_LC":
             assert a.L is not None and a.C is not None
-            out.append(
-                NormalizedArm(kind="shunt_series_LC", L=1.0 / a.C, C=1.0 / a.L)
-            )
+            out.append(NormalizedArm(kind="shunt_series_LC", L=1.0 / a.C, C=1.0 / a.L))
         elif a.kind == "series_parallel_LC":
             assert a.L is not None and a.C is not None
             out.append(
@@ -425,9 +419,7 @@ def extract_cauer_arms_from_zpk(
         seed = _extract_with_order(z_num, z_den, order, allow_negative=True)
         if seed is None:
             continue
-        fitted = _refine_positive_arms(
-            z, p, float(k), seed, order, max_err_db=max_err
-        )
+        fitted = _refine_positive_arms(z, p, float(k), seed, order, max_err_db=max_err)
         if fitted is not None:
             return tuple(fitted)
 

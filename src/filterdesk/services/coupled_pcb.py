@@ -135,24 +135,14 @@ def _segment_distance(a: LayoutTrace, b: LayoutTrace) -> float:
     ):
         return 0.0
     return min(
-        _point_segment_distance(
-            a.x0_mm, a.y0_mm, b.x0_mm, b.y0_mm, b.x1_mm, b.y1_mm
-        ),
-        _point_segment_distance(
-            a.x1_mm, a.y1_mm, b.x0_mm, b.y0_mm, b.x1_mm, b.y1_mm
-        ),
-        _point_segment_distance(
-            b.x0_mm, b.y0_mm, a.x0_mm, a.y0_mm, a.x1_mm, a.y1_mm
-        ),
-        _point_segment_distance(
-            b.x1_mm, b.y1_mm, a.x0_mm, a.y0_mm, a.x1_mm, a.y1_mm
-        ),
+        _point_segment_distance(a.x0_mm, a.y0_mm, b.x0_mm, b.y0_mm, b.x1_mm, b.y1_mm),
+        _point_segment_distance(a.x1_mm, a.y1_mm, b.x0_mm, b.y0_mm, b.x1_mm, b.y1_mm),
+        _point_segment_distance(b.x0_mm, b.y0_mm, a.x0_mm, a.y0_mm, a.x1_mm, a.y1_mm),
+        _point_segment_distance(b.x1_mm, b.y1_mm, a.x0_mm, a.y0_mm, a.x1_mm, a.y1_mm),
     )
 
 
-def check_layout_drc(
-    layout: CoupledLayout, rules: DrcRules | None = None
-) -> DrcReport:
+def check_layout_drc(layout: CoupledLayout, rules: DrcRules | None = None) -> DrcReport:
     """Check routed geometry for width, gap, board-margin and routing issues."""
     selected = rules or DrcRules()
     violations: list[DrcViolation] = []
@@ -164,9 +154,7 @@ def check_layout_drc(
             )
         )
     for trace in layout.traces:
-        length = math.hypot(
-            trace.x1_mm - trace.x0_mm, trace.y1_mm - trace.y0_mm
-        )
+        length = math.hypot(trace.x1_mm - trace.x0_mm, trace.y1_mm - trace.y0_mm)
         if length <= 0.0:
             violations.append(
                 DrcViolation(
@@ -215,9 +203,10 @@ def check_layout_drc(
         for second in layout.traces[index + 1 :]:
             if first.net and first.net == second.net:
                 continue
-            gap = _segment_distance(first, second) - (
-                first.width_mm + second.width_mm
-            ) / 2.0
+            gap = (
+                _segment_distance(first, second)
+                - (first.width_mm + second.width_mm) / 2.0
+            )
             if gap < selected.min_gap_mm - 1e-9:
                 violations.append(
                     DrcViolation(
@@ -363,8 +352,7 @@ def render_layout_gerber(
     )
     for index, (x, y) in enumerate(corners):
         outline.append(
-            f"X{_coordinate(x)}Y{_coordinate(y)}"
-            f"{'D02' if index == 0 else 'D01'}*"
+            f"X{_coordinate(x)}Y{_coordinate(y)}{'D02' if index == 0 else 'D01'}*"
         )
     outline.append("M02*")
 

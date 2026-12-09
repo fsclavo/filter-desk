@@ -154,9 +154,7 @@ def test_connect_rejects_invalid_connections() -> None:
     with pytest.raises(MultiportError):
         SParameters.connect((branch, branch), ((0, 1, 1, 1), (0, 1, 1, 2)))
     with pytest.raises(MultiportError):
-        SParameters.connect(
-            (branch, branch), ((0, 1, 1, 1), (0, 2, 1, 2))
-        )
+        SParameters.connect((branch, branch), ((0, 1, 1, 1), (0, 2, 1, 2)))
     other = SParameters(_frequencies() * 2.0, branch.s)
     with pytest.raises(MultiportError):
         SParameters.connect((branch, other), ((0, 2, 1, 1),))
@@ -169,9 +167,7 @@ def test_parallel_branches_reject_incompatible_inputs() -> None:
         SParameters.parallel_branches((branch, other))
     with pytest.raises(MultiportError):
         SParameters.parallel_branches((branch,))
-    three_port = SParameters(
-        _frequencies(), np.zeros((3, 3, 3), dtype=complex)
-    )
+    three_port = SParameters(_frequencies(), np.zeros((3, 3, 3), dtype=complex))
     with pytest.raises(MultiportError):
         SParameters.parallel_branches((branch, three_port))
 
@@ -294,9 +290,7 @@ def test_cli_network_info_renumber_terminate_and_combine(
     assert "Wrote" in capsys.readouterr().err
 
 
-def test_cli_network_errors(
-    tmp_path: Path, capsys: pytest.CaptureFixture[str]
-) -> None:
+def test_cli_network_errors(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     branch = _matched_attenuator()
     path = tmp_path / "branch.s2p"
     write_sparameters(branch, path)
@@ -389,9 +383,7 @@ def test_sparameter_accessors_and_summary() -> None:
         network.s_param(0, 1)
     with pytest.raises(MultiportError, match=r"port must be in 1\.\.2: 3"):
         network.s_param(1, 3)
-    assert network.summary() == (
-        "2-port, 3 points, 1e+06–1e+08 Hz, Z0=50 ohm"
-    )
+    assert network.summary() == ("2-port, 3 points, 1e+06–1e+08 Hz, Z0=50 ohm")
 
 
 def test_from_analysis_rejects_unequal_impedances() -> None:
@@ -440,13 +432,9 @@ def test_terminate_and_connect_exact_errors() -> None:
     with pytest.raises(MultiportError, match="cannot connect a port to itself"):
         SParameters.connect((branch,), ((0, 1, 0, 1),))
     with pytest.raises(MultiportError, match="only one connection"):
-        SParameters.connect(
-            (branch, branch), ((0, 1, 1, 1), (0, 1, 1, 2))
-        )
+        SParameters.connect((branch, branch), ((0, 1, 1, 1), (0, 1, 1, 2)))
     with pytest.raises(MultiportError, match="no external ports"):
-        SParameters.connect(
-            (branch, branch), ((0, 1, 1, 1), (0, 2, 1, 2))
-        )
+        SParameters.connect((branch, branch), ((0, 1, 1, 1), (0, 2, 1, 2)))
     with pytest.raises(MultiportError, match="cascade requires two 2-port"):
         branch.cascade(SParameters(_frequencies(), np.zeros((3, 3, 3))))
 
@@ -464,9 +452,7 @@ def test_parallel_branches_exact_errors() -> None:
             (branch, SParameters(_frequencies(), branch.s, z0_ohm=75.0))
         )
     with pytest.raises(MultiportError, match="S-to-Y conversion is singular"):
-        short = SParameters(
-            _frequencies(), np.broadcast_to(-np.eye(2), (3, 2, 2))
-        )
+        short = SParameters(_frequencies(), np.broadcast_to(-np.eye(2), (3, 2, 2)))
         SParameters.parallel_branches((short, short))
 
 
@@ -477,13 +463,14 @@ def _multiport_message(call) -> str:  # type: ignore[no-untyped-def]
 
 
 def test_sparameters_accepts_small_z0_and_rejects_duplicate_frequencies() -> None:
-    network = SParameters(
-        np.array([1e6, 2e6]), np.zeros((2, 2, 2)), z0_ohm=0.5
-    )
+    network = SParameters(np.array([1e6, 2e6]), np.zeros((2, 2, 2)), z0_ohm=0.5)
     assert network.z0_ohm == pytest.approx(0.5)
-    assert _multiport_message(
-        lambda: SParameters(np.array([1e6, 1e6]), np.zeros((2, 2, 2)))
-    ) == "frequencies must be strictly increasing"
+    assert (
+        _multiport_message(
+            lambda: SParameters(np.array([1e6, 1e6]), np.zeros((2, 2, 2)))
+        )
+        == "frequencies must be strictly increasing"
+    )
 
 
 def test_from_analysis_preserves_complex_values_and_impedance() -> None:
@@ -540,19 +527,22 @@ def test_port_renumber_exact_message() -> None:
 
 def test_terminate_exact_messages_and_finite_load() -> None:
     one_port = SParameters(np.array([1e6]), np.zeros((1, 1, 1)))
-    assert _multiport_message(
-        lambda: one_port.terminate(1, z_load_ohm=50.0)
-    ) == "cannot terminate the only port of a 1-port"
+    assert (
+        _multiport_message(lambda: one_port.terminate(1, z_load_ohm=50.0))
+        == "cannot terminate the only port of a 1-port"
+    )
 
     branch = _matched_attenuator()
-    assert _multiport_message(
-        lambda: branch.terminate(2, z_load_ohm=complex(np.inf, 1.0))
-    ) == "load reflection coefficient is not finite"
+    assert (
+        _multiport_message(lambda: branch.terminate(2, z_load_ohm=complex(np.inf, 1.0)))
+        == "load reflection coefficient is not finite"
+    )
 
     singular = SParameters(_frequencies(), np.ones((3, 2, 2), dtype=complex))
-    assert _multiport_message(
-        lambda: singular.terminate(2, z_load_ohm=complex(np.inf))
-    ) == "terminated network is singular"
+    assert (
+        _multiport_message(lambda: singular.terminate(2, z_load_ohm=complex(np.inf)))
+        == "terminated network is singular"
+    )
 
     s = np.zeros((1, 2, 2), dtype=complex)
     s[0, 0, 0] = 0.1 + 0.05j
@@ -562,9 +552,7 @@ def test_terminate_exact_messages_and_finite_load() -> None:
     network = SParameters(np.array([1e6]), s)
     reduced = network.terminate(2, z_load_ohm=75.0)
     gamma = (75.0 - 50.0) / (75.0 + 50.0)
-    expected = s[0, 0, 0] + s[0, 0, 1] * s[0, 1, 0] * gamma / (
-        1.0 - s[0, 1, 1] * gamma
-    )
+    expected = s[0, 0, 0] + s[0, 0, 1] * s[0, 1, 0] * gamma / (1.0 - s[0, 1, 1] * gamma)
     assert reduced.s[0, 0, 0] == pytest.approx(expected)
 
 
@@ -573,53 +561,77 @@ def test_connect_exact_errors_metadata_and_schur_complement() -> None:
     other_frequency = SParameters(_frequencies() * 2.0, branch.s)
     other_z0 = SParameters(_frequencies(), branch.s, z0_ohm=75.0)
 
-    assert _multiport_message(
-        lambda: SParameters.connect((), ())
-    ) == "connect needs at least one network"
-    assert _multiport_message(
-        lambda: SParameters.connect((branch,), ())
-    ) == "connect needs at least one port pair"
-    assert _multiport_message(
-        lambda: SParameters.connect((branch, other_frequency), ((0, 2, 1, 1),))
-    ) == "connected networks must share one frequency grid"
-    assert _multiport_message(
-        lambda: SParameters.connect((branch, other_z0), ((0, 2, 1, 1),))
-    ) == "connected networks must use the same reference impedance"
+    assert (
+        _multiport_message(lambda: SParameters.connect((), ()))
+        == "connect needs at least one network"
+    )
+    assert (
+        _multiport_message(lambda: SParameters.connect((branch,), ()))
+        == "connect needs at least one port pair"
+    )
+    assert (
+        _multiport_message(
+            lambda: SParameters.connect((branch, other_frequency), ((0, 2, 1, 1),))
+        )
+        == "connected networks must share one frequency grid"
+    )
+    assert (
+        _multiport_message(
+            lambda: SParameters.connect((branch, other_z0), ((0, 2, 1, 1),))
+        )
+        == "connected networks must use the same reference impedance"
+    )
     close_z0 = SParameters(_frequencies(), branch.s, z0_ohm=50.00005)
-    assert _multiport_message(
-        lambda: SParameters.connect((branch, close_z0), ((0, 2, 1, 1),))
-    ) == "connected networks must use the same reference impedance"
-    assert _multiport_message(
-        lambda: SParameters.connect((branch, branch), ((2, 1, 0, 1),))
-    ) == "connection network index is out of range"
-    assert _multiport_message(
-        lambda: SParameters.connect((branch, branch), ((0, 3, 1, 1),))
-    ) == "connection port is out of range"
-    assert _multiport_message(
-        lambda: SParameters.connect((branch, branch), ((0, 1, 1, 3),))
-    ) == "connection port is out of range"
-    assert _multiport_message(
-        lambda: SParameters.connect((branch,), ((0, 1, 0, 1),))
-    ) == "cannot connect a port to itself"
-    assert _multiport_message(
-        lambda: SParameters.connect(
-            (branch, branch), ((0, 1, 1, 1), (0, 1, 1, 2))
+    assert (
+        _multiport_message(
+            lambda: SParameters.connect((branch, close_z0), ((0, 2, 1, 1),))
         )
-    ) == "each port can participate in only one connection"
-    assert _multiport_message(
-        lambda: SParameters.connect(
-            (branch, branch), ((0, 1, 1, 1), (0, 2, 1, 2))
+        == "connected networks must use the same reference impedance"
+    )
+    assert (
+        _multiport_message(
+            lambda: SParameters.connect((branch, branch), ((2, 1, 0, 1),))
         )
-    ) == "connection leaves no external ports"
+        == "connection network index is out of range"
+    )
+    assert (
+        _multiport_message(
+            lambda: SParameters.connect((branch, branch), ((0, 3, 1, 1),))
+        )
+        == "connection port is out of range"
+    )
+    assert (
+        _multiport_message(
+            lambda: SParameters.connect((branch, branch), ((0, 1, 1, 3),))
+        )
+        == "connection port is out of range"
+    )
+    assert (
+        _multiport_message(lambda: SParameters.connect((branch,), ((0, 1, 0, 1),)))
+        == "cannot connect a port to itself"
+    )
+    assert (
+        _multiport_message(
+            lambda: SParameters.connect((branch, branch), ((0, 1, 1, 1), (0, 1, 1, 2)))
+        )
+        == "each port can participate in only one connection"
+    )
+    assert (
+        _multiport_message(
+            lambda: SParameters.connect((branch, branch), ((0, 1, 1, 1), (0, 2, 1, 2)))
+        )
+        == "connection leaves no external ports"
+    )
 
     open_s = np.zeros((3, 2, 2), dtype=complex)
     open_s[:, 0, 0] = 1.0
     open_network = SParameters(_frequencies(), open_s)
-    assert _multiport_message(
-        lambda: SParameters.connect(
-            (open_network, open_network), ((0, 1, 1, 1),)
+    assert (
+        _multiport_message(
+            lambda: SParameters.connect((open_network, open_network), ((0, 1, 1, 1),))
         )
-    ) == "connected network is singular"
+        == "connected network is singular"
+    )
 
     s_a = np.zeros((3, 2, 2), dtype=complex)
     s_a[:, 0, 0] = 0.1 + 0.05j
@@ -657,9 +669,10 @@ def test_connect_exact_errors_metadata_and_schur_complement() -> None:
 def test_cascade_exact_error_and_port_mapping() -> None:
     branch = _matched_attenuator()
     three_port = SParameters(_frequencies(), np.zeros((3, 3, 3)))
-    assert _multiport_message(
-        lambda: branch.cascade(three_port)
-    ) == "cascade requires two 2-port networks"
+    assert (
+        _multiport_message(lambda: branch.cascade(three_port))
+        == "cascade requires two 2-port networks"
+    )
 
     s_a = np.zeros((3, 2, 2), dtype=complex)
     s_a[:, 0, 0] = 0.1
@@ -684,31 +697,40 @@ def test_parallel_branches_exact_errors_and_metadata() -> None:
     other_frequency = SParameters(_frequencies() * 2.0, branch.s)
     other_z0 = SParameters(_frequencies(), branch.s, z0_ohm=75.0)
 
-    assert _multiport_message(
-        lambda: SParameters.parallel_branches((branch,))
-    ) == "parallel combination needs at least two branches"
-    assert _multiport_message(
-        lambda: SParameters.parallel_branches((branch, three_port))
-    ) == "parallel branches must be 2-ports"
-    assert _multiport_message(
-        lambda: SParameters.parallel_branches((branch, other_frequency))
-    ) == "parallel branches must share one frequency grid"
-    assert _multiport_message(
-        lambda: SParameters.parallel_branches((branch, other_z0))
-    ) == "parallel branches must use the same reference impedance"
-    close_z0 = SParameters(_frequencies(), branch.s, z0_ohm=50.00005)
-    assert _multiport_message(
-        lambda: SParameters.parallel_branches((branch, close_z0))
-    ) == "parallel branches must use the same reference impedance"
-    assert _multiport_message(
-        lambda: _s_to_y(np.broadcast_to(-np.eye(2), (3, 2, 2)), 50.0)
-    ) == "S-to-Y conversion is singular"
-    singular_y = np.array(
-        [[[1.0, 0.0], [0.0, -1.0 / 50.0]]], dtype=complex
+    assert (
+        _multiport_message(lambda: SParameters.parallel_branches((branch,)))
+        == "parallel combination needs at least two branches"
     )
-    assert _multiport_message(
-        lambda: _y_to_s(singular_y, 50.0)
-    ) == "Y-to-S conversion is singular"
+    assert (
+        _multiport_message(lambda: SParameters.parallel_branches((branch, three_port)))
+        == "parallel branches must be 2-ports"
+    )
+    assert (
+        _multiport_message(
+            lambda: SParameters.parallel_branches((branch, other_frequency))
+        )
+        == "parallel branches must share one frequency grid"
+    )
+    assert (
+        _multiport_message(lambda: SParameters.parallel_branches((branch, other_z0)))
+        == "parallel branches must use the same reference impedance"
+    )
+    close_z0 = SParameters(_frequencies(), branch.s, z0_ohm=50.00005)
+    assert (
+        _multiport_message(lambda: SParameters.parallel_branches((branch, close_z0)))
+        == "parallel branches must use the same reference impedance"
+    )
+    assert (
+        _multiport_message(
+            lambda: _s_to_y(np.broadcast_to(-np.eye(2), (3, 2, 2)), 50.0)
+        )
+        == "S-to-Y conversion is singular"
+    )
+    singular_y = np.array([[[1.0, 0.0], [0.0, -1.0 / 50.0]]], dtype=complex)
+    assert (
+        _multiport_message(lambda: _y_to_s(singular_y, 50.0))
+        == "Y-to-S conversion is singular"
+    )
 
     s_a = np.zeros((3, 2, 2), dtype=complex)
     s_a[:, 1, 0] = 0.5

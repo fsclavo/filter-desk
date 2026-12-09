@@ -66,9 +66,7 @@ def mixed_mode_4port(
         ],
         dtype=np.float64,
     )
-    s_mm = np.einsum(
-        "ij,njk,lk->nil", transform, matrix, transform, optimize=True
-    )
+    s_mm = np.einsum("ij,njk,lk->nil", transform, matrix, transform, optimize=True)
     return FourPortMixedMode(
         frequency_hz=freq,
         s_mm=s_mm,
@@ -80,7 +78,6 @@ def mixed_mode_4port(
         z0_diff_ohm=2.0 * float(z0_ohm),
         z0_common_ohm=0.5 * float(z0_ohm),
     )
-
 
 
 @dataclass(frozen=True, slots=True)
@@ -177,6 +174,7 @@ def four_port_metrics(
         phase_diff = np.degrees(np.angle(b3) - np.angle(b4))
     phase_diff = (phase_diff + 180.0) % 360.0 - 180.0
     phase_imbalance = (phase_diff - 180.0 + 180.0) % 360.0 - 180.0
+
     def db(value: NDArray[np.complexfloating] | complex) -> NDArray[np.float64]:
         return np.asarray(
             20.0 * np.log10(np.maximum(np.abs(value), 1e-15)), dtype=float

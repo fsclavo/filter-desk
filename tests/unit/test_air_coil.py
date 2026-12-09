@@ -20,9 +20,7 @@ from filterdesk.components_std.toroid import awg_diameter_mm
 
 
 def test_fixed_turns_bare_wire() -> None:
-    design = design_air_coil(
-        diameter_mm=10.0, awg=24, turns=10, enamel_build_mm=0.0
-    )
+    design = design_air_coil(diameter_mm=10.0, awg=24, turns=10, enamel_build_mm=0.0)
     assert design.turns == 10
     assert design.turns_exact == pytest.approx(10.0)
     assert design.enamel_build_mm == 0.0
@@ -31,18 +29,14 @@ def test_fixed_turns_bare_wire() -> None:
     assert design.length_mm == pytest.approx(10 * design.wire_diameter_mm)
     assert design.length_to_diameter == pytest.approx(design.length_mm / 10.0)
     assert design.inductance_h == pytest.approx(
-        air_coil_inductance_h(
-            10, 10.0, wire_diameter_mm=design.wire_diameter_mm
-        )
+        air_coil_inductance_h(10, 10.0, wire_diameter_mm=design.wire_diameter_mm)
     )
     assert design.target_inductance_h is None
 
 
 def test_default_enamelled_wire() -> None:
     enamelled = design_air_coil(diameter_mm=10.0, awg=24, turns=10)
-    bare = design_air_coil(
-        diameter_mm=10.0, awg=24, turns=10, enamel_build_mm=0.0
-    )
+    bare = design_air_coil(diameter_mm=10.0, awg=24, turns=10, enamel_build_mm=0.0)
     assert enamelled.enamel_build_mm > 0.0
     assert enamelled.overall_diameter_mm == pytest.approx(
         enamel_overall_diameter_mm(enamelled.wire_diameter_mm)
@@ -87,9 +81,7 @@ def test_wheeler_reference_formula() -> None:
     d_in = diameter / 25.4
     length_in = turns * wire / 25.4
     expected_u_h = d_in**2 * turns**2 / (18 * d_in + 40 * length_in)
-    got = air_coil_inductance_h(
-        turns, diameter, wire_diameter_mm=wire
-    )
+    got = air_coil_inductance_h(turns, diameter, wire_diameter_mm=wire)
     assert got == pytest.approx(expected_u_h * 1e-6, rel=1e-12)
 
 
@@ -111,9 +103,7 @@ def test_turns_are_minimal(target: float) -> None:
 def test_custom_mm_wire_matches_awg() -> None:
     diameter = awg_diameter_mm(24)
     by_awg = design_air_coil(diameter_mm=10.0, awg=24, turns=10)
-    by_mm = design_air_coil(
-        diameter_mm=10.0, wire_diameter_mm=diameter, turns=10
-    )
+    by_mm = design_air_coil(diameter_mm=10.0, wire_diameter_mm=diameter, turns=10)
     assert by_mm.wire_diameter_mm == pytest.approx(diameter)
     assert by_mm.awg == awg_for_diameter_mm(diameter)
     assert by_mm.inductance_h == pytest.approx(by_awg.inductance_h)
@@ -141,9 +131,7 @@ def test_validation() -> None:
     with pytest.raises(AirCoilError, match="awg or wire_diameter_mm"):
         design_air_coil(diameter_mm=10.0, turns=5)
     with pytest.raises(AirCoilError, match="awg or wire_diameter_mm"):
-        design_air_coil(
-            diameter_mm=10.0, awg=24, wire_diameter_mm=0.5, turns=5
-        )
+        design_air_coil(diameter_mm=10.0, awg=24, wire_diameter_mm=0.5, turns=5)
     with pytest.raises(AirCoilError, match="exactly one"):
         design_air_coil(diameter_mm=10.0, awg=24)
     with pytest.raises(AirCoilError, match="exactly one"):
@@ -153,9 +141,7 @@ def test_validation() -> None:
     with pytest.raises(AirCoilError, match="turns"):
         design_air_coil(diameter_mm=10.0, awg=24, turns=0)
     with pytest.raises(AirCoilError, match="enamel"):
-        design_air_coil(
-            diameter_mm=10.0, awg=24, turns=5, enamel_build_mm=-0.1
-        )
+        design_air_coil(diameter_mm=10.0, awg=24, turns=5, enamel_build_mm=-0.1)
 
 
 def test_cli_json(capsys: pytest.CaptureFixture[str]) -> None:

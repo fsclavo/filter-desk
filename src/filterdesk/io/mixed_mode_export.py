@@ -34,9 +34,7 @@ def mixed_mode_csv(report: FourPortMixedMode) -> str:
     """Return a CSV with frequency and the four mixed-mode 21 terms in dB."""
     lines = [_CSV_HEADER]
     for freq, sdd, sdc, scd, scc in _rows(report):
-        lines.append(
-            f"{freq:.12g},{sdd:.6f},{sdc:.6f},{scd:.6f},{scc:.6f}"
-        )
+        lines.append(f"{freq:.12g},{sdd:.6f},{sdc:.6f},{scd:.6f},{scc:.6f}")
     return "\n".join(lines) + "\n"
 
 

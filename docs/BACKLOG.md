@@ -1527,6 +1527,8 @@ tracked under P1 so it does not block a software release.
       short stubs, numerically fitted in the Kuroda-style topology and exposed
       through `--realization shunt` and the distributed-dialog realization
       selector (background worker).
+- [x] **Formatting baseline:** applied `ruff format` across `src/`, `tests/`
+      and `packaging/` and enforced `ruff format --check` in CI. (S)
 - [x] **All-shunt HP order 5 (exact optimum-distributed):** five shunt short
       stubs `theta_c = 35°`, four lines `2 theta_c`, Hong & Lancaster 0.1 dB
       table with linear interpolation; passband error <= 2 dB, >= 20 dB at

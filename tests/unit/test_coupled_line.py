@@ -58,25 +58,20 @@ def test_coupled_line_bpf_response_and_sections() -> None:
         for section in design.sections
     )
     assert all(
-        section.gap_mm is not None and section.gap_mm > 0
-        for section in design.sections
+        section.gap_mm is not None and section.gap_mm > 0 for section in design.sections
     )
     index = int(np.argmin(np.abs(design.network.frequency_hz - 100e6)))
     assert 20.0 * np.log10(abs(design.network.s[index, 1, 0])) == pytest.approx(
         0.0, abs=1e-6
     )
     assert 20.0 * np.log10(abs(design.network.s[index, 0, 0])) < -60.0
-    assert design.network.s[:, 1, 0] == pytest.approx(
-        design.network.s[:, 0, 1]
-    )
+    assert design.network.s[:, 1, 0] == pytest.approx(design.network.s[:, 0, 1])
     assert "Coupled-line BPF" in design.summary()
 
 
 def test_coupled_microstrip_forward_and_inverse() -> None:
     substrate = Substrate("Alumina", 10.0, 0.5, 0.0001, 0.01, 0.2)
-    z0e, z0o, eeff_e, eeff_o = coupled_microstrip_impedances(
-        0.5, 0.25, substrate
-    )
+    z0e, z0o, eeff_e, eeff_o = coupled_microstrip_impedances(0.5, 0.25, substrate)
     assert z0e == pytest.approx(59.0, abs=0.2)
     assert z0o == pytest.approx(37.0, abs=0.2)
     assert eeff_e == pytest.approx(7.27, abs=0.02)
@@ -124,9 +119,7 @@ def test_coupled_line_validation() -> None:
         )
 
 
-def test_cli_coupled_line(
-    tmp_path: Path, capsys: pytest.CaptureFixture[str]
-) -> None:
+def test_cli_coupled_line(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     output = tmp_path / "coupled.s2p"
     assert (
         main(
@@ -298,42 +291,49 @@ def test_config_messages_and_boundaries() -> None:
             call()
         return str(info.value)
 
-    assert message(lambda: CoupledLineBpfConfig(0.0, 1e6)) == (
-        "center_hz must be > 0"
-    )
+    assert message(lambda: CoupledLineBpfConfig(0.0, 1e6)) == ("center_hz must be > 0")
     assert message(lambda: CoupledLineBpfConfig(100e6, 0.0)) == (
         "bandwidth_hz must be > 0"
     )
     assert message(lambda: CoupledLineBpfConfig(100e6, 200e6)) == (
         "bandwidth must be below 2*center"
     )
-    assert message(
-        lambda: CoupledLineBpfConfig(
-            100e6, 10e6, order=0, family=ApproximationFamily.BUTTERWORTH
+    assert (
+        message(
+            lambda: CoupledLineBpfConfig(
+                100e6, 10e6, order=0, family=ApproximationFamily.BUTTERWORTH
+            )
         )
-    ) == "order must be in 1..9"
-    assert message(
-        lambda: CoupledLineBpfConfig(
-            100e6, 10e6, order=10, family=ApproximationFamily.BUTTERWORTH
+        == "order must be in 1..9"
+    )
+    assert (
+        message(
+            lambda: CoupledLineBpfConfig(
+                100e6, 10e6, order=10, family=ApproximationFamily.BUTTERWORTH
+            )
         )
-    ) == "order must be in 1..9"
-    assert message(
-        lambda: CoupledLineBpfConfig(
-            100e6, 10e6, family=ApproximationFamily.ELLIPTIC
+        == "order must be in 1..9"
+    )
+    assert (
+        message(
+            lambda: CoupledLineBpfConfig(
+                100e6, 10e6, family=ApproximationFamily.ELLIPTIC
+            )
         )
-    ) == "coupled-line synthesis supports Butterworth and Chebyshev-I"
-    assert message(
-        lambda: CoupledLineBpfConfig(100e6, 10e6, ripple_db=None)
-    ) == "Chebyshev-I needs ripple_db > 0"
-    assert message(
-        lambda: CoupledLineBpfConfig(100e6, 10e6, order=4)
-    ) == (
+        == "coupled-line synthesis supports Butterworth and Chebyshev-I"
+    )
+    assert (
+        message(lambda: CoupledLineBpfConfig(100e6, 10e6, ripple_db=None))
+        == "Chebyshev-I needs ripple_db > 0"
+    )
+    assert message(lambda: CoupledLineBpfConfig(100e6, 10e6, order=4)) == (
         "Chebyshev-I coupled-line synthesis requires an odd order "
         "for equal 50-ohm terminations"
     )
-    assert message(
-        lambda: CoupledLineBpfConfig(100e6, 10e6, z0_ohm=0.0)
-    ) == "z0_ohm must be > 0"
+    assert (
+        message(lambda: CoupledLineBpfConfig(100e6, 10e6, z0_ohm=0.0))
+        == "z0_ohm must be > 0"
+    )
 
 
 def test_design_summary_and_meta() -> None:
@@ -504,15 +504,11 @@ def test_design_reference_response_and_exact_metadata() -> None:
     y0 = 1.0 / config.z0_ohm
     slope = y0 * math.pi / 2.0
     capacitance = slope / (2.0 * math.pi * config.center_hz)
-    inductance = 1.0 / (
-        (2.0 * math.pi * config.center_hz) ** 2 * capacitance
-    )
+    inductance = 1.0 / ((2.0 * math.pi * config.center_hz) ** 2 * capacitance)
     expected = np.zeros((5, 2, 2), dtype=complex)
     for index, frequency in enumerate(sweep.frequencies_hz()):
         omega = 2.0 * math.pi * frequency
-        susceptance = 1j * (
-            omega * capacitance - 1.0 / (omega * inductance)
-        )
+        susceptance = 1j * (omega * capacitance - 1.0 / (omega * inductance))
         matrix = np.eye(2, dtype=complex)
         for section_index, value in enumerate(j_norm):
             inverter = value * y0
@@ -538,8 +534,7 @@ def test_design_reference_response_and_exact_metadata() -> None:
     assert design.g_values == pytest.approx(g)
     assert design.warnings == (
         _IDEAL_WARNING,
-        "No substrate selected; physical width/gap geometry was not "
-        "synthesized.",
+        "No substrate selected; physical width/gap geometry was not synthesized.",
     )
 
 
@@ -555,8 +550,7 @@ def test_summary_rounding_uses_megahertz() -> None:
         config, SweepConfig(0.8e6, 1.2e6, 5, SweepSpacing.LINEAR)
     )
     assert design.summary() == (
-        "Coupled-line BPF: 1 resonators, 2 sections, 1.002 MHz, "
-        "BW 1.002 MHz, Z0 50 ohm"
+        "Coupled-line BPF: 1 resonators, 2 sections, 1.002 MHz, BW 1.002 MHz, Z0 50 ohm"
     )
 
 
@@ -578,7 +572,6 @@ def test_substrate_warning_text_and_narrow_geometry() -> None:
         "section 4: narrow trace (0.136 mm); verify fabrication",
         "section 4: narrow gap (0.018 mm); verify fabrication",
     )
-
 
 
 def test_narrow_geometry_threshold_is_strict(

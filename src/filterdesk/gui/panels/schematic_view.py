@@ -153,12 +153,8 @@ class SchematicPanel(QWidget):
         self._view.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self._view.setMinimumHeight(220)
         self._view.setDragMode(QGraphicsView.DragMode.NoDrag)
-        self._view.setHorizontalScrollBarPolicy(
-            Qt.ScrollBarPolicy.ScrollBarAlwaysOff
-        )
-        self._view.setVerticalScrollBarPolicy(
-            Qt.ScrollBarPolicy.ScrollBarAlwaysOff
-        )
+        self._view.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self._view.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         self._view.context_requested.connect(self._on_context_menu_requested)
         self._scene = QGraphicsScene(self)
         self._view.setScene(self._scene)
@@ -295,9 +291,7 @@ class SchematicPanel(QWidget):
             self._export_light = previous
             self.set_circuit(self._circuit)
 
-    def _render_png_image(
-        self, width: int, height: int, light: bool
-    ) -> QImage:
+    def _render_png_image(self, width: int, height: int, light: bool) -> QImage:
         if self._circuit is None or not self._circuit.elements:
             raise ValueError("no schematic to export")
         scene_rect = self._scene.itemsBoundingRect().adjusted(-30, -24, 30, 24)

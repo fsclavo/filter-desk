@@ -155,9 +155,7 @@ def default_milestone_spec() -> FilterSpec:
     )
 
 
-def suggested_sweep_for_spec(
-    spec: FilterSpec, n_points: int = 1024
-) -> SweepConfig:
+def suggested_sweep_for_spec(spec: FilterSpec, n_points: int = 1024) -> SweepConfig:
     """Suggested plotting range: passband, skirts and TX harmonics."""
     if spec.response == FilterResponse.LOW_PASS:
         fc = spec.cutoff_hz
@@ -240,9 +238,7 @@ class DesignSession:
             self.synthesize()
         assert self.circuit is not None
         assert self.sweep is not None
-        self.analysis = analyze_circuit(
-            self.circuit, self.sweep, backend=self.backend
-        )
+        self.analysis = analyze_circuit(self.circuit, self.sweep, backend=self.backend)
         return self.analysis
 
     def synthesize_and_analyze(self) -> AnalysisResult:
@@ -259,9 +255,7 @@ class DesignSession:
         self.set_spec(_scale_spec_response(self.spec, factor))
         self.synthesize()
 
-    def optimize(
-        self, config: OptimizationConfig | None = None
-    ) -> OptimizationResult:
+    def optimize(self, config: OptimizationConfig | None = None) -> OptimizationResult:
         """Tune component values to minimise limit violations (no mutation)."""
         if self.circuit is None or self.sweep is None:
             raise ValueError("no circuit/sweep")
@@ -796,9 +790,7 @@ class DesignSession:
             ext.get("element_tolerances")
         )
         raw_power = ext.get("power_w")
-        self.power_w = (
-            float(raw_power) if isinstance(raw_power, (int, float)) else 0.0
-        )
+        self.power_w = float(raw_power) if isinstance(raw_power, (int, float)) else 0.0
         raw_f0 = ext.get("harmonics_f0_hz")
         self.harmonics_f0_hz = (
             float(raw_f0) if isinstance(raw_f0, (int, float)) else None
@@ -816,8 +808,7 @@ class DesignSession:
         raw_active = ext.get("active_measurement")
         self.active_measurement = (
             int(raw_active)
-            if isinstance(raw_active, int)
-            and 0 <= raw_active < len(self.measurements)
+            if isinstance(raw_active, int) and 0 <= raw_active < len(self.measurements)
             else (0 if self.measurements else None)
         )
         self._sync_active_measurement()

@@ -71,12 +71,8 @@ class CirculatorDialog(QDialog):
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)
         buttons.rejected.connect(self.reject)
         buttons.accepted.connect(self.accept)
-        buttons.addButton(
-            self._design_button, QDialogButtonBox.ButtonRole.ActionRole
-        )
-        buttons.addButton(
-            self._export_button, QDialogButtonBox.ButtonRole.ActionRole
-        )
+        buttons.addButton(self._design_button, QDialogButtonBox.ButtonRole.ActionRole)
+        buttons.addButton(self._export_button, QDialogButtonBox.ButtonRole.ActionRole)
         form = QFormLayout()
         form.addRow(tr("Type"), self._mode)
         form.addRow(tr("Insertion loss (dB)"), self._insertion_loss)

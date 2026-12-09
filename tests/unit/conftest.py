@@ -77,7 +77,6 @@ def _reset_language() -> object:
     set_language(Language.EN)
 
 
-
 def pytest_sessionfinish(session: object, exitstatus: int) -> None:
     del session
     _EXIT_STATUS["code"] = int(exitstatus)

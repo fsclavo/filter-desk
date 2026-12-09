@@ -117,9 +117,7 @@ def test_optimize_worker_finishes() -> None:
 def test_import_worker_success_and_failure(tmp_path: Path) -> None:
     path = tmp_path / "thru.s2p"
     path.write_text(
-        "! test\n# Hz S RI R 50\n"
-        "1000000 1 0 0 0 0 0 1 0\n"
-        "2000000 1 0 0 0 0 0 1 0\n",
+        "! test\n# Hz S RI R 50\n1000000 1 0 0 0 0 0 1 0\n2000000 1 0 0 0 0 0 1 0\n",
         encoding="utf-8",
     )
     results: list[object] = []
@@ -131,9 +129,7 @@ def test_import_worker_success_and_failure(tmp_path: Path) -> None:
     missing = tmp_path / "missing.s2p"
     results2: list[object] = []
     errors2: list[str] = []
-    thread2, _worker2 = start_import_thread(
-        missing, results2.append, errors2.append
-    )
+    thread2, _worker2 = start_import_thread(missing, results2.append, errors2.append)
     _run(thread2, results2, errors2)
     assert errors2 and not results2
 

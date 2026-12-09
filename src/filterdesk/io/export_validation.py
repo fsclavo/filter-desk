@@ -84,9 +84,7 @@ def validate_ltspice_asc(
         missing = sorted(
             ref
             for ref in expected
-            if ref not in attrs
-            and f"{ref}L" not in attrs
-            and f"{ref}C" not in attrs
+            if ref not in attrs and f"{ref}L" not in attrs and f"{ref}C" not in attrs
         )
         if missing:
             issues.append(f"missing component refs: {', '.join(missing)}")
@@ -112,7 +110,7 @@ def validate_qucs_schematic(
             issues.append(f"missing {tag}")
     if not issues:
         checks.append("sections")
-    if '<Pac P1 ' not in text or '<Pac P2 ' not in text:
+    if "<Pac P1 " not in text or "<Pac P2 " not in text:
         issues.append("missing P1/P2 sources")
     else:
         checks.append("ports")

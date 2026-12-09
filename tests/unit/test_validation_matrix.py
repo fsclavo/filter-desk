@@ -136,10 +136,7 @@ CASES = (
 )
 
 
-
-@pytest.mark.parametrize(
-    ("name", "family", "response", "order", "zs", "zl"), CASES
-)
+@pytest.mark.parametrize(("name", "family", "response", "order", "zs", "zl"), CASES)
 def test_abcd_skrf_and_passivity(
     name: str,
     family: ApproximationFamily,
