@@ -12,7 +12,7 @@ count or release changes.
 
 **Verification:** local suite **1598 passed**, 5 skipped (ngspice/Qucs-S
 unavailable). CI matrix: Linux/Windows 3.12 + Linux 3.13.
-**Last hardening batch:** ARCH-01…05 and ARCH-06 implemented on 2026-12-09
+**Last hardening batch:** ARCH-01…07 implemented on 2026-12-09/10
 (unreleased).
 Main CI: https://github.com/fsclavo/filter-desk/actions/workflows/test.yml
 Release workflow: https://github.com/fsclavo/filter-desk/actions/runs/48422243326
@@ -1231,7 +1231,7 @@ suite green, and must follow the §96 maintenance rule.
 (v0.90.3); ARCH-06–09 in the next minor (v0.91.0); ARCH-10 only if GUI/CLI
 parity is prioritized.
 **Batch A status:** complete on 2026-12-09 (ARCH-01…05).
-**Batch B status:** ARCH-06 complete; ARCH-07…09 open; ARCH-10 conditional.
+**Batch B status:** ARCH-06…07 complete; ARCH-08…09 open; ARCH-10 conditional.
 **Definition of done for the batch:** no project save can truncate the only
 copy; unsupported element edits fail loudly; the dead transformer path is gone;
 the SPICE import cycle is gone; the GUI dependency rule matches reality; a new
@@ -1471,7 +1471,7 @@ ARCH-09 and ARCH-10 should wait for ARCH-07 to avoid rebasing the same
         dialogs. Added `test_system_ops.py` (21 matrix/edge cases); all system
         tests remain green.
 
-- [ ] **ARCH-07 — Extract `MainWindow` export/project/measurement
+- [x] **ARCH-07 — Extract `MainWindow` export/project/measurement
       controllers** · P1 · M–L · order 7
       **Why:** `MainWindow` is 2,985 lines/137 methods and changed 105 times in
       the last 12 months. Export, project and measurement actions are
@@ -1507,6 +1507,11 @@ ARCH-09 and ARCH-10 should wait for ARCH-07 to avoid rebasing the same
       **Risk/rollback:** medium. Qt signal/slot ownership and dialog parent
       lifetimes are the main hazards; migrate one phase per PR and keep thin
       wrappers until tests pass. Do not extract analysis/undo at the same time.
+      - 2026-12-10: implemented `ExportController`, `ProjectController` and
+        `MeasurementController`; `MainWindow` keeps thin delegates for the
+        existing API. Export title/build-sheet helpers moved with the export
+        controller. `main_window.py` 2,985 → 2,517 lines; GUI smoke, project,
+        export, build-sheet and NanoVNA tests remain green.
 
 - [ ] **ARCH-08 — Split `widgets.py` by dialog domain** · P1 · M · order 8
       **Why:** `gui/widgets.py` is 6,021 lines and holds 30 `QDialog` classes,

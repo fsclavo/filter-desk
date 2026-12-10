@@ -20,6 +20,9 @@ scheme while the public CLI/GUI stabilizes.
   rebuild, snap, parasitics, Monte-Carlo, sensitivity, comparison, reports,
   BOM assignment and the system dialogs share one branch/spec/metrics API
   instead of repeating concrete-type checks.
+- `MainWindow` export, project and measurement actions now live in focused
+  controllers under `gui/controllers/`; menu behaviour, dialogs and tests are
+  unchanged. `main_window.py` dropped from 2,985 to 2,517 lines.
 
 ### Fixed
 

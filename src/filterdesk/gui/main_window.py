@@ -56,7 +56,6 @@ from filterdesk.domain.circuit import (
     NonIdealInductor,
 )
 from filterdesk.domain.enums import ElementRole, FilterResponse
-from filterdesk.domain.naming import default_filename, default_stem
 from filterdesk.domain.overlays import Marker
 from filterdesk.domain.specs import FilterSpec
 from filterdesk.domain.units import format_engineering, parse_si
@@ -73,6 +72,14 @@ from filterdesk.gui.commands import (
     SnapCommand,
     SynthesizeCommand,
 )
+from filterdesk.gui.controllers.export_controller import (
+    ExportController,
+)
+from filterdesk.gui.controllers.export_controller import (
+    build_sheet_path as _controller_build_sheet_path,
+)
+from filterdesk.gui.controllers.measurement_controller import MeasurementController
+from filterdesk.gui.controllers.project_controller import ProjectController
 from filterdesk.gui.coupled_line_dialog import CoupledLineDialog
 from filterdesk.gui.fonts import (
     FontSize,
@@ -86,7 +93,6 @@ from filterdesk.gui.i18n import (
     set_language,
     tr,
 )
-from filterdesk.gui.nanovna_dialog import NanoVnaDialog
 from filterdesk.gui.panels.component_table import ComponentTablePanel
 from filterdesk.gui.panels.harmonics_panel import HarmonicsPanel
 from filterdesk.gui.panels.limits_panel import LimitsPanel
@@ -95,13 +101,6 @@ from filterdesk.gui.panels.measurements_panel import MeasurementsPanel
 from filterdesk.gui.panels.plot_panel import PlotPanel
 from filterdesk.gui.panels.schematic_view import SchematicPanel
 from filterdesk.gui.panels.spec_panel import SpecPanel
-from filterdesk.gui.recent_files import (
-    add_recent,
-    clear_recent,
-    load_recent,
-    prune_missing,
-    remove_recent,
-)
 from filterdesk.gui.settings import (
     FONT_SIZE_KEY,
     GEOMETRY_KEY,
@@ -127,7 +126,6 @@ from filterdesk.gui.widgets import (
     EngineeringLineEdit,
     FourPortMixedModeDialog,
     MatchingDialog,
-    MeasurementDetailsDialog,
     MicrostripDialog,
     MonteCarloDialog,
     NonIdealDialog,
@@ -140,25 +138,13 @@ from filterdesk.gui.widgets import (
 )
 from filterdesk.gui.workers import (
     start_analyze_thread,
-    start_import_thread,
     start_monte_carlo_thread,
     start_optimize_thread,
 )
-from filterdesk.io.build_sheet import write_build_sheet
-from filterdesk.io.csv_export import export_csv
-from filterdesk.io.native import load_project, save_project
-from filterdesk.io.qucs import write_qucs_schematic
-from filterdesk.io.spice import write_ltspice_asc, write_spice_netlist
-from filterdesk.io.touchstone import (
-    TouchstoneData,
-    TouchstoneError,
-    write_touchstone_s2p,
-)
+from filterdesk.io.touchstone import TouchstoneData
 from filterdesk.montecarlo import MonteCarloResult
 from filterdesk.optimization import OptimizationResult
-from filterdesk.plotting import get_plot_backend
 from filterdesk.services.bands import band_sweep
-from filterdesk.services.compare import CompareError, compare_results
 from filterdesk.services.design_sweep import (
     DesignSweepConfig,
     parse_values,
@@ -171,7 +157,6 @@ from filterdesk.services.examples import (
     load_system_example,
 )
 from filterdesk.services.hf_band import evaluate_band_filter_response
-from filterdesk.services.measurements import MeasurementRecord, write_measurement
 from filterdesk.services.nanovna import NanoVnaSweep
 from filterdesk.services.retune import RetuneRequest, retune_spec, scale_response
 from filterdesk.services.session import (
@@ -183,7 +168,6 @@ from filterdesk.services.session import (
 from filterdesk.services.spec_update import SpecUpdateError, update_spec_from_response
 from filterdesk.services.vna_measurement import (
     VnaMeasurementMetadata,
-    read_vna_metadata,
 )
 
 
@@ -195,30 +179,9 @@ def _exc_text(exc: BaseException) -> str:
     return f"{type(exc).__name__} (no message)"
 
 
-_BUILD_SHEET_SUFFIXES: dict[str, tuple[str, ...]] = {
-    "csv": (".csv",),
-    "html": (".html", ".htm"),
-    "md": (".md", ".markdown"),
-}
-
-
 def _build_sheet_path(path: str, selected_filter: str) -> Path:
-    """Align the export extension with the filter the user picked in the dialog."""
-    target = Path(path)
-    suffix = target.suffix.lower()
-    if selected_filter.startswith("All files"):
-        if suffix in {s for group in _BUILD_SHEET_SUFFIXES.values() for s in group}:
-            return target
-        return target if suffix else target.with_suffix(".md")
-    if "CSV" in selected_filter:
-        allowed = _BUILD_SHEET_SUFFIXES["csv"]
-    elif "HTML" in selected_filter:
-        allowed = _BUILD_SHEET_SUFFIXES["html"]
-    else:
-        allowed = _BUILD_SHEET_SUFFIXES["md"]
-    if suffix in allowed:
-        return target
-    return target.with_suffix(allowed[0])
+    """Backward-compatible wrapper for the export-controller helper."""
+    return _controller_build_sheet_path(path, selected_filter)
 
 
 _REPO_URL = "https://github.com/fsclavo/filter-desk"
@@ -269,7 +232,6 @@ class MainWindow(QMainWindow):
         set_language(self._language)
         self._selected_element: str | None = None
         self._analyze_thread: QThread | None = None
-        self._import_thread: QThread | None = None
         self._mc_thread: QThread | None = None
         self._optimize_thread: QThread | None = None
         self._debounce = QTimer(self)
@@ -328,6 +290,27 @@ class MainWindow(QMainWindow):
             "Worst-case peak voltage/current from the nodal power-stress analysis"
         )
         self.statusBar().addPermanentWidget(self._stress_label)
+        self._exports = ExportController(
+            lambda: self._session,
+            self,
+            set_status=self._status.setText,
+            file_dialog=lambda: QFileDialog,
+            build_sheet_dialog=lambda: BuildSheetDialog,
+        )
+        self._projects = ProjectController(
+            session_getter=lambda: self._session,
+            set_session=self._set_session,
+            parent=self,
+            undo=self._undo,
+            recent_menu_getter=lambda: getattr(self, "_recent_menu", None),
+            apply_spec_and_sweep=self._apply_spec_and_sweep_from_ui,
+            load_session_into_ui=self._load_session_into_ui,
+            run_analyze=self._run_analyze,
+            update_title=self._update_title,
+            set_status=self._status.setText,
+            file_dialog=lambda: QFileDialog,
+            input_dialog=lambda: QInputDialog,
+        )
 
         self._spec.spec_changed.connect(self._mark_dirty)
         self._table.value_edited.connect(self._on_value_edited)
@@ -348,6 +331,17 @@ class MainWindow(QMainWindow):
         self._plots.markers_changed.connect(self._on_markers_dragged)
         self._limits_panel.limits_changed.connect(self._on_limits_edited)
         self._build_menus()
+        self._measurement_actions = MeasurementController(
+            session_getter=lambda: self._session,
+            parent=self,
+            measurements_panel=self._measurements_panel,
+            plots=self._plots,
+            measured_action=self._act_measured,
+            set_status=self._status.setText,
+            run_vna_tuning=self._run_vna_tuning,
+            stop_thread=self._stop_thread,
+            file_dialog=lambda: QFileDialog,
+        )
         self._load_session_into_ui()
         self._apply_theme(self._theme_mode, persist=False)
         self._restore_window_state()
@@ -474,35 +468,35 @@ class MainWindow(QMainWindow):
         file_menu = self.menuBar().addMenu(tr("&File"))
         act_new = QAction(tr("&New"), self)
         act_new.setShortcut(QKeySequence.StandardKey.New)
-        act_new.triggered.connect(self._new_project)
+        act_new.triggered.connect(self._projects.new_project)
         act_open = QAction(tr("&Open…"), self)
         act_open.setShortcut(QKeySequence.StandardKey.Open)
-        act_open.triggered.connect(self._open_project)
+        act_open.triggered.connect(self._projects.open_project)
         act_save = QAction(tr("&Save"), self)
         act_save.setShortcut(QKeySequence.StandardKey.Save)
-        act_save.triggered.connect(self._save_project)
+        act_save.triggered.connect(self._projects.save_project)
         act_save_as = QAction(tr("Save &As…"), self)
-        act_save_as.triggered.connect(self._save_project_as)
+        act_save_as.triggered.connect(self._projects.save_project_as)
         act_rename = QAction(tr("&Rename project…"), self)
-        act_rename.triggered.connect(self._rename_project)
+        act_rename.triggered.connect(self._projects.rename_project)
         act_import_ts = QAction(tr("&Import Touchstone…"), self)
         act_import_ts.triggered.connect(self._import_touchstone)
         act_import_nanovna = QAction(tr("Nano&VNA sweep…"), self)
         act_import_nanovna.triggered.connect(self._import_nanovna)
         act_export_smith = QAction(tr("Export &Smith chart…"), self)
-        act_export_smith.triggered.connect(self._export_smith_chart)
+        act_export_smith.triggered.connect(self._exports.export_smith_chart)
         act_export_csv = QAction(tr("Export C&SV…"), self)
-        act_export_csv.triggered.connect(self._export_csv)
+        act_export_csv.triggered.connect(self._exports.export_csv)
         act_export_spice = QAction(tr("Export SPICE &netlist…"), self)
-        act_export_spice.triggered.connect(self._export_spice)
+        act_export_spice.triggered.connect(self._exports.export_spice)
         act_export_s2p = QAction(tr("Export &Touchstone (.s2p)…"), self)
-        act_export_s2p.triggered.connect(self._export_touchstone)
+        act_export_s2p.triggered.connect(self._exports.export_touchstone)
         act_export_asc = QAction(tr("Export LTspice (.&asc)…"), self)
-        act_export_asc.triggered.connect(self._export_asc)
+        act_export_asc.triggered.connect(self._exports.export_asc)
         act_export_qucs = QAction(tr("Export &Qucs (.sch)…"), self)
-        act_export_qucs.triggered.connect(self._export_qucs)
+        act_export_qucs.triggered.connect(self._exports.export_qucs)
         act_export_build = QAction(tr("Export build sheet / &BOM…"), self)
-        act_export_build.triggered.connect(self._export_build_sheet)
+        act_export_build.triggered.connect(self._exports.export_build_sheet)
         act_quit = QAction(tr("&Quit"), self)
         act_quit.setShortcut(QKeySequence.StandardKey.Quit)
         act_quit.triggered.connect(self.close)
@@ -521,7 +515,7 @@ class MainWindow(QMainWindow):
             )
             examples_menu.addAction(action)
         self._recent_menu = file_menu.addMenu(tr("&Recent projects"))
-        self._refresh_recent_menu()
+        self._projects.refresh_recent_menu()
         file_menu.addSeparator()
         file_menu.addAction(act_save)
         file_menu.addAction(act_save_as)
@@ -873,13 +867,6 @@ class MainWindow(QMainWindow):
     def _update_title(self) -> None:
         dirty = "*" if self._session.dirty else ""
         self.setWindowTitle(f"FilterDesk — {self._display_name()}{dirty}")
-
-    def _export_title(self) -> str:
-        """Title for exported files: project name, else a spec-derived fallback."""
-        title = self._session.title.strip()
-        if title and title != DEFAULT_TITLE:
-            return title
-        return default_stem(self._session.spec)
 
     def _load_theme_mode(self) -> ThemeMode:
         raw = get_settings_store().get_str(THEME_KEY, ThemeMode.SYSTEM.value)
@@ -2295,98 +2282,29 @@ class MainWindow(QMainWindow):
             return format_engineering(z0 / omega, "H", digits=4)
         return format_engineering(1.0 / (omega * z0), "F", digits=4)
 
+    def _set_session(self, session: DesignSession) -> None:
+        self._session = session
+
     def _open_project(self) -> None:
-        path, _ = QFileDialog.getOpenFileName(
-            self,
-            tr("Open FilterDesk project"),
-            "",
-            "FilterDesk (*.filterdesk.json *.fdsk.json);;JSON (*.json)",
-        )
-        if not path:
-            return
-        self._open_project_path(Path(path))
+        self._projects.open_project()
 
     def _open_project_path(self, path: Path) -> None:
-        if not path.is_file():
-            remove_recent(path)
-            self._refresh_recent_menu()
-            QMessageBox.warning(
-                self,
-                tr("Missing recent project"),
-                tr("The file no longer exists:\n{path}", path=path),
-            )
-            return
-        try:
-            project = load_project(path)
-            self._session.load_project(project, path=str(path))
-            self._undo.clear()
-            self._load_session_into_ui()
-            self._run_analyze()
-        except Exception as exc:  # noqa: BLE001
-            QMessageBox.critical(self, tr("Open failed"), _exc_text(exc))
-            return
-        add_recent(path)
-        self._refresh_recent_menu()
+        self._projects.open_project_path(path)
 
     def _open_recent_project(self, path: str) -> None:
-        self._open_project_path(Path(path))
+        self._projects.open_recent_project(path)
 
     def _clear_recent_projects(self) -> None:
-        clear_recent()
-        self._refresh_recent_menu()
+        self._projects.clear_recent_projects()
 
     def _refresh_recent_menu(self) -> None:
-        menu = getattr(self, "_recent_menu", None)
-        if menu is None:
-            return
-        menu.clear()
-        existing, _missing = prune_missing(load_recent())
-        if not existing:
-            empty = menu.addAction(tr("No recent projects"))
-            empty.setEnabled(False)
-            return
-        for index, path in enumerate(existing, start=1):
-            label = f"{index}. {Path(path).name}".replace("&", "&&")
-            action = menu.addAction(label)
-            action.setToolTip(path)
-            action.triggered.connect(
-                lambda _checked=False, item=path: self._open_recent_project(item)
-            )
-        menu.addSeparator()
-        clear_action = menu.addAction(tr("Clear recent projects"))
-        clear_action.triggered.connect(self._clear_recent_projects)
+        self._projects.refresh_recent_menu()
 
     def _new_project(self) -> None:
-        if self._session.dirty:
-            answer = QMessageBox.question(
-                self,
-                tr("New project"),
-                tr("Discard the current unsaved changes?"),
-                QMessageBox.StandardButton.Discard | QMessageBox.StandardButton.Cancel,
-                QMessageBox.StandardButton.Cancel,
-            )
-            if answer != QMessageBox.StandardButton.Discard:
-                return
-        self._session = DesignSession()
-        self._undo.clear()
-        self._session.synthesize_and_analyze()
-        self._load_session_into_ui()
+        self._projects.new_project()
 
     def _rename_project(self) -> None:
-        current = self._session.title.strip()
-        if not current or current == DEFAULT_TITLE:
-            current = default_stem(self._session.spec)
-        text, ok = QInputDialog.getText(
-            self, tr("Rename project"), tr("Project name:"), text=current
-        )
-        if not ok:
-            return
-        text = text.strip()
-        if not text:
-            return
-        self._session.title = text
-        self._session.dirty = True
-        self._update_title()
+        self._projects.rename_project()
 
     def _show_tutorials(self) -> None:
         self._show_guided_content("tutorials")
@@ -2399,7 +2317,7 @@ class MainWindow(QMainWindow):
         dialog.example_requested.connect(self._open_tutorial_example)
         dialog.spec_requested.connect(self._load_guide_spec)
         dialog.tool_requested.connect(self._open_guide_tool)
-        dialog.build_sheet_requested.connect(self._export_build_sheet)
+        dialog.build_sheet_requested.connect(self._exports.export_build_sheet)
         dialog.exec()
 
     def _load_guide_spec(self, spec: object) -> None:
@@ -2470,95 +2388,25 @@ class MainWindow(QMainWindow):
         ConfidenceDialog(self).exec()
 
     def _save_project(self) -> bool:
-        if self._session.path:
-            return self._write_project(Path(self._session.path))
-        return self._save_project_as()
+        return self._projects.save_project()
 
     def _save_project_as(self) -> bool:
-        path, _ = QFileDialog.getSaveFileName(
-            self,
-            tr("Save FilterDesk project"),
-            default_filename(self._session.spec),
-            "FilterDesk (*.filterdesk.json)",
-        )
-        if not path:
-            return False
-        if not path.endswith(".json"):
-            path += ".filterdesk.json"
-        return self._write_project(Path(path))
+        return self._projects.save_project_as()
 
     def _write_project(self, path: Path) -> bool:
-        try:
-            self._apply_spec_and_sweep_from_ui()
-        except Exception as exc:  # noqa: BLE001
-            QMessageBox.warning(self, tr("Invalid specification"), _exc_text(exc))
-            return False
-        try:
-            if self._session.title.strip() in ("", DEFAULT_TITLE):
-                self._session.title = _project_stem(str(path))
-            save_project(self._session.to_project(), path)
-            self._session.path = str(path)
-            self._session.dirty = False
-            self._update_title()
-            self._status.setText(tr("Saved {path}", path=path))
-            add_recent(path)
-            self._refresh_recent_menu()
-            return True
-        except Exception as exc:  # noqa: BLE001
-            QMessageBox.critical(self, tr("Save failed"), _exc_text(exc))
-            return False
+        return self._projects.write_project(path)
 
     def _import_touchstone(self) -> None:
-        path, _ = QFileDialog.getOpenFileName(
-            self,
-            tr("Import Touchstone"),
-            "",
-            "Touchstone (*.s1p *.s2p *.s3p *.snp *.ts);;All files (*)",
-        )
-        if not path:
-            return
-        self._stop_thread(self._import_thread, 500)
-        thread, _worker = start_import_thread(
-            path, self._on_touchstone_loaded, self._on_touchstone_failed
-        )
-        self._import_thread = thread
-        thread.start()
-        self._status.setText(tr("Importing measured data…"))
+        self._measurement_actions.import_touchstone()
 
     def _on_touchstone_loaded(self, data: object) -> None:
-        assert isinstance(data, TouchstoneData)
-        name = Path(data.source).name if data.source else "measured"
-        try:
-            data.to_analysis_result()
-        except TouchstoneError as exc:
-            QMessageBox.information(
-                self,
-                tr("Import Touchstone"),
-                f"Loaded {name}\n{data.summary()}\n\n"
-                f"Compare/overlay currently supports 2-port data only ({exc}).",
-            )
-            return
-        metadata = VnaMeasurementMetadata()
-        if data.source:
-            try:
-                metadata = read_vna_metadata(data.source)
-            except (OSError, ValueError):
-                pass
-        self._store_measurement(data, name, metadata, tr("Import Touchstone"))
+        self._measurement_actions.on_touchstone_loaded(data)
 
     def _import_nanovna(self) -> None:
-        dialog = NanoVnaDialog(self, self._session.sweep)
-        if dialog.exec() != QDialog.DialogCode.Accepted:
-            return
-        sweep = dialog.sweep
-        if sweep is None:
-            return
-        self._on_nanovna_loaded(sweep)
+        self._measurement_actions.import_nanovna()
 
     def _on_nanovna_loaded(self, sweep: NanoVnaSweep) -> None:
-        self._store_measurement(
-            sweep.data, sweep.name, sweep.metadata, tr("NanoVNA sweep")
-        )
+        self._measurement_actions.on_nanovna_loaded(sweep)
 
     def _store_measurement(
         self,
@@ -2567,368 +2415,52 @@ class MainWindow(QMainWindow):
         metadata: VnaMeasurementMetadata,
         title: str,
     ) -> None:
-        result = data.to_analysis_result()
-        record = MeasurementRecord.from_arrays(
-            name=name,
-            source=data.source or "",
-            z0_ohm=data.z0_ohm,
-            frequency_hz=data.frequency_hz,
-            s11=data.s[:, 0, 0],
-            s21=data.s[:, 1, 0],
-            s12=data.s[:, 0, 1],
-            s22=data.s[:, 1, 1],
-            metadata=metadata,
-        )
-        self._session.add_measurement(record)
-        self._measurements_panel.set_records(
-            self._session.measurements, self._session.active_measurement
-        )
-        self._plots.set_measured(
-            self._session.measured, self._session.measured_name or ""
-        )
-        self._act_measured.setChecked(True)
-        detail = f"Imported measured data from {name}\n{data.summary()}"
-        if metadata.summary():
-            detail += f"\n{metadata.summary()}"
-        if self._session.analysis is not None:
-            try:
-                cmp = compare_results(self._session.analysis, result)
-            except CompareError as exc:
-                detail += f"\n\nCompare unavailable: {exc}"
-            else:
-                detail += f"\n\nCompare (overlap band):\n{cmp.summary()}"
-        self._status.setText(f"Imported {name}: {data.summary()}")
-        QMessageBox.information(self, title, detail)
+        self._measurement_actions.store_measurement(data, name, metadata, title)
 
     def _use_measurement(self, index: int) -> None:
-        try:
-            self._session.activate_measurement(index)
-        except IndexError:
-            return
-        self._measurements_panel.set_records(
-            self._session.measurements, self._session.active_measurement
-        )
-        self._plots.set_measured(
-            self._session.measured, self._session.measured_name or ""
-        )
-        self._act_measured.setChecked(True)
-        self._status.setText(
-            tr(
-                "Active measurement: {name}",
-                name=self._session.measured_name or "",
-            )
-        )
+        self._measurement_actions.use_measurement(index)
 
     def _show_measurement_details(self, index: int) -> None:
-        if not 0 <= index < len(self._session.measurements):
-            return
-        dialog = MeasurementDetailsDialog(
-            self._session.measurements[index],
-            self._session.analysis,
-            self,
-        )
-        if dialog.exec() != QDialog.DialogCode.Accepted:
-            return
-        updated = dialog.updated_record()
-        self._session.measurements[index] = updated
-        if self._session.active_measurement == index:
-            self._session.activate_measurement(index)
-        else:
-            self._session.dirty = True
-        self._measurements_panel.set_records(
-            self._session.measurements, self._session.active_measurement
-        )
-        self._status.setText(
-            tr("Updated measurement metadata: {name}", name=updated.name)
-        )
+        self._measurement_actions.show_measurement_details(index)
 
     def _export_measurement(self, index: int) -> None:
-        if not 0 <= index < len(self._session.measurements):
-            return
-        record = self._session.measurements[index]
-        default_name = "".join(
-            char if char.isalnum() or char in "-_." else "_" for char in record.name
-        )
-        if not default_name.lower().endswith(".s2p"):
-            default_name += ".s2p"
-        path, _ = QFileDialog.getSaveFileName(
-            self,
-            tr("Export measurement (.s2p)…"),
-            default_name,
-            "Touchstone (*.s2p);;All files (*)",
-        )
-        if not path:
-            return
-        if not path.lower().endswith(".s2p"):
-            path += ".s2p"
-        try:
-            target, sidecar = write_measurement(record, path)
-        except Exception as exc:  # noqa: BLE001
-            QMessageBox.critical(self, tr("Export failed"), _exc_text(exc))
-            return
-        self._status.setText(
-            tr("Wrote {path} and {metadata}", path=target, metadata=sidecar)
-        )
+        self._measurement_actions.export_measurement(index)
 
     def _tune_measurement(self, index: int) -> None:
-        if not 0 <= index < len(self._session.measurements):
-            return
-        self._use_measurement(index)
-        self._run_vna_tuning()
+        self._measurement_actions.tune_measurement(index)
 
     def _delete_measurement(self, index: int) -> None:
-        try:
-            self._session.remove_measurement(index)
-        except IndexError:
-            return
-        self._measurements_panel.set_records(
-            self._session.measurements, self._session.active_measurement
-        )
-        self._plots.set_measured(
-            self._session.measured, self._session.measured_name or ""
-        )
+        self._measurement_actions.delete_measurement(index)
 
     def _clear_measurements(self) -> None:
-        if not self._session.measurements:
-            return
-        answer = QMessageBox.question(
-            self,
-            tr("Clear measurements"),
-            tr("Delete all stored measurements from this project?"),
-            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.Cancel,
-            QMessageBox.StandardButton.Cancel,
-        )
-        if answer != QMessageBox.StandardButton.Yes:
-            return
-        self._session.clear_measurements()
-        self._measurements_panel.set_records([], None)
-        self._plots.set_measured(None, "")
-        self._act_measured.setChecked(False)
+        self._measurement_actions.clear_measurements()
 
     def _on_touchstone_failed(self, message: str) -> None:
-        QMessageBox.critical(self, tr("Import Touchstone"), message)
+        self._measurement_actions.on_touchstone_failed(message)
+
+    def _export_title(self) -> str:
+        return self._exports.export_title()
 
     def _export_smith_chart(self) -> None:
-        result = self._session.analysis
-        if result is None:
-            QMessageBox.information(
-                self,
-                tr("Export Smith chart"),
-                tr("Analyze a design first (Design → Synthesize + Analyze)."),
-            )
-            return
-        path, _ = QFileDialog.getSaveFileName(
-            self,
-            tr("Export Smith chart"),
-            default_filename(self._session.spec, suffix=".png"),
-            "PNG (*.png);;SVG (*.svg);;PDF (*.pdf)",
-        )
-        if not path:
-            return
-        if Path(path).suffix.lower() not in {
-            ".png",
-            ".svg",
-            ".pdf",
-            ".jpg",
-            ".jpeg",
-            ".tif",
-            ".tiff",
-        }:
-            path += ".png"
-        try:
-            get_plot_backend().save_smith_chart(
-                result,
-                path,
-                markers=self._session.markers,
-                title="Smith chart — S11 / S22",
-            )
-            self._status.setText(tr("Wrote {path}", path=path))
-        except Exception as exc:  # noqa: BLE001
-            QMessageBox.critical(self, tr("Export failed"), _exc_text(exc))
+        self._exports.export_smith_chart()
 
     def _export_csv(self) -> None:
-        result = self._session.analysis
-        if result is None:
-            QMessageBox.information(
-                self,
-                tr("Export CSV"),
-                tr("Analyze a design first (Design → Synthesize + Analyze)."),
-            )
-            return
-        path, _ = QFileDialog.getSaveFileName(
-            self,
-            tr("Export CSV"),
-            default_filename(self._session.spec, suffix=".csv"),
-            "CSV (*.csv);;All files (*)",
-        )
-        if not path:
-            return
-        spec = self._session.spec
-        try:
-            export_csv(
-                result,
-                path,
-                comment=(
-                    f"family={spec.family.value} order={spec.order} "
-                    f"{spec.response.value} backend={result.backend}"
-                ),
-            )
-            self._status.setText(tr("Wrote {path}", path=path))
-        except Exception as exc:  # noqa: BLE001
-            QMessageBox.critical(self, tr("Export failed"), _exc_text(exc))
+        self._exports.export_csv()
 
     def _export_touchstone(self) -> None:
-        result = self._session.analysis
-        if result is None:
-            QMessageBox.information(
-                self,
-                tr("Export Touchstone"),
-                tr("Analyze a design first (Design → Synthesize + Analyze)."),
-            )
-            return
-        path, _ = QFileDialog.getSaveFileName(
-            self,
-            tr("Export Touchstone (.s2p)"),
-            default_filename(self._session.spec, suffix=".s2p"),
-            "Touchstone (*.s2p);;All files (*)",
-        )
-        if not path:
-            return
-        if not path.lower().endswith(".s2p"):
-            path += ".s2p"
-        spec = self._session.spec
-        try:
-            write_touchstone_s2p(
-                result,
-                path,
-                comment=f"family={spec.family.value} order={spec.order}",
-            )
-            self._status.setText(tr("Wrote {path}", path=path))
-        except Exception as exc:  # noqa: BLE001
-            QMessageBox.critical(self, tr("Export failed"), _exc_text(exc))
+        self._exports.export_touchstone()
 
     def _export_spice(self) -> None:
-        circuit = self._session.circuit
-        if circuit is None:
-            QMessageBox.information(
-                self, tr("Export SPICE"), tr("Synthesize a circuit first.")
-            )
-            return
-        path, _ = QFileDialog.getSaveFileName(
-            self,
-            tr("Export SPICE netlist"),
-            default_filename(self._session.spec, suffix=".net"),
-            "SPICE netlist (*.net *.cir);;All files (*)",
-        )
-        if not path:
-            return
-        try:
-            write_spice_netlist(
-                circuit,
-                path,
-                title=self._export_title(),
-                ac=self._session.sweep,
-            )
-            self._status.setText(tr("Wrote {path}", path=path))
-        except Exception as exc:  # noqa: BLE001
-            QMessageBox.critical(self, tr("Export failed"), _exc_text(exc))
+        self._exports.export_spice()
 
     def _export_asc(self) -> None:
-        circuit = self._session.circuit
-        if circuit is None:
-            QMessageBox.information(
-                self, tr("Export LTspice"), tr("Synthesize a circuit first.")
-            )
-            return
-        path, _ = QFileDialog.getSaveFileName(
-            self,
-            tr("Export LTspice schematic"),
-            default_filename(self._session.spec, suffix=".asc"),
-            "LTspice schematic (*.asc);;All files (*)",
-        )
-        if not path:
-            return
-        if not path.lower().endswith(".asc"):
-            path += ".asc"
-        try:
-            write_ltspice_asc(
-                circuit,
-                path,
-                title=self._export_title(),
-                ac=self._session.sweep,
-            )
-            self._status.setText(tr("Wrote {path}", path=path))
-        except Exception as exc:  # noqa: BLE001
-            QMessageBox.critical(self, tr("Export failed"), _exc_text(exc))
+        self._exports.export_asc()
 
     def _export_qucs(self) -> None:
-        circuit = self._session.circuit
-        if circuit is None:
-            QMessageBox.information(
-                self, tr("Export Qucs"), tr("Synthesize a circuit first.")
-            )
-            return
-        path, _ = QFileDialog.getSaveFileName(
-            self,
-            tr("Export Qucs schematic"),
-            default_filename(self._session.spec, suffix=".sch"),
-            "Qucs schematic (*.sch);;All files (*)",
-        )
-        if not path:
-            return
-        if not path.lower().endswith(".sch"):
-            path += ".sch"
-        try:
-            write_qucs_schematic(
-                circuit,
-                path,
-                title=self._export_title(),
-                sweep=self._session.sweep,
-            )
-            self._status.setText(tr("Wrote {path}", path=path))
-        except Exception as exc:  # noqa: BLE001
-            QMessageBox.critical(self, tr("Export failed"), _exc_text(exc))
+        self._exports.export_qucs()
 
     def _export_build_sheet(self) -> None:
-        circuit = self._session.circuit
-        if circuit is None:
-            QMessageBox.information(
-                self, tr("Export build sheet"), tr("Synthesize a circuit first.")
-            )
-            return
-        options = BuildSheetDialog.ask(self)
-        if options is None:
-            return
-        series, group = options
-        path, selected = QFileDialog.getSaveFileName(
-            self,
-            tr("Export build sheet / BOM"),
-            default_filename(self._session.spec, suffix="_bom.md"),
-            "Build sheet (*.md);;BOM CSV (*.csv);;HTML (*.html);;All files (*)",
-        )
-        if not path:
-            return
-        target = _build_sheet_path(path, selected)
-        tolerances = {
-            ref: tol.tolerance_pct
-            for ref, tol in self._session.element_tolerances.items()
-        }
-        try:
-            write_build_sheet(
-                circuit,
-                target,
-                spec=self._session.spec,
-                tolerances=tolerances,
-                stress=self._session.compute_stress(),
-                power_w=self._session.power_w,
-                harmonics=self._session.compute_harmonics(),
-                title=self._export_title(),
-                series=series,
-                group=group,
-            )
-            self._status.setText(tr("Wrote {path}", path=target))
-        except Exception as exc:  # noqa: BLE001
-            QMessageBox.critical(self, tr("Export failed"), _exc_text(exc))
+        self._exports.export_build_sheet()
 
     @staticmethod
     def _stop_thread(thread: QThread | None, timeout_ms: int) -> None:
@@ -2978,7 +2510,7 @@ class MainWindow(QMainWindow):
             return
         self._save_window_state()
         self._stop_thread(self._analyze_thread, 500)
-        self._stop_thread(self._import_thread, 500)
+        self._measurement_actions.stop_pending_import()
         self._stop_thread(self._mc_thread, 2000)
         self._stop_thread(self._optimize_thread, 2000)
         self._plots.set_monte_carlo(None)
