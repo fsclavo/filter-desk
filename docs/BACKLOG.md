@@ -10,7 +10,7 @@ count or release changes.
 [v0.90.1](https://github.com/fsclavo/filter-desk/releases/tag/v0.90.1) ·
 **Next:** TBD (backlog-driven).
 
-**Verification:** local suite **1599 passed**, 5 skipped (ngspice/Qucs-S
+**Verification:** local suite **1600 passed**, 5 skipped (ngspice/Qucs-S
 unavailable). CI matrix: Linux/Windows 3.12 + Linux 3.13.
 **Last hardening batch:** ARCH-01…09 implemented on 2026-12-09/10
 (unreleased); only conditional ARCH-10 remains.
@@ -1577,6 +1577,10 @@ ARCH-09 and ARCH-10 should wait for ARCH-07 to avoid rebasing the same
         old worker; late results/errors are discarded. Close still uses the
         last-resort terminate for outstanding analysis threads. Added the
         stale-result regression test.
+      - 2026-12-10: fixed the auto-run startup hang caused by lambda callbacks
+        running in the worker thread. `_AnalyzeCallback` is a `QObject` with
+        slots parented to the window, so results marshal back to the GUI
+        thread. Added an auto-run completion regression test.
 
 - [ ] **ARCH-10 — Shared GUI/CLI analysis pipeline + parity tests** · P2 ·
       M–L · order 10

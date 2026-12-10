@@ -4,10 +4,20 @@ from __future__ import annotations
 
 import math
 import sys
+from collections.abc import Callable
 from dataclasses import replace
 from pathlib import Path
 
-from PySide6.QtCore import QByteArray, QPoint, Qt, QThread, QTimer, QUrl
+from PySide6.QtCore import (
+    QByteArray,
+    QObject,
+    QPoint,
+    Qt,
+    QThread,
+    QTimer,
+    QUrl,
+    Slot,
+)
 from PySide6.QtGui import (
     QAction,
     QActionGroup,
@@ -205,6 +215,30 @@ _INSERT_CHOICES: tuple[tuple[str, ElementRole, str], ...] = (
     ("Shunt capacitor", ElementRole.SHUNT, "C"),
     ("Shunt resistor", ElementRole.SHUNT, "R"),
 )
+
+
+class _AnalyzeCallback(QObject):
+    """Deliver worker results to the GUI thread with a generation tag."""
+
+    def __init__(
+        self,
+        generation: int,
+        on_finished: Callable[[object, int | None], None],
+        on_failed: Callable[[str, int | None], None],
+        parent: QObject | None = None,
+    ) -> None:
+        super().__init__(parent)
+        self._generation = generation
+        self._on_finished = on_finished
+        self._on_failed = on_failed
+
+    @Slot(object)
+    def finished(self, result: object) -> None:
+        self._on_finished(result, self._generation)
+
+    @Slot(str)
+    def failed(self, message: str) -> None:
+        self._on_failed(message, self._generation)
 
 
 class MainWindow(QMainWindow):
@@ -1716,13 +1750,20 @@ class MainWindow(QMainWindow):
             # Do not terminate a Python worker: let it finish and discard its
             # result through the generation check below.
             self._analyze_thread.requestInterruption()
+        callback = _AnalyzeCallback(
+            generation,
+            self._on_analyze_finished,
+            self._on_analyze_failed,
+            self,
+        )
         thread, _worker = start_analyze_thread(
             self._session.circuit,
             self._session.sweep,
             self._session.backend,
-            lambda result: self._on_analyze_finished(result, generation),
-            lambda message: self._on_analyze_failed(message, generation),
+            callback.finished,
+            callback.failed,
         )
+        thread._filterdesk_callback = callback  # type: ignore[attr-defined]
         self._analyze_thread = thread
         self._analysis_threads.add(thread)
         thread.finished.connect(

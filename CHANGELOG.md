@@ -34,6 +34,9 @@ scheme while the public CLI/GUI stabilizes.
   Results and errors carry a generation token, so a late result cannot
   overwrite a newer analysis; `QThread.terminate()` remains only as a
   last-resort close path.
+- Fixed the startup hang introduced by the first generation-token change:
+  analysis callbacks now use a `QObject` slot receiver, so Qt delivers results
+  in the GUI thread instead of executing a lambda in the worker thread.
 
 ### Fixed
 

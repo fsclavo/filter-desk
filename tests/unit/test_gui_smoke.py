@@ -2378,6 +2378,19 @@ def test_main_window_fits_plots_after_synthesis(
     assert app is not None
 
 
+def test_auto_run_analysis_completes(qtbot) -> None:
+    from filterdesk.gui.main_window import MainWindow
+    from filterdesk.services.session import DesignSession
+
+    session = DesignSession()
+    window = MainWindow(session)
+    qtbot.addWidget(window)
+    qtbot.waitUntil(lambda: window._analyze_thread is None, timeout=10000)
+    assert session.analysis is not None
+    assert "Done" in window._status.text()
+    window.close()
+
+
 def test_stale_analysis_result_is_ignored() -> None:
     from dataclasses import replace
 
