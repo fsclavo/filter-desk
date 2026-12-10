@@ -10,10 +10,10 @@ count or release changes.
 [v0.90.1](https://github.com/fsclavo/filter-desk/releases/tag/v0.90.1) ·
 **Next:** TBD (backlog-driven).
 
-**Verification:** local suite **1600 passed**, 5 skipped (ngspice/Qucs-S
+**Verification:** local suite **1603 passed**, 5 skipped (ngspice/Qucs-S
 unavailable). CI matrix: Linux/Windows 3.12 + Linux 3.13.
-**Last hardening batch:** ARCH-01…09 implemented on 2026-12-09/10
-(unreleased); only conditional ARCH-10 remains.
+**Last hardening batch:** ARCH-01…10 implemented on 2026-12-09/10
+(unreleased).
 Main CI: https://github.com/fsclavo/filter-desk/actions/workflows/test.yml
 Release workflow: https://github.com/fsclavo/filter-desk/actions/runs/48422243326
 
@@ -1231,7 +1231,7 @@ suite green, and must follow the §96 maintenance rule.
 (v0.90.3); ARCH-06–09 in the next minor (v0.91.0); ARCH-10 only if GUI/CLI
 parity is prioritized.
 **Batch A status:** complete on 2026-12-09 (ARCH-01…05).
-**Batch B status:** ARCH-06…09 complete; ARCH-10 conditional.
+**Batch B status:** ARCH-06…10 complete.
 **Definition of done for the batch:** no project save can truncate the only
 copy; unsupported element edits fail loudly; the dead transformer path is gone;
 the SPICE import cycle is gone; the GUI dependency rule matches reality; a new
@@ -1582,7 +1582,7 @@ ARCH-09 and ARCH-10 should wait for ARCH-07 to avoid rebasing the same
         slots parented to the window, so results marshal back to the GUI
         thread. Added an auto-run completion regression test.
 
-- [ ] **ARCH-10 — Shared GUI/CLI analysis pipeline + parity tests** · P2 ·
+- [x] **ARCH-10 — Shared GUI/CLI analysis pipeline + parity tests** · P2 ·
       M–L · order 10
       **Why:** the CLI reimplements the synthesis → non-ideal → sweep →
       analysis → stress/harmonics/compliance/export sequence instead of using
@@ -1616,6 +1616,14 @@ ARCH-09 and ARCH-10 should wait for ARCH-07 to avoid rebasing the same
       “not planned” rather than building a speculative use-case layer.
       **Docs:** `CHANGELOG.md`; `docs/DEVELOPMENT_BLUEPRINT.md` if the new
       pipeline becomes the documented entry point.
+      - 2026-12-10: implemented `services/analysis_pipeline.py` with
+        `AnalysisOptions`, `AnalysisBundle`, `prepare_synthesis`,
+        `build_sweep`, `analyze_prepared`, `run_analysis_pipeline` and the
+        stress-frequency helpers. The CLI maps args through
+        `analysis_options_from_args` and uses the pipeline; the GUI worker
+        uses `analyze_prepared`. Added ADR-058 and a CLI JSON ↔ pipeline parity
+        test covering samples, derived metrics, non-ideal options, stress,
+        harmonics and compliance.
 
 #### Not in this batch (parked from the review)
 

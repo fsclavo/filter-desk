@@ -73,7 +73,7 @@ def test_analyze_worker_failure(monkeypatch: pytest.MonkeyPatch) -> None:
     def _boom(*_args: object, **_kwargs: object) -> object:
         raise RuntimeError("analyze boom")
 
-    monkeypatch.setattr(workers, "analyze_circuit", _boom)
+    monkeypatch.setattr(workers, "analyze_prepared", _boom)
     session = _session()
     results: list[object] = []
     errors: list[str] = []

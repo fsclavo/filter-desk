@@ -7,7 +7,6 @@ from pathlib import Path
 
 from PySide6.QtCore import QObject, QRunnable, Qt, QThread, QThreadPool, Signal, Slot
 
-from filterdesk.analysis.service import analyze_circuit
 from filterdesk.analysis.types import AnalysisResult, SweepConfig
 from filterdesk.components_std.microstrip import Substrate
 from filterdesk.domain.circuit import Circuit
@@ -24,6 +23,7 @@ from filterdesk.optimization import (
     OptimizationConfig,
     optimize_circuit,
 )
+from filterdesk.services.analysis_pipeline import analyze_prepared
 from filterdesk.services.nanovna import read_nanovna_sweep
 from filterdesk.synthesis.distributed import (
     DistributedDesign,
@@ -51,7 +51,7 @@ class AnalyzeWorker(QObject):
 
     def run(self) -> None:
         try:
-            result = analyze_circuit(self._circuit, self._sweep, backend=self._backend)
+            result = analyze_prepared(self._circuit, self._sweep, self._backend)
             self.finished.emit(result)
         except Exception as exc:  # noqa: BLE001 — surface to UI
             self.failed.emit(str(exc))

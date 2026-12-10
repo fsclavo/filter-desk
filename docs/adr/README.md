@@ -60,3 +60,4 @@
 - [ADR-055](ADR-055-distributed-highpass-stubs.md) — distributed high-pass series/shunt-stub prototype
 - [ADR-056](ADR-056-gui-dependency-boundary.md) — GUI as the desktop composition root; headless services/engine boundaries
 - [ADR-057](ADR-057-system-design-dispatch.md) — centralised `SystemDesign` dispatch for all system services and GUI
+- [ADR-058](ADR-058-headless-analysis-pipeline.md) — shared headless analysis pipeline and CLI parity

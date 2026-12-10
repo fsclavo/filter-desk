@@ -27,6 +27,10 @@ scheme while the public CLI/GUI stabilizes.
   `gui/dialogs/` by domain (calculators, magnetics, measurements, reports,
   systems analysis/design), with shared widgets/helpers in
   `gui/dialogs/common.py`. Behaviour and public imports are unchanged.
+- Analysis orchestration is shared through
+  `services/analysis_pipeline.py` (ADR-058): the CLI uses the full pipeline,
+  the GUI worker uses its analysis entry, and a parity test compares CLI JSON
+  against the pipeline. Exports and presentation remain frontend-specific.
 
 ### Fixed
 

@@ -32,6 +32,7 @@ from filterdesk.optimization import (
     ReturnLoss,
     StopbandAttenuation,
 )
+from filterdesk.services.analysis_pipeline import AnalysisOptions
 from filterdesk.services.bands import (
     BandKind,
     band_preset_spec,
@@ -170,6 +171,25 @@ def _nonideal_kwargs(args: argparse.Namespace) -> dict[str, float]:
     if getattr(args, "inductor_i_sat", None) is not None:
         kwargs["inductor_i_sat_a"] = parse_si(str(args.inductor_i_sat))
     return kwargs
+
+
+def analysis_options_from_args(args: argparse.Namespace) -> AnalysisOptions:
+    """Map argparse analysis flags to the shared headless pipeline options."""
+    return AnalysisOptions(
+        backend=str(args.backend),
+        points=int(args.points),
+        f_start_hz=parse_si(args.f_start) if args.f_start else None,
+        f_stop_hz=parse_si(args.f_stop) if args.f_stop else None,
+        spacing=SweepSpacing(args.spacing),
+        nonideal=_nonideal_kwargs(args),
+        inductor_loss_model=getattr(args, "inductor_loss_model", None),
+        power_w=float(args.power),
+        harmonics=bool(args.harmonics),
+        harmonics_f0_hz=(
+            parse_si(str(args.harmonics_f0)) if args.harmonics_f0 else None
+        ),
+        check_compliance=bool(args.check),
+    )
 
 
 def _microstrip_substrate(args: argparse.Namespace) -> Substrate:

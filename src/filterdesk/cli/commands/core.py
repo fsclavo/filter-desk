@@ -17,22 +17,11 @@ from filterdesk.analysis.derived import (
     return_loss_db,
     vswr,
 )
-from filterdesk.analysis.harmonics import (
-    HarmonicError,
-    HarmonicReport,
-    compute_harmonics,
-)
 from filterdesk.analysis.service import analyze_circuit
-from filterdesk.analysis.stress import (
-    StressError,
-    StressReport,
-    compute_stress_sweep,
-)
 from filterdesk.cli.options import (
-    _default_sweep,
     _microstrip_substrate,
-    _nonideal_kwargs,
     _spec_from_cli,
+    analysis_options_from_args,
 )
 from filterdesk.cli.output import (
     _emit_synthesis_note,
@@ -44,15 +33,12 @@ from filterdesk.cli.output import (
     _print_stress,
     _print_synth_human,
     _snap_to_json,
-    _stress_frequency,
-    _stress_sweep_frequencies,
     _stress_to_json,
     _synth_to_json,
 )
 from filterdesk.components_std import (
     ESeries,
     SnapStrategy,
-    nonidealize_circuit,
     snap_circuit,
 )
 from filterdesk.domain.circuit import (
@@ -87,6 +73,7 @@ from filterdesk.io.touchstone import (
     write_touchstone_s2p,
 )
 from filterdesk.plotting import get_plot_backend
+from filterdesk.services.analysis_pipeline import run_analysis_pipeline
 from filterdesk.services.bands import (
     ALL_PRESETS,
 )
@@ -109,22 +96,16 @@ from filterdesk.synthesis.order_estimate import (
 def run_analyze(args: argparse.Namespace) -> int:
     try:
         spec = _spec_from_cli(args)
-        synth = synthesize(spec)
+        options = analysis_options_from_args(args)
+        nonideal = dict(options.nonideal)
+        bundle = run_analysis_pipeline(spec, options)
         _emit_synthesis_note(spec)
-        nonideal = _nonideal_kwargs(args)
-        loss_model = getattr(args, "inductor_loss_model", None)
-        if nonideal or loss_model is not None:
-            synth = SynthesisResult(
-                spec=synth.spec,
-                prototype=synth.prototype,
-                circuit=nonidealize_circuit(
-                    synth.circuit,
-                    **nonideal,
-                    inductor_loss_model=loss_model or "constant",
-                ),
-            )
-        sweep = _default_sweep(spec, args)
-        analysis = analyze_circuit(synth.circuit, sweep, backend=str(args.backend))
+        synth = bundle.synthesis
+        sweep = bundle.sweep
+        analysis = bundle.analysis
+        stress = bundle.stress
+        harmonics = bundle.harmonics
+        compliance = bundle.compliance
     except (
         SpecValidationError,
         AnalysisError,
@@ -140,32 +121,6 @@ def run_analyze(args: argparse.Namespace) -> int:
     gd = group_delay_s(analysis.frequency_hz, analysis.s21)
     vs = vswr(analysis)
 
-    stress: StressReport | None = None
-    if args.power > 0.0:
-        stress_freq = _stress_frequency(spec)
-        if stress_freq is not None:
-            try:
-                stress = compute_stress_sweep(
-                    synth.circuit,
-                    power_w=args.power,
-                    frequencies_hz=_stress_sweep_frequencies(analysis),
-                    reference_hz=stress_freq,
-                )
-            except StressError:
-                stress = None
-
-    harmonics: HarmonicReport | None = None
-    if args.harmonics or args.harmonics_f0 is not None:
-        f0 = (
-            parse_si(str(args.harmonics_f0))
-            if args.harmonics_f0
-            else _stress_frequency(spec)
-        )
-        if f0 is not None and f0 > 0.0:
-            try:
-                harmonics = compute_harmonics(analysis, f0)
-            except HarmonicError:
-                harmonics = None
     if args.export_s2p is not None:
         write_touchstone_s2p(
             analysis,
@@ -244,8 +199,6 @@ def run_analyze(args: argparse.Namespace) -> int:
             columns=bom_columns,
         )
         print(f"Wrote {args.export_build_sheet}", file=sys.stderr)
-
-    compliance = check_spec_compliance(spec, synth.circuit) if args.check else None
 
     if args.json:
         n = analysis.frequency_hz.shape[0]

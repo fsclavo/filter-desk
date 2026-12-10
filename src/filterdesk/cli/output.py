@@ -16,7 +16,6 @@ from filterdesk.analysis.sensitivity import SensitivityReport
 from filterdesk.analysis.stress import (
     StressReport,
 )
-from filterdesk.analysis.types import AnalysisResult
 from filterdesk.components_std import (
     SnapReport,
 )
@@ -29,9 +28,6 @@ from filterdesk.domain.circuit import (
     IdealSeriesLC,
     NonIdealCapacitor,
     NonIdealInductor,
-)
-from filterdesk.domain.enums import (
-    FilterResponse,
 )
 from filterdesk.domain.specs import (
     FilterSpec,
@@ -249,25 +245,6 @@ def _print_analysis_human(
         f"|S21| range: {min(s21_db):.3f} … {max(s21_db):.3f} dB  "
         f"|S11| range: {min(s11_db):.3f} … {max(s11_db):.3f} dB"
     )
-
-
-def _stress_frequency(spec: FilterSpec) -> float | None:
-    if spec.response in (FilterResponse.BAND_PASS, FilterResponse.BAND_STOP):
-        return spec.f_center_hz
-    return spec.cutoff_hz if spec.cutoff_hz > 0.0 else None
-
-
-def _stress_sweep_frequencies(analysis: AnalysisResult) -> tuple[float, ...]:
-    frequencies = [float(f) for f in analysis.frequency_hz if float(f) > 0.0]
-    if not frequencies:
-        return ()
-    count = min(25, len(frequencies))
-    if count == 1:
-        return (frequencies[0],)
-    indices = {
-        round(index * (len(frequencies) - 1) / (count - 1)) for index in range(count)
-    }
-    return tuple(sorted({frequencies[index] for index in indices}))
 
 
 def _print_stress(report: StressReport) -> None:
