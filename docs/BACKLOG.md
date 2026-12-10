@@ -1219,17 +1219,16 @@ tracked under P1 so it does not block a software release.
 
 ### QA / debt snapshot (2026-12-10)
 
-- **QA green:** 1605 passed / 5 skipped; coverage 84.13 %; mypy clean;
+- **QA green:** 1605 passed / 5 skipped; coverage 84.18 %; mypy clean;
   ruff check/format clean; import-linter 7/7; `uv build` produces sdist/wheel;
   AppStream and desktop-file validation pass.
 - **Current structure:** `main_window.py` 2,584 lines; `widgets.py` is a
   ~90-line re-export shim; system dispatch lives in `services/system_ops.py`;
   analysis orchestration lives in `services/analysis_pipeline.py`.
 - **Resolved in this QA pass (2026-12-10):** M2 (`ABCD→S`, dB and `C0`
-  centralisation), the unused `DesignSession` editing/retune wrappers and the
-  NFR-3 benchmark (`benchmarks/analysis_benchmark.py`).
-- **Remaining known debt (parked, not release blockers):** M3
-  (`cli/parser.py` split), M5 (`build_sheet` split) and A4 (`services`
+  centralisation), M3 (CLI parser split), M5 (`build_sheet` split), the unused
+  `DesignSession` editing/retune wrappers and the NFR-3 benchmark.
+- **Remaining known debt (parked, not release blockers):** A4 (`services`
   subdivision).
 - **No software P0 items.** The highest-value remaining work is hardware/EM
   validation, not another architectural refactor.
@@ -1653,11 +1652,12 @@ opportunistically when touching the area, not as a dedicated refactor.
   module; add explicit `amplitude_db`/`attenuation_db` helpers. Do not blindly
   replace every `20*log10`: some sites are attenuation and have different sign
   semantics.
-- **M3 — `cli/parser.py` split (P2, M):** 1,371-line `build_parser`, but only
-  ~9 changes in the last year. Split by command group when adding commands.
-- **M5 — `build_sheet` split (P2, M):** 1,069 lines and three HTML shells;
-  reporting only. Extract rows/CSV/Markdown/HTML and the shared shell when the
-  report layout next changes.
+- **M3 — `cli/parser.py` split (resolved 2026-12-10):** the 1,371-line
+  `build_parser` is now a 41-line composer over `parser_common` plus
+  `parser_{core,calculators,analysis,networks,systems}`.
+- **M5 — `build_sheet` split (resolved 2026-12-10):** the 1,069-line module is
+  now `models`, `rows`, `csv`, `markdown`, `html`, `html_shell` and `writers`;
+  the HTML shell is shared with the system report.
 - **A4 — `services` subdivision (P2, L):** low cohesion, but no GUI imports,
   no cycles and no runtime risk. Prefer creating boundaries for new code and
   moving old modules opportunistically; a mass move is churn without user value.

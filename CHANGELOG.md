@@ -39,6 +39,10 @@ architecture. No new filter-design features or project-format changes.
 - Removed the unused `DesignSession` retune/scale/arm-editing convenience
   wrappers; callers use the `retune` and `circuit_edit` module APIs.
 - Added the reproducible NFR-3 benchmark under `benchmarks/` (no CI gate).
+- Split the 45-command CLI parser into a 41-line composer plus per-domain
+  registration modules and shared argparse helpers.
+- Split the build-sheet/BOM implementation into models, rows, CSV, Markdown,
+  HTML and writer modules; the HTML shell is shared with the system report.
 
 ### Fixed
 

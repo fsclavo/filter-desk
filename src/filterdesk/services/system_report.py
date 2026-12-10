@@ -15,6 +15,7 @@ from matplotlib.figure import Figure
 from filterdesk import __version__
 from filterdesk.components_std import LibraryPart
 from filterdesk.io.build_sheet import render_multiplexer_bom_table_html
+from filterdesk.io.build_sheet.html_shell import html_document
 from filterdesk.math_utils import amplitude_db
 from filterdesk.services.report import system_report
 from filterdesk.services.system_ops import SystemDesign, branches, isolation_curve
@@ -69,7 +70,6 @@ def render_system_report_html(
 ) -> str:
     """Render a self-contained, printable HTML report."""
     report = system_report(design)
-    heading = html_mod.escape(title or f"System report — {report.title}")
     timestamp = (generated_at or datetime.now(UTC)).strftime("%Y-%m-%d %H:%M UTC")
     magnitude = base64.b64encode(render_magnitude_png(design)).decode("ascii")
     summary_rows = "".join(
@@ -88,43 +88,33 @@ def render_system_report_html(
         )
     all_notes = list(report.notes) + list(notes)
     notes_html = "".join(f"<li>{html_mod.escape(note)}</li>" for note in all_notes)
-    return "\n".join(
-        [
-            "<!DOCTYPE html>",
-            '<html lang="en">',
-            "<head>",
-            '<meta charset="utf-8">',
-            f"<title>{heading}</title>",
-            "<style>",
-            "body{font-family:sans-serif;margin:2rem;color:#111;max-width:1100px}",
-            "h1{margin-bottom:.2rem}",
-            ".meta{color:#666;margin-bottom:1.5rem}",
-            "table{border-collapse:collapse;margin:.5rem 0 1.5rem}",
-            "th,td{border:1px solid #999;padding:.3rem .5rem;text-align:left}",
-            "th{background:#eee}",
-            "img{max-width:100%;height:auto}",
-            "img.schematic{border:1px solid #ddd;margin-bottom:1rem}",
-            "li{margin:.2rem 0}",
-            "@media print{body{margin:0} h2{page-break-after:avoid}}",
-            "</style>",
-            "</head>",
-            "<body>",
-            f"<h1>{heading}</h1>",
-            f'<div class="meta">Generated {timestamp} · FilterDesk {__version__}</div>',
-            "<h2>System</h2>",
-            f"<table>{summary_rows}</table>",
-            "<h2>Magnitude</h2>",
-            f'<img src="data:image/png;base64,{magnitude}" alt="Magnitude response">',
-            "<h2>Schematics</h2>" if schematic_parts else "",
-            *schematic_parts,
-            "<h2>Bill of materials</h2>",
-            bom_table,
-            "<h2>Assumptions and notes</h2>",
-            f"<ul>{notes_html}</ul>",
-            "</body>",
-            "</html>",
-            "",
-        ]
+    body = [
+        f'<div class="meta">Generated {timestamp} · FilterDesk {__version__}</div>',
+        "<h2>System</h2>",
+        f"<table>{summary_rows}</table>",
+        "<h2>Magnitude</h2>",
+        f'<img src="data:image/png;base64,{magnitude}" alt="Magnitude response">',
+    ]
+    if schematic_parts:
+        body.append("<h2>Schematics</h2>")
+        body.extend(schematic_parts)
+    body += [
+        "<h2>Bill of materials</h2>",
+        bom_table,
+        "<h2>Assumptions and notes</h2>",
+        f"<ul>{notes_html}</ul>",
+    ]
+    extra_style = (
+        "body{max-width:1100px}",
+        ".meta{color:#666;margin-bottom:1.5rem}",
+        "table{margin:.5rem 0 1.5rem}",
+        "img{max-width:100%;height:auto}",
+        "img.schematic{border:1px solid #ddd;margin-bottom:1rem}",
+        "li{margin:.2rem 0}",
+        "@media print{body{margin:0} h2{page-break-after:avoid}}",
+    )
+    return html_document(
+        title or f"System report — {report.title}", body, extra_style=extra_style
     )
 
 
