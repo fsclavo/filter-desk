@@ -8,6 +8,7 @@ import numpy as np
 
 from filterdesk.analysis.multiport import SParameters
 from filterdesk.analysis.types import AnalysisResult
+from filterdesk.math_utils import amplitude_db
 
 
 def write_touchstone_s2p(
@@ -99,5 +100,4 @@ def write_touchstone_s1p(
 def sample_s21_db_at(result: AnalysisResult, frequency_hz: float) -> float:
     """Interpolate |S21| dB at a frequency (nearest neighbor)."""
     idx = int(np.argmin(np.abs(result.frequency_hz - frequency_hz)))
-    mag = abs(result.s21[idx])
-    return float(20.0 * np.log10(max(mag, 1e-30)))
+    return float(amplitude_db(result.s21[idx], floor=1e-30))

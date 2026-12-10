@@ -8,6 +8,7 @@ import numpy as np
 from scipy import optimize, signal
 
 from filterdesk.domain.prototype import NormalizedArm
+from filterdesk.math_utils import amplitude_db
 
 
 def _trim(poly: np.ndarray, rel: float = 1e-10) -> np.ndarray:
@@ -205,7 +206,7 @@ def _ladder_s21_db_vec(arms: Sequence[NormalizedArm], ws: np.ndarray) -> np.ndar
         else:
             raise ValueError(f"unexpected arm in fit: {arm.kind}")
     s21 = 2.0 / (a + b + c + d)
-    return 20.0 * np.log10(np.abs(s21) + 1e-30)
+    return amplitude_db(s21, floor=1e-30)
 
 
 def _ladder_s21_db(arms: Sequence[NormalizedArm], w: float) -> float:
@@ -259,7 +260,7 @@ def _refine_positive_arms(
 
     ws = np.concatenate([np.logspace(-2.0, 0.0, 64), np.linspace(1.0, 4.0, 48)])
     _, href = signal.freqs_zpk(z, p, k, worN=ws)
-    target = np.asarray(20.0 * np.log10(np.abs(href) + 1e-30), dtype=float)
+    target = amplitude_db(href, floor=1e-30)
 
     def residuals(x: np.ndarray) -> np.ndarray:
         arms = _pack_series_first(np.maximum(x, 1e-9), tz_order)

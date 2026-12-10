@@ -115,20 +115,22 @@ def test_retune_spec_impedances() -> None:
     assert spec.z_load_ohm == pytest.approx(75.0)
 
 
-def test_session_retune_resynthesizes() -> None:
+def test_retune_spec_then_resynthesize() -> None:
     session = DesignSession()
     session.set_spec(_lp())
     session.synthesize()
-    session.retune(RetuneRequest(cutoff_hz=200e6))
+    session.set_spec(retune_spec(session.spec, RetuneRequest(cutoff_hz=200e6)))
+    session.synthesize()
     assert session.spec.cutoff_hz == pytest.approx(200e6)
     assert session.circuit is not None
 
 
-def test_session_scale_response() -> None:
+def test_scale_response_then_resynthesize() -> None:
     session = DesignSession()
     session.set_spec(_bp())
     session.synthesize()
-    session.scale_response(2.0)
+    session.set_spec(scale_response(session.spec, 2.0))
+    session.synthesize()
     assert session.spec.f_center_hz == pytest.approx(200e6)
     assert session.spec.bandwidth_hz == pytest.approx(40e6)
 

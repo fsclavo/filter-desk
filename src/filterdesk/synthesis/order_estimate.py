@@ -10,6 +10,7 @@ import numpy as np
 from scipy import signal
 
 from filterdesk.domain.enums import ApproximationFamily, FilterResponse
+from filterdesk.math_utils import attenuation_db
 from filterdesk.synthesis.families.bessel import bessel_g_values
 from filterdesk.synthesis.families.gaussian import gaussian_g_values
 from filterdesk.synthesis.families.legendre import legendre_g_values
@@ -55,7 +56,7 @@ def _monotonic_attenuation_db(g_values: tuple[float, ...], w: float) -> float:
             y = s * g
             a, b, c, d = a + b * y, b, c + d * y, d
     s21 = 2.0 / (a + b + c + d)
-    return -20.0 * math.log10(abs(s21) + 1e-30)
+    return attenuation_db(s21, floor=1e-30)
 
 
 def _solve_prototype_edge(g_values: tuple[float, ...], target_db: float) -> float:

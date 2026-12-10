@@ -14,6 +14,7 @@ from dataclasses import dataclass, field
 import numpy as np
 from numpy.typing import NDArray
 
+from filterdesk.analysis.adapters.abcd_ladder import abcd_to_s
 from filterdesk.analysis.multiport import SParameters
 from filterdesk.analysis.types import SweepConfig
 from filterdesk.components_std.coupled_microstrip import (
@@ -167,18 +168,17 @@ def _abcd_to_s(
     NDArray[np.complex128],
     NDArray[np.complex128],
 ]:
-    a = abcd[:, 0, 0]
-    b = abcd[:, 0, 1]
-    c = abcd[:, 1, 0]
-    d = abcd[:, 1, 1]
-    denominator = a + b / z0_ohm + c * z0_ohm + d
-    if np.any(np.abs(denominator) < 1e-15):
+    """Compatibility wrapper around the canonical equal-impedance conversion."""
+    with np.errstate(divide="ignore", invalid="ignore"):
+        s11, s21, s12, s22 = abcd_to_s(abcd, z0_ohm, z0_ohm)
+    if not all(np.all(np.isfinite(item)) for item in (s11, s21, s12, s22)):
         raise CoupledLineError("coupled-line network is singular")
-    s11 = (a + b / z0_ohm - c * z0_ohm - d) / denominator
-    s21 = 2.0 / denominator
-    s12 = 2.0 * (a * d - b * c) / denominator
-    s22 = (-a + b / z0_ohm - c * z0_ohm + d) / denominator
-    return s11, s21, s12, s22
+    return (
+        np.asarray(s11, dtype=np.complex128),
+        np.asarray(s21, dtype=np.complex128),
+        np.asarray(s12, dtype=np.complex128),
+        np.asarray(s22, dtype=np.complex128),
+    )
 
 
 def design_coupled_line_bpf(

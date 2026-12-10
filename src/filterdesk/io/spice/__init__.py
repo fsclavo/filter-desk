@@ -29,6 +29,7 @@ from filterdesk.domain.circuit import (
 )
 from filterdesk.io.spice.errors import SpiceExportError
 from filterdesk.io.spice.ltspice_asc import ltspice_asc, write_ltspice_asc
+from filterdesk.math_utils import C0
 
 
 def _fmt(value: float) -> str:
@@ -84,14 +85,14 @@ def _expand(el: Element, nodes: _Nodes) -> list[str]:
         lines.append(f"L{el.id}Lp {a} {b} {_fmt(el.parallel_l_h)}")
         lines.append(f"C{el.id}Cp {a} {b} {_fmt(el.parallel_c_f)}")
     elif isinstance(el, MicrostripLineElement):
-        delay_s = el.length_m * math.sqrt(el.eeff) / 299_792_458.0
+        delay_s = el.length_m * math.sqrt(el.eeff) / C0
         lines.append(f"T{el.id} {a} 0 {b} 0 Z0={_fmt(el.z0_ohm)} TD={delay_s:.12g}")
         lines.append(
             f"* {el.id} microstrip loss {el.loss_db_per_m:g} dB/m ignored by T"
         )
     elif isinstance(el, MicrostripStubElement):
         far = nodes.fresh()
-        delay_s = el.length_m * math.sqrt(el.eeff) / 299_792_458.0
+        delay_s = el.length_m * math.sqrt(el.eeff) / C0
         lines.append(
             f"T{el.id} {a} {b} {far} {b} Z0={_fmt(el.z0_ohm)} TD={delay_s:.12g}"
         )
@@ -214,7 +215,7 @@ def _guanella_spice_netlist(
         )
     if lines < 1:
         raise SpiceExportError("Guanella TLT must have at least one line")
-    delay_s = balun.length_m / (balun.velocity_factor * 299_792_458.0)
+    delay_s = balun.length_m / (balun.velocity_factor * C0)
     out_nodes = ["outp", *[f"mid{i}" for i in range(1, lines)], "outm"]
     net: list[str] = [f"* {title}", f"* {lines}-line Guanella, differential output"]
     net.append("V1 in_src 0 AC 1")
@@ -257,7 +258,7 @@ def _ruthroff_spice_netlist(
         )
     if balun.length_m <= 0.0:
         raise SpiceExportError("Ruthroff TLT needs a positive line length")
-    delay_s = balun.length_m / (balun.velocity_factor * 299_792_458.0)
+    delay_s = balun.length_m / (balun.velocity_factor * C0)
     net: list[str] = [
         f"* {title}",
         "* Ruthroff 1:4 voltage balun, bootstrap connection",

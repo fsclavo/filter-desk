@@ -149,7 +149,7 @@ Leave **Element** polymorphism and a **NetworkAnalyzer** interface open for futu
 | --- | --- |
 | NFR-1 | Cross-platform code (no OS business logic); Linux x86_64 first packaging |
 | NFR-2 | Domain/math layers import **no** Qt |
-| NFR-3 | Single-threaded analysis of 2-port × 2048 pts within ~50–200 ms target on mid-range CPU (**Assumption** — measure in Phase 2) |
+| NFR-3 | Single-threaded analysis of 2-port × 2048 pts within ~50–200 ms target on mid-range CPU. Reproducible check: `benchmarks/analysis_benchmark.py` (2026-12-10 median ~1.2 ms ABCD / ~3.3 ms scikit-rf) |
 | NFR-4 | Interactive tune: debounce + cancel stale jobs; UI remains responsive |
 | NFR-5 | Monte Carlo 1k trials usable; 10k with progress + optional downsampled display |
 | NFR-6 | Reproducible builds via lockfile (`uv.lock`) |

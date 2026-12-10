@@ -14,12 +14,12 @@ from dataclasses import dataclass, field, replace
 from enum import StrEnum
 
 from filterdesk.domain.enums import ApproximationFamily
+from filterdesk.math_utils import C0
 from filterdesk.services.cavity import (
     CavityFilterDesign,
     design_cavity_filter,
 )
 
-_C0 = 299_792_458.0
 _MU0 = 4.0 * math.pi * 1e-7
 _EPS0 = 8.8541878128e-12
 _ETA0 = 376.730313668
@@ -192,7 +192,7 @@ def design_coaxial_cavity(
         raise CavityPhysicalError("inner conductor must fit inside the outer conductor")
 
     z0_actual = 60.0 / math.sqrt(er) * math.log(outer_radius_m / inner_radius_m)
-    beta = 2.0 * math.pi * center * math.sqrt(er) / _C0
+    beta = 2.0 * math.pi * center * math.sqrt(er) / C0
     quarter_length_m = math.pi / (2.0 * beta)
     half_length_m = math.pi / beta
 

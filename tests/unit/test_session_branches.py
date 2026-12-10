@@ -198,12 +198,6 @@ def test_session_no_circuit_errors() -> None:
     with pytest.raises(ValueError):
         session.update_element_value("L1", 1e-6)
     with pytest.raises(ValueError):
-        session.insert_arm(role=ElementRole.SERIES, kind="L", value_si=1e-6)
-    with pytest.raises(ValueError):
-        session.delete_arm("L1")
-    with pytest.raises(ValueError):
-        session.change_arm_type("L1", "C")
-    with pytest.raises(ValueError):
         session.summary_metrics()
 
     session.power_w = 0.0
@@ -304,14 +298,3 @@ def test_session_load_project_branches() -> None:
     assert session.power_w == 0.0
     assert session.harmonics_f0_hz is None
     assert session.dirty is False
-
-
-def test_session_change_arm_type_without_reference() -> None:
-    session = DesignSession()
-    session.circuit = Circuit(
-        elements=[IdealInductor("L1", 1e-6, "in", "out", ElementRole.SERIES)],
-        port_in=PORTS[0],
-        port_out=PORTS[1],
-    )
-    with pytest.raises(ValueError, match="reference frequency"):
-        session.change_arm_type("L1", "C")

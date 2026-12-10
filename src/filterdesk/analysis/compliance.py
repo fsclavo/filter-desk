@@ -28,6 +28,7 @@ from filterdesk.analysis.types import SweepConfig, SweepSpacing
 from filterdesk.domain.circuit import Circuit
 from filterdesk.domain.enums import ApproximationFamily, FilterResponse
 from filterdesk.domain.specs import FilterSpec, validate_spec
+from filterdesk.math_utils import amplitude_db
 
 _IMAGE = (ApproximationFamily.CONSTANT_K, ApproximationFamily.M_DERIVED)
 _NO_TABLE = (ApproximationFamily.GAUSSIAN, ApproximationFamily.LEGENDRE)
@@ -73,7 +74,7 @@ def _s21_db_at(circuit: Circuit, frequencies: np.ndarray) -> np.ndarray:
         circuit.port_in.impedance_ohm,
         circuit.port_out.impedance_ohm,
     )[1]
-    return np.asarray(20.0 * np.log10(np.abs(s21) + 1e-30), dtype=float)
+    return amplitude_db(s21, floor=1e-30)
 
 
 def _grid(spec: FilterSpec, points: int) -> np.ndarray:
@@ -130,7 +131,10 @@ def _reference_db(spec: FilterSpec, f: np.ndarray) -> np.ndarray | None:
             bw=2.0 * math.pi * spec.bandwidth_hz,
         )
     _, h = signal.freqs_zpk(z, p, k, worN=w)
-    return np.asarray(20.0 * np.log10(np.abs(h) + 1e-30), dtype=float)
+    return np.asarray(
+        amplitude_db(np.asarray(h, dtype=np.complex128), floor=1e-30),
+        dtype=float,
+    )
 
 
 def check_spec_compliance(

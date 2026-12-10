@@ -15,6 +15,7 @@ from matplotlib.figure import Figure
 from filterdesk import __version__
 from filterdesk.components_std import LibraryPart
 from filterdesk.io.build_sheet import render_multiplexer_bom_table_html
+from filterdesk.math_utils import amplitude_db
 from filterdesk.services.report import system_report
 from filterdesk.services.system_ops import SystemDesign, branches, isolation_curve
 
@@ -140,10 +141,7 @@ def _isolation_curve(design: SystemDesign) -> np.ndarray | None:
 
 
 def _db(values: np.ndarray) -> np.ndarray:
-    return np.asarray(
-        20.0 * np.log10(np.maximum(np.abs(values), 1e-15)),
-        dtype=np.float64,
-    )
+    return amplitude_db(values)
 
 
 __all__ = ["render_magnitude_png", "render_system_report_html"]

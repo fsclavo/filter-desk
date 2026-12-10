@@ -31,8 +31,7 @@ from filterdesk.components_std.toroid import (
 )
 from filterdesk.components_std.transformer_topology import TransformerTopology
 from filterdesk.domain.circuit import BalunSpec
-
-_C0 = 299_792_458.0
+from filterdesk.math_utils import C0, attenuation_db
 
 
 class BalunError(ValueError):
@@ -150,7 +149,7 @@ class BalunDesign:
             return None
         z0 = self.z_unbalanced_ohm
         s21 = 2.0 * z0 / (2.0 * z0 + self.common_mode_impedance_ohm)
-        return -20.0 * math.log10(abs(s21))
+        return attenuation_db(s21)
 
     def to_spec(self) -> BalunSpec:
         return BalunSpec(
@@ -272,7 +271,7 @@ def design_balun(
     if line_length_m is not None:
         length = float(line_length_m)
     elif kind_value in (BalunKind.GUANELLA, BalunKind.RUTHROFF):
-        length = velocity_factor * _C0 / (4.0 * f_center)
+        length = velocity_factor * C0 / (4.0 * f_center)
     else:
         length = 0.0
     if length < 0.0:

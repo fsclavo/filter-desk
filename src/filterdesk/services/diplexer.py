@@ -24,6 +24,7 @@ from filterdesk.domain.specs import (
     default_topology,
     validate_spec,
 )
+from filterdesk.math_utils import amplitude_db
 from filterdesk.synthesis import synthesize
 from filterdesk.synthesis.api import SynthesisResult
 
@@ -410,10 +411,7 @@ def evaluate_band_diplexer(
 
 
 def _db(values: np.ndarray) -> NDArray[np.float64]:
-    return np.asarray(
-        20.0 * np.log10(np.maximum(np.abs(values), 1e-15)),
-        dtype=np.float64,
-    )
+    return amplitude_db(values)
 
 
 def _max(values: np.ndarray, mask: np.ndarray) -> float | None:

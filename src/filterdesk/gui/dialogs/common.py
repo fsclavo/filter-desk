@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-import math
-
 import numpy as np
 from PySide6.QtWidgets import (
     QAbstractItemView,
@@ -22,6 +20,7 @@ from PySide6.QtWidgets import (
 from filterdesk.confidence import ITEMS, ConfidenceItem, confidence_for
 from filterdesk.domain.units import format_engineering
 from filterdesk.gui.i18n import tr
+from filterdesk.math_utils import amplitude_db
 from filterdesk.services.system_parasitics import (
     SystemParasiticsConfig,
 )
@@ -197,10 +196,7 @@ def _form_pair(
 
 
 def _db_array(values: np.ndarray) -> np.ndarray:
-    return np.asarray(
-        20.0 * np.log10(np.maximum(np.abs(values), 1e-15)),
-        dtype=np.float64,
-    )
+    return amplitude_db(values)
 
 
 def _optional_float(text: str) -> float | None:
@@ -209,7 +205,7 @@ def _optional_float(text: str) -> float | None:
 
 
 def _db(value: complex) -> float:
-    return 20.0 * math.log10(max(abs(value), 1e-15))
+    return amplitude_db(value)
 
 
 def _db_text(value: float | None) -> str:

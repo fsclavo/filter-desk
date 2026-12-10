@@ -38,9 +38,9 @@ from filterdesk.domain.enums import (
     MicrostripStubKind,
 )
 from filterdesk.domain.specs import FilterSpec, validate_spec
+from filterdesk.math_utils import C0, amplitude_db
 from filterdesk.synthesis.api import synthesize
 
-_C0 = 299_792_458.0
 SUPPORTED_FAMILIES = frozenset(
     {ApproximationFamily.BUTTERWORTH, ApproximationFamily.CHEBYSHEV_TYPE_I}
 )
@@ -159,7 +159,7 @@ def _line_value(
 ) -> tuple[float, float, float, float]:
     """Return (Z0, length_m, eeff, loss_db_per_m) for one microstrip section."""
     line = design_microstrip(z0_ohm, substrate, cutoff_hz)
-    length_m = angle_deg / 360.0 * _C0 / (cutoff_hz * math.sqrt(line.eeff))
+    length_m = angle_deg / 360.0 * C0 / (cutoff_hz * math.sqrt(line.eeff))
     return line.z0_ohm, length_m, line.eeff, line.loss_db_per_m
 
 
@@ -246,27 +246,14 @@ def _refine_high_order(
         spacing=SweepSpacing.LOGARITHMIC,
     )
     f = sweep.frequencies_hz()
-    target_db = np.asarray(
-        np.maximum(np.abs(analyze_circuit(base, sweep, backend="abcd").s21), 1e-15),
-        dtype=float,
-    )
-    target_db = 20.0 * np.log10(target_db)
+    target_db = amplitude_db(analyze_circuit(base, sweep, backend="abcd").s21)
     weights = np.where(f <= spec.cutoff_hz, 10.0, 1.0)
 
     def residual(x: np.ndarray) -> np.ndarray:
         z0s = np.asarray(x[0::2], dtype=float).tolist()
         angles = np.asarray(x[1::2], dtype=float).tolist()
         trial = _make_circuit(base, substrate, spec.cutoff_hz, z0s, angles)
-        db = np.asarray(
-            20.0
-            * np.log10(
-                np.maximum(
-                    np.abs(analyze_circuit(trial, sweep, backend="abcd").s21),
-                    1e-15,
-                )
-            ),
-            dtype=float,
-        )
+        db = amplitude_db(analyze_circuit(trial, sweep, backend="abcd").s21)
         return np.asarray((db - target_db) * weights, dtype=float)
 
     solution = least_squares(
@@ -281,9 +268,7 @@ def _refine_high_order(
     z0s = np.asarray(solution.x[0::2], dtype=float).tolist()
     angles = np.asarray(solution.x[1::2], dtype=float).tolist()
     trial = _make_circuit(base, substrate, spec.cutoff_hz, z0s, angles)
-    dist_db = 20.0 * np.log10(
-        np.maximum(np.abs(analyze_circuit(trial, sweep, backend="abcd").s21), 1e-15)
-    )
+    dist_db = amplitude_db(analyze_circuit(trial, sweep, backend="abcd").s21)
     passband = (f >= spec.cutoff_hz / 10.0) & (f <= spec.cutoff_hz)
     passband_error = float(np.max(np.abs(dist_db[passband] - target_db[passband])))
     at_2fc = int(np.argmin(np.abs(f - 2.0 * spec.cutoff_hz)))
@@ -350,7 +335,7 @@ def _highpass_circuit(
     ):
         line = design_microstrip(z0, substrate, spec.cutoff_hz)
         length_m = (
-            _HP_STUB_ANGLE_DEG / 360.0 * _C0 / (spec.cutoff_hz * math.sqrt(line.eeff))
+            _HP_STUB_ANGLE_DEG / 360.0 * C0 / (spec.cutoff_hz * math.sqrt(line.eeff))
         )
         if element.role == ElementRole.SERIES:
             node_a = nodes[series_index]
@@ -442,24 +427,14 @@ def design_distributed_highpass(
         spacing=SweepSpacing.LOGARITHMIC,
     )
     frequencies = sweep.frequencies_hz()
-    target_db = 20.0 * np.log10(
-        np.maximum(
-            np.abs(analyze_circuit(base, sweep, backend="abcd").s21),
-            1e-15,
-        )
-    )
+    target_db = amplitude_db(analyze_circuit(base, sweep, backend="abcd").s21)
     weights = np.where(frequencies >= spec.cutoff_hz, 5.0, 1.0)
 
     def residual(values: np.ndarray) -> np.ndarray:
         trial = _highpass_circuit(
             base, spec, sub, np.asarray(values, dtype=float).tolist()
         )
-        response = 20.0 * np.log10(
-            np.maximum(
-                np.abs(analyze_circuit(trial, sweep, backend="abcd").s21),
-                1e-15,
-            )
-        )
+        response = amplitude_db(analyze_circuit(trial, sweep, backend="abcd").s21)
         return np.asarray((response - target_db) * weights, dtype=float)
 
     solution = least_squares(
@@ -477,12 +452,7 @@ def design_distributed_highpass(
         )
     z0s = np.asarray(solution.x, dtype=float).tolist()
     circuit = _highpass_circuit(base, spec, sub, z0s)
-    response_db = 20.0 * np.log10(
-        np.maximum(
-            np.abs(analyze_circuit(circuit, sweep, backend="abcd").s21),
-            1e-15,
-        )
-    )
+    response_db = amplitude_db(analyze_circuit(circuit, sweep, backend="abcd").s21)
     passband = (frequencies >= spec.cutoff_hz) & (frequencies <= 2.0 * spec.cutoff_hz)
     stopband = frequencies <= 0.9 * spec.cutoff_hz
     passband_error = float(np.max(np.abs(response_db[passband] - target_db[passband])))
@@ -595,7 +565,7 @@ def _optimum_highpass_circuit(
     for index in range(stub_count):
         stub = design_microstrip(z_ref / y_stubs[index], substrate, spec.cutoff_hz)
         stub_length_m = (
-            theta_c_deg / 360.0 * _C0 / (spec.cutoff_hz * math.sqrt(stub.eeff))
+            theta_c_deg / 360.0 * C0 / (spec.cutoff_hz * math.sqrt(stub.eeff))
         )
         elements.append(
             MicrostripStubElement(
@@ -618,11 +588,7 @@ def _optimum_highpass_circuit(
         if index < stub_count - 1:
             line = design_microstrip(z_ref / y_lines[index], substrate, spec.cutoff_hz)
             line_length_m = (
-                2.0
-                * theta_c_deg
-                / 360.0
-                * _C0
-                / (spec.cutoff_hz * math.sqrt(line.eeff))
+                2.0 * theta_c_deg / 360.0 * C0 / (spec.cutoff_hz * math.sqrt(line.eeff))
             )
             elements.append(
                 MicrostripLineElement(
@@ -707,17 +673,12 @@ def design_distributed_highpass_optimum(
         spacing=SweepSpacing.LOGARITHMIC,
     )
     frequencies = sweep.frequencies_hz()
-    target_db = 20.0 * np.log10(
-        np.maximum(
-            np.abs(
-                analyze_circuit(synthesize(spec).circuit, sweep, backend="abcd").s21
-            ),
-            1e-15,
-        )
+    target_db = amplitude_db(
+        analyze_circuit(synthesize(spec).circuit, sweep, backend="abcd").s21
     )
     response = analyze_circuit(circuit, sweep, backend="abcd")
-    response_db = 20.0 * np.log10(np.maximum(np.abs(response.s21), 1e-15))
-    s11_db = 20.0 * np.log10(np.maximum(np.abs(response.s11), 1e-15))
+    response_db = amplitude_db(response.s21)
+    s11_db = amplitude_db(response.s11)
     passband = (frequencies >= spec.cutoff_hz) & (frequencies <= 2.0 * spec.cutoff_hz)
     stopband = frequencies <= 0.5 * spec.cutoff_hz
     passband_error = float(np.max(np.abs(response_db[passband] - target_db[passband])))
@@ -831,7 +792,7 @@ def _shunt_highpass_circuit(
     elements: list[Element] = []
     for index in range(stub_count):
         line = design_microstrip(z0s[index], substrate, spec.cutoff_hz)
-        length_m = theta_deg / 360.0 * _C0 / (spec.cutoff_hz * math.sqrt(line.eeff))
+        length_m = theta_deg / 360.0 * C0 / (spec.cutoff_hz * math.sqrt(line.eeff))
         elements.append(
             MicrostripLineElement(
                 id=f"TL{index + 1}",
@@ -849,9 +810,7 @@ def _shunt_highpass_circuit(
             )
         )
         stub = design_microstrip(z0s[stub_count + index], substrate, spec.cutoff_hz)
-        stub_length_m = (
-            theta_deg / 360.0 * _C0 / (spec.cutoff_hz * math.sqrt(stub.eeff))
-        )
+        stub_length_m = theta_deg / 360.0 * C0 / (spec.cutoff_hz * math.sqrt(stub.eeff))
         elements.append(
             MicrostripStubElement(
                 id=f"ST{index + 1}",
@@ -947,12 +906,7 @@ def design_distributed_highpass_shunt(
         spacing=SweepSpacing.LOGARITHMIC,
     )
     frequencies = sweep.frequencies_hz()
-    target_db = 20.0 * np.log10(
-        np.maximum(
-            np.abs(analyze_circuit(base, sweep, backend="abcd").s21),
-            1e-15,
-        )
-    )
+    target_db = amplitude_db(analyze_circuit(base, sweep, backend="abcd").s21)
     weights = np.where(frequencies >= spec.cutoff_hz, 5.0, 1.0)
 
     def trial(values: np.ndarray) -> Circuit:
@@ -961,11 +915,8 @@ def design_distributed_highpass_shunt(
         return _shunt_highpass_circuit(spec, sub, z0s, theta)
 
     def residual(values: np.ndarray) -> np.ndarray:
-        response = 20.0 * np.log10(
-            np.maximum(
-                np.abs(analyze_circuit(trial(values), sweep, backend="abcd").s21),
-                1e-15,
-            )
+        response = amplitude_db(
+            analyze_circuit(trial(values), sweep, backend="abcd").s21
         )
         return np.asarray((response - target_db) * weights, dtype=float)
 
@@ -1002,12 +953,7 @@ def design_distributed_highpass_shunt(
     theta = float(solution.x[-1])
     z0s = np.asarray(solution.x[: 2 * stub_count + 1], dtype=float).tolist()
     circuit = trial(solution.x)
-    response_db = 20.0 * np.log10(
-        np.maximum(
-            np.abs(analyze_circuit(circuit, sweep, backend="abcd").s21),
-            1e-15,
-        )
-    )
+    response_db = amplitude_db(analyze_circuit(circuit, sweep, backend="abcd").s21)
     passband = (frequencies >= spec.cutoff_hz) & (frequencies <= 2.0 * spec.cutoff_hz)
     stopband = frequencies <= 0.5 * spec.cutoff_hz
     passband_error = float(np.max(np.abs(response_db[passband] - target_db[passband])))

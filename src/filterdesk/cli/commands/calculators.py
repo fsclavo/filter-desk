@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import math
 import sys
 
 from filterdesk.analysis.common_mode import CommonModeError, common_mode_sweep
@@ -46,6 +45,7 @@ from filterdesk.domain.units import format_engineering, parse_si
 from filterdesk.io.spice import (
     write_tlt_spice_netlist,
 )
+from filterdesk.math_utils import amplitude_db
 
 
 def run_match(args: argparse.Namespace) -> int:
@@ -367,7 +367,7 @@ def run_transformer(args: argparse.Namespace) -> int:
                 else [
                     {
                         "frequency_hz": float(freq),
-                        "sdd21_db": 20.0 * math.log10(max(abs(complex(s21)), 1e-15)),
+                        "sdd21_db": amplitude_db(s21),
                         "scc": abs(complex(scc)),
                     }
                     for freq, s21, scc in zip(

@@ -3,15 +3,15 @@
 from __future__ import annotations
 
 import json
-import math
 
 from filterdesk.analysis.four_port import FourPortMetrics, FourPortMixedMode
+from filterdesk.math_utils import amplitude_db
 
 _CSV_HEADER = "frequency_hz,sdd21_db,sdc21_db,scd21_db,scc21_db"
 
 
 def _db(value: complex) -> float:
-    result = 20.0 * math.log10(max(abs(value), 1e-15))
+    result = amplitude_db(value)
     return 0.0 if abs(result) < 1e-12 else result
 
 

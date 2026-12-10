@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-import math
-
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
     QAbstractItemView,
@@ -57,6 +55,7 @@ from filterdesk.gui.dialogs.common import (
 )
 from filterdesk.gui.i18n import tr
 from filterdesk.io.spice import write_tlt_spice_netlist
+from filterdesk.math_utils import amplitude_db
 from filterdesk.services.inductor_realization import (
     InductorRealizationError,
     realize_from_air_design,
@@ -836,7 +835,7 @@ class TransformerDialog(QDialog):
             self._mm_table.setItem(
                 row,
                 1,
-                QTableWidgetItem(f"{20.0 * math.log10(max(abs(sdd21), 1e-15)):.2f}"),
+                QTableWidgetItem(f"{amplitude_db(sdd21):.2f}"),
             )
             self._mm_table.setItem(
                 row, 2, QTableWidgetItem(f"{abs(report.scc[index]):.4f}")

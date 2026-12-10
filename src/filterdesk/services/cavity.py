@@ -18,6 +18,7 @@ from numpy.typing import NDArray
 from filterdesk.analysis.multiport import SParameters
 from filterdesk.analysis.types import SweepConfig
 from filterdesk.domain.enums import ApproximationFamily
+from filterdesk.math_utils import attenuation_db
 from filterdesk.synthesis.families.butterworth import butterworth_g_values
 from filterdesk.synthesis.families.chebyshev_i import chebyshev_type_i_g_values
 
@@ -214,7 +215,7 @@ def design_cavity_filter(
         0, 1, 0
     ]
     magnitude = abs(center_s21)
-    center_il_db = -20.0 * math.log10(magnitude) if magnitude > 1e-15 else float("inf")
+    center_il_db = attenuation_db(magnitude) if magnitude > 1e-15 else float("inf")
     if abs(center_il_db) < 1e-12:
         center_il_db = 0.0
 

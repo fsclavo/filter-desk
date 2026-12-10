@@ -41,6 +41,7 @@ from filterdesk.io.touchstone import (
     read_touchstone,
     write_sparameters,
 )
+from filterdesk.math_utils import amplitude_db
 from filterdesk.services.cavity import (
     CavityFilterConfig,
     CavityFilterError,
@@ -259,9 +260,7 @@ def run_mixed_mode(args: argparse.Namespace) -> int:
                 mixed_report.scd[index, 1, 0],
                 mixed_report.scc[index, 1, 0],
             )
-            dbs = [
-                20.0 * math.log10(max(float(np.abs(value)), 1e-15)) for value in values
-            ]
+            dbs = [amplitude_db(value) for value in values]
             print(
                 f"{freq:12.6g}  {dbs[0]:10.2f}  {dbs[1]:10.2f}  "
                 f"{dbs[2]:10.2f}  {dbs[3]:10.2f}"

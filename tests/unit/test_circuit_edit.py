@@ -9,6 +9,9 @@ import pytest
 from filterdesk.domain.circuit import IdealCapacitor, IdealInductor, IdealResistor
 from filterdesk.domain.circuit_edit import (
     CircuitEditError,
+    convert_simple_arm,
+    delete_arm,
+    insert_simple_arm,
     rebuild_ladder,
     reference_frequency_hz,
 )
@@ -22,8 +25,14 @@ def test_session_insert_and_delete_arm() -> None:
     assert session.circuit is not None
     n = len(session.circuit.elements)
     first_id = session.circuit.elements[0].id
-    session.insert_arm(
-        role=ElementRole.SHUNT, kind="C", value_si=10e-12, before_id=first_id
+    session.replace_circuit(
+        insert_simple_arm(
+            session.circuit,
+            role=ElementRole.SHUNT,
+            kind="C",
+            value_si=10e-12,
+            before_id=first_id,
+        )
     )
     assert session.circuit is not None
     assert len(session.circuit.elements) == n + 1
@@ -32,7 +41,7 @@ def test_session_insert_and_delete_arm() -> None:
     # Still a valid, analyzable ladder.
     session.analyze()
     inserted_id = session.circuit.elements[0].id
-    session.delete_arm(inserted_id)
+    session.replace_circuit(delete_arm(session.circuit, inserted_id))
     assert len(session.circuit.elements) == n
 
 
@@ -42,8 +51,14 @@ def test_insert_manual_resistor() -> None:
     assert session.circuit is not None
     n = len(session.circuit.elements)
     first_id = session.circuit.elements[0].id
-    session.insert_arm(
-        role=ElementRole.SERIES, kind="R", value_si=10.0, before_id=first_id
+    session.replace_circuit(
+        insert_simple_arm(
+            session.circuit,
+            role=ElementRole.SERIES,
+            kind="R",
+            value_si=10.0,
+            before_id=first_id,
+        )
     )
     assert session.circuit is not None
     assert len(session.circuit.elements) == n + 1
@@ -66,13 +81,15 @@ def test_convert_simple_arm_preserves_reactance() -> None:
     omega = 2.0 * math.pi * freq
     reactance = 1.0 / (omega * cap.value_f)
 
-    session.change_arm_type(cap.id, "L")
+    session.replace_circuit(convert_simple_arm(session.circuit, cap.id, "L", freq))
     assert session.circuit is not None
     ind = session.circuit.elements[idx]
     assert isinstance(ind, IdealInductor)
     assert abs(omega * ind.value_h / reactance - 1.0) < 1e-9
 
-    session.change_arm_type(ind.id, "C")
+    freq = reference_frequency_hz(session.circuit)
+    assert freq is not None and freq > 0.0
+    session.replace_circuit(convert_simple_arm(session.circuit, ind.id, "C", freq))
     assert session.circuit is not None
     cap2 = session.circuit.elements[idx]
     assert isinstance(cap2, IdealCapacitor)
@@ -84,9 +101,11 @@ def test_delete_last_element_raises() -> None:
     session.synthesize()
     assert session.circuit is not None
     while len(session.circuit.elements) > 1:
-        session.delete_arm(session.circuit.elements[0].id)
+        session.replace_circuit(
+            delete_arm(session.circuit, session.circuit.elements[0].id)
+        )
     with pytest.raises(CircuitEditError):
-        session.delete_arm(session.circuit.elements[0].id)
+        delete_arm(session.circuit, session.circuit.elements[0].id)
 
 
 def test_rebuild_ladder_is_idempotent_for_synthesized_circuit() -> None:

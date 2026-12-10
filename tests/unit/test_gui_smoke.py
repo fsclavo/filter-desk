@@ -282,6 +282,7 @@ def test_schematic_context_menu_emits_on_right_click() -> None:
 def test_consecutive_shunt_arms_render_separately() -> None:
     from PySide6.QtWidgets import QApplication
 
+    from filterdesk.domain import circuit_edit
     from filterdesk.domain.enums import ElementRole
     from filterdesk.gui.panels.schematic_view import SchematicPanel
     from filterdesk.services.session import DesignSession
@@ -291,7 +292,7 @@ def test_consecutive_shunt_arms_render_separately() -> None:
     session.synthesize()
     assert session.circuit is not None
     # Deleting a middle series arm leaves two shunt arms sharing one node.
-    session.delete_arm("C3")
+    session.replace_circuit(circuit_edit.delete_arm(session.circuit, "C3"))
     assert session.circuit is not None
     shunt_ids = [
         el.id for el in session.circuit.elements if el.role == ElementRole.SHUNT

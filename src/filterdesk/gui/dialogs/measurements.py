@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import math
 from dataclasses import replace
 from pathlib import Path
 
@@ -52,6 +51,7 @@ from filterdesk.io.touchstone import (
     TouchstoneError,
     read_touchstone,
 )
+from filterdesk.math_utils import amplitude_db
 from filterdesk.services.compare import CompareError, compare_results
 from filterdesk.services.measurements import MeasurementRecord
 from filterdesk.services.vna_measurement import VnaMeasurementMetadata
@@ -389,7 +389,7 @@ class FourPortMixedModeDialog(QDialog):
 
     @staticmethod
     def _db(value: complex) -> float:
-        return 20.0 * math.log10(max(abs(value), 1e-15))
+        return amplitude_db(value)
 
     def _default_export_name(self, suffix: str) -> str:
         stem = Path(self._source).stem if self._source else "mixed_mode"

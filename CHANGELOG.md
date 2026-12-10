@@ -34,6 +34,11 @@ architecture. No new filter-design features or project-format changes.
   `services/analysis_pipeline.py` (ADR-058): the CLI uses the full pipeline,
   the GUI worker uses its analysis entry, and a parity test compares CLI JSON
   against the pipeline. Exports and presentation remain frontend-specific.
+- Shared `C0` and explicit `amplitude_db`/`attenuation_db`/`power_db` helpers;
+  the coupled-line network now uses the canonical `abcd_to_s`.
+- Removed the unused `DesignSession` retune/scale/arm-editing convenience
+  wrappers; callers use the `retune` and `circuit_edit` module APIs.
+- Added the reproducible NFR-3 benchmark under `benchmarks/` (no CI gate).
 
 ### Fixed
 

@@ -10,7 +10,7 @@ count or release changes.
 [v0.90.2](https://github.com/fsclavo/filter-desk/releases/tag/v0.90.2) ·
 **Next:** TBD (backlog-driven).
 
-**Verification:** local suite **1603 passed**, 5 skipped (ngspice/Qucs-S
+**Verification:** local suite **1605 passed**, 5 skipped (ngspice/Qucs-S
 unavailable). CI matrix: Linux/Windows 3.12 + Linux 3.13.
 **Last hardening batch:** ARCH-01…10 released in v0.90.3 on 2026-12-10.
 Main CI: https://github.com/fsclavo/filter-desk/actions/workflows/test.yml
@@ -1219,16 +1219,18 @@ tracked under P1 so it does not block a software release.
 
 ### QA / debt snapshot (2026-12-10)
 
-- **QA green:** 1603 passed / 5 skipped; coverage 84.14 %; mypy clean;
+- **QA green:** 1605 passed / 5 skipped; coverage 84.13 %; mypy clean;
   ruff check/format clean; import-linter 7/7; `uv build` produces sdist/wheel;
   AppStream and desktop-file validation pass.
 - **Current structure:** `main_window.py` 2,584 lines; `widgets.py` is a
   ~90-line re-export shim; system dispatch lives in `services/system_ops.py`;
   analysis orchestration lives in `services/analysis_pipeline.py`.
-- **Remaining known debt (parked, not release blockers):** M2 (`ABCD→S`, dB and
-  `C0` centralisation), M3 (`cli/parser.py` split), M5 (`build_sheet` split),
-  A4 (`services` subdivision), dead `DesignSession` wrappers and the NFR-3
-  benchmark.
+- **Resolved in this QA pass (2026-12-10):** M2 (`ABCD→S`, dB and `C0`
+  centralisation), the unused `DesignSession` editing/retune wrappers and the
+  NFR-3 benchmark (`benchmarks/analysis_benchmark.py`).
+- **Remaining known debt (parked, not release blockers):** M3
+  (`cli/parser.py` split), M5 (`build_sheet` split) and A4 (`services`
+  subdivision).
 - **No software P0 items.** The highest-value remaining work is hardware/EM
   validation, not another architectural refactor.
 
@@ -1660,8 +1662,9 @@ opportunistically when touching the area, not as a dedicated refactor.
   no cycles and no runtime risk. Prefer creating boundaries for new code and
   moving old modules opportunistically; a mass move is churn without user value.
 - **L2 — NFR-3 benchmark (P2, S):** the 2026-12-09 spot check measured 2–3 ms
-  (ABCD) / 5–7 ms (scikit-rf) for 5 poles × 2048 points. Add a benchmark only
-  as a regression guard, not a gate.
+  (ABCD) / 5–7 ms (scikit-rf) for 5 poles × 2048 points. Added
+  `benchmarks/analysis_benchmark.py` on 2026-12-10; current median is ~1.2 ms
+  (ABCD) / ~3.3 ms (scikit-rf). Regression guard only, not a gate.
 - **M9 — lazy CLI imports (not scheduled):** measured no meaningful GUI startup
   gain (GUI already imports the same scientific stack). Keep the import graph
   clean if touching `__main__.py`, but do not treat it as a performance task.

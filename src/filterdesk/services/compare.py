@@ -15,6 +15,7 @@ from numpy.typing import NDArray
 
 from filterdesk.analysis.derived import mag_db
 from filterdesk.analysis.types import AnalysisResult
+from filterdesk.math_utils import amplitude_db
 
 
 class CompareError(Exception):
@@ -181,8 +182,8 @@ def measured_at_frequency(
     vswr_i = (1.0 + gamma) / (1.0 - gamma)
     return MeasuredAtFrequency(
         frequency_hz=target,
-        s21_db=float(20.0 * np.log10(max(abs(s21_i), 1e-15))),
-        s11_db=float(20.0 * np.log10(max(abs(s11_i), 1e-15))),
+        s21_db=float(amplitude_db(s21_i)),
+        s11_db=float(amplitude_db(s11_i)),
         vswr=float(vswr_i),
         phase_s21_deg=phase_i,
     )

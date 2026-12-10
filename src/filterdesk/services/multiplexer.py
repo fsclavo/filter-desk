@@ -15,6 +15,7 @@ from filterdesk.analysis.types import AnalysisResult, SweepConfig
 from filterdesk.domain.circuit import Circuit
 from filterdesk.domain.enums import ApproximationFamily
 from filterdesk.domain.specs import FilterSpec, SpecValidationError
+from filterdesk.math_utils import amplitude_db
 from filterdesk.services.diplexer import DiplexerError, make_bandpass_spec
 from filterdesk.synthesis import synthesize
 
@@ -235,10 +236,7 @@ def _crossover(
 
 
 def _db(values: np.ndarray) -> NDArray[np.float64]:
-    return np.asarray(
-        20.0 * np.log10(np.maximum(np.abs(values), 1e-15)),
-        dtype=np.float64,
-    )
+    return amplitude_db(values)
 
 
 def _max(values: NDArray[np.float64], mask: NDArray[np.bool_]) -> float | None:

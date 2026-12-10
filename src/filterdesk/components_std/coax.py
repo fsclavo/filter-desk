@@ -12,7 +12,8 @@ import math
 from dataclasses import dataclass
 from enum import StrEnum
 
-_C0 = 299_792_458.0
+from filterdesk.math_utils import C0, amplitude_db
+
 #: Frequency grid for the typical cable-loss tables (Hz).
 _LOSS_FREQ_HZ = (
     10e6,
@@ -162,7 +163,7 @@ class CoaxStubResponse:
 
 def _stub_zin(design: CoaxStubDesign, frequency_hz: float) -> complex:
     loss_np_m = design.loss_at(frequency_hz) / 8.686
-    beta = 2.0 * math.pi * frequency_hz / (design.velocity_factor * _C0)
+    beta = 2.0 * math.pi * frequency_hz / (design.velocity_factor * C0)
     gl = complex(loss_np_m * design.length_m, beta * design.length_m)
     if design.kind is CoaxStubKind.OPEN_QUARTER:
         value = cmath.cosh(gl) / cmath.sinh(gl)
@@ -172,8 +173,7 @@ def _stub_zin(design: CoaxStubDesign, frequency_hz: float) -> complex:
 
 
 def _db(value: complex) -> float:
-    magnitude = max(abs(value), 1e-15)
-    return 20.0 * math.log10(magnitude)
+    return amplitude_db(value)
 
 
 def coax_stub_response(
@@ -261,7 +261,7 @@ def design_coax_stub(
         raise CoaxStubError("loss must be finite and >= 0")
     kind_value = CoaxStubKind(str(kind))
     angle = 90.0 if kind_value is CoaxStubKind.OPEN_QUARTER else 180.0
-    wavelength = velocity_factor * _C0 / frequency_hz
+    wavelength = velocity_factor * C0 / frequency_hz
     return CoaxStubDesign(
         frequency_hz=float(frequency_hz),
         z0_ohm=float(z0_ohm),

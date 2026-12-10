@@ -12,8 +12,9 @@ import math
 from dataclasses import dataclass
 from enum import StrEnum
 
+from filterdesk.math_utils import C0
+
 ETA0 = 376.730313668
-C0 = 299_792_458.0
 MU0 = 4.0e-7 * math.pi
 SIGMA_CU = 5.8e7
 

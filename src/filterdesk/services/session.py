@@ -29,7 +29,6 @@ from filterdesk.components_std import (
     nonidealize_circuit,
     snap_circuit,
 )
-from filterdesk.domain import circuit_edit
 from filterdesk.domain.circuit import (
     Circuit,
     Element,
@@ -46,7 +45,6 @@ from filterdesk.domain.circuit import (
 from filterdesk.domain.enums import (
     ApproximationFamily,
     CutoffDefinition,
-    ElementRole,
     FilterResponse,
     TopologyId,
 )
@@ -77,14 +75,7 @@ from filterdesk.optimization import (
     optimize_circuit,
 )
 from filterdesk.services.measurements import MeasurementRecord
-from filterdesk.services.retune import (
-    RetuneRequest,
-    nudge_value,
-    retune_spec,
-)
-from filterdesk.services.retune import (
-    scale_response as _scale_spec_response,
-)
+from filterdesk.services.retune import nudge_value
 from filterdesk.synthesis import synthesize
 
 #: Neutral project title used until the user names/saves the document.
@@ -244,16 +235,6 @@ class DesignSession:
     def synthesize_and_analyze(self) -> AnalysisResult:
         self.synthesize()
         return self.analyze()
-
-    def retune(self, request: RetuneRequest) -> None:
-        """Redesign the current spec with overridden fields and re-synthesize."""
-        self.set_spec(retune_spec(self.spec, request))
-        self.synthesize()
-
-    def scale_response(self, factor: float) -> None:
-        """Scale all frequency landmarks by ``factor`` and re-synthesize."""
-        self.set_spec(_scale_spec_response(self.spec, factor))
-        self.synthesize()
 
     def optimize(self, config: OptimizationConfig | None = None) -> OptimizationResult:
         """Tune component values to minimise limit violations (no mutation)."""
@@ -519,43 +500,6 @@ class DesignSession:
             return compute_harmonics(self.analysis, fundamental)
         except HarmonicError:
             return None
-
-    def insert_arm(
-        self,
-        *,
-        role: ElementRole,
-        kind: str,
-        value_si: float,
-        before_id: str | None = None,
-    ) -> None:
-        if self.circuit is None:
-            raise ValueError("no circuit")
-        self.replace_circuit(
-            circuit_edit.insert_simple_arm(
-                self.circuit,
-                role=role,
-                kind=kind,
-                value_si=value_si,
-                before_id=before_id,
-            )
-        )
-
-    def delete_arm(self, element_id: str) -> None:
-        if self.circuit is None:
-            raise ValueError("no circuit")
-        self.replace_circuit(circuit_edit.delete_arm(self.circuit, element_id))
-
-    def change_arm_type(self, element_id: str, target_kind: str) -> None:
-        if self.circuit is None:
-            raise ValueError("no circuit")
-        reference_hz = circuit_edit.reference_frequency_hz(self.circuit)
-        if reference_hz is None:
-            raise ValueError("circuit has no reference frequency for conversion")
-        self.replace_circuit(
-            circuit_edit.convert_simple_arm(
-                self.circuit, element_id, target_kind, reference_hz
-            )
-        )
 
     def set_markers(self, markers: list[Marker]) -> None:
         if len(markers) > MAX_MARKERS:

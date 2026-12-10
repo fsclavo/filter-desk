@@ -14,6 +14,8 @@ from dataclasses import dataclass
 import numpy as np
 from numpy.typing import NDArray
 
+from filterdesk.math_utils import amplitude_db
+
 
 class FourPortError(ValueError):
     """Raised for invalid 4-port S-parameter data or reference impedances."""
@@ -168,17 +170,13 @@ def four_port_metrics(
     b3 = (matrix[:, 2, 0] - matrix[:, 2, 1]) * root
     b4 = (matrix[:, 3, 0] - matrix[:, 3, 1]) * root
     with np.errstate(divide="ignore", invalid="ignore"):
-        amplitude = 20.0 * np.log10(
-            np.maximum(np.abs(b3), 1e-15) / np.maximum(np.abs(b4), 1e-15)
-        )
+        amplitude = amplitude_db(b3) - amplitude_db(b4)
         phase_diff = np.degrees(np.angle(b3) - np.angle(b4))
     phase_diff = (phase_diff + 180.0) % 360.0 - 180.0
     phase_imbalance = (phase_diff - 180.0 + 180.0) % 360.0 - 180.0
 
     def db(value: NDArray[np.complexfloating] | complex) -> NDArray[np.float64]:
-        return np.asarray(
-            20.0 * np.log10(np.maximum(np.abs(value), 1e-15)), dtype=float
-        )
+        return np.asarray(amplitude_db(value), dtype=np.float64)
 
     sdd21 = mixed.sdd[:, 1, 0]
     sdd11 = mixed.sdd[:, 0, 0]

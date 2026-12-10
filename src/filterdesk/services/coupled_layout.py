@@ -13,9 +13,8 @@ from dataclasses import dataclass, field
 from enum import StrEnum
 from html import escape
 
+from filterdesk.math_utils import C0
 from filterdesk.services.coupled_line import CoupledLineBpfDesign
-
-_C0 = 299_792_458.0
 
 
 class CoupledLayoutError(ValueError):
@@ -78,7 +77,7 @@ def _section_lengths(design: CoupledLineBpfDesign) -> tuple[float, ...]:
                 "section geometry is missing; design with a substrate first"
             )
         eeff = (section.eeff_even + section.eeff_odd) / 2.0
-        lengths.append(_C0 / (4.0 * design.config.center_hz * math.sqrt(eeff)) * 1000.0)
+        lengths.append(C0 / (4.0 * design.config.center_hz * math.sqrt(eeff)) * 1000.0)
     return tuple(lengths)
 
 

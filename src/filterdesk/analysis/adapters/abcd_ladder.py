@@ -29,6 +29,7 @@ from filterdesk.domain.circuit import (
     NonIdealInductor,
 )
 from filterdesk.domain.enums import ElementRole, MicrostripStubKind
+from filterdesk.math_utils import C0
 
 
 class AnalysisError(ValueError):
@@ -164,7 +165,7 @@ def transmission_line_abcd(
         raise AnalysisError("line loss must be >= 0")
     freq = np.asarray(frequency_hz, dtype=float)
     alpha = loss_db_per_m / 8.686
-    beta = 2.0 * np.pi * freq / (velocity_factor * 299_792_458.0)
+    beta = 2.0 * np.pi * freq / (velocity_factor * C0)
     gamma_l = (alpha + 1j * beta) * length_m
     cosh = np.cosh(gamma_l)
     sinh = np.sinh(gamma_l)
@@ -301,13 +302,7 @@ def _propagation_constant(
     if np.any(np.asarray(eeff) <= 0.0):
         raise AnalysisError("effective permittivity must be > 0")
     alpha = loss_db_per_m / 8.686
-    beta = (
-        2.0
-        * np.pi
-        * np.asarray(frequency_hz, dtype=float)
-        * np.sqrt(eeff)
-        / 299_792_458.0
-    )
+    beta = 2.0 * np.pi * np.asarray(frequency_hz, dtype=float) * np.sqrt(eeff) / C0
     return np.asarray(alpha + 1j * beta, dtype=np.complex128)
 
 

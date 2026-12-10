@@ -32,6 +32,7 @@ from filterdesk.gui.i18n import tr
 from filterdesk.gui.plot_axes import freq_plot
 from filterdesk.gui.widgets import ConfidenceBadge, EngineeringLineEdit
 from filterdesk.io.touchstone import write_sparameters
+from filterdesk.math_utils import amplitude_db
 from filterdesk.services.cavity import (
     CavityFilterConfig,
     CavityFilterDesign,
@@ -265,12 +266,8 @@ class CavityDialog(QDialog):
     def _update_plot(self) -> None:
         assert self._design is not None
         frequencies = self._design.network.frequency_hz
-        s21 = 20.0 * np.log10(
-            np.maximum(np.abs(self._design.network.s[:, 1, 0]), 1e-15)
-        )
-        s11 = 20.0 * np.log10(
-            np.maximum(np.abs(self._design.network.s[:, 0, 0]), 1e-15)
-        )
+        s21 = amplitude_db(self._design.network.s[:, 1, 0])
+        s11 = amplitude_db(self._design.network.s[:, 0, 0])
         self._s21_curve.setData(frequencies, np.maximum(s21, -160.0))
         self._s11_curve.setData(frequencies, np.maximum(s11, -160.0))
         self._plot.getViewBox().autoRange(padding=0.05)

@@ -8,6 +8,7 @@ from dataclasses import dataclass
 import numpy as np
 
 from filterdesk.domain.circuit import BalunSpec
+from filterdesk.math_utils import attenuation_db
 
 
 class CommonModeError(ValueError):
@@ -58,7 +59,7 @@ def common_mode_sweep(
         else:
             zcm = complex(balun.common_mode_impedance_ohm)
         s21 = 2.0 * z0 / (2.0 * z0 + zcm)
-        attenuation = -20.0 * math.log10(max(abs(s21), 1e-15))
+        attenuation = attenuation_db(s21)
         points.append(CommonModePoint(float(freq), zcm, attenuation))
     return CommonModeReport(z0_ohm=z0, points=tuple(points))
 

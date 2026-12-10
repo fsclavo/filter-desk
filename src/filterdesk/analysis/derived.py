@@ -6,13 +6,11 @@ import numpy as np
 from numpy.typing import NDArray
 
 from filterdesk.analysis.types import AnalysisResult
+from filterdesk.math_utils import amplitude_db
 
 
 def mag_db(s: NDArray[np.complexfloating]) -> NDArray[np.float64]:
-    mag = np.abs(s)
-    with np.errstate(divide="ignore"):
-        out = 20.0 * np.log10(np.maximum(mag, 1e-30))
-    return np.asarray(out, dtype=np.float64)
+    return amplitude_db(s, floor=1e-30)
 
 
 def insertion_loss_db(result: AnalysisResult) -> NDArray[np.float64]:
