@@ -331,7 +331,7 @@ def test_branches_labels_for_multiplexer_and_duplexer() -> None:
     from filterdesk.domain.circuit import Circuit, Port
     from filterdesk.services.duplexer import DuplexerDesign
     from filterdesk.services.multiplexer import MultiplexerBand, MultiplexerDesign
-    from filterdesk.services.part_application import _branches
+    from filterdesk.services.system_ops import branches
 
     ports = (Port("P1", "in", 50.0), Port("P2", "out", 50.0))
     circuits = tuple(Circuit([], ports[0], ports[1]) for _ in range(3))
@@ -350,7 +350,7 @@ def test_branches_labels_for_multiplexer_and_duplexer() -> None:
         metrics=None,  # type: ignore[arg-type]
         sweep=None,  # type: ignore[arg-type]
     )
-    assert _branches(multiplexer) == [
+    assert list(branches(multiplexer)) == [
         ("Low", circuits[0]),
         ("Mid", circuits[1]),
         ("High", circuits[2]),
@@ -371,7 +371,7 @@ def test_branches_labels_for_multiplexer_and_duplexer() -> None:
         attempted_orders=(),
         sweep=None,  # type: ignore[arg-type]
     )
-    assert _branches(duplexer) == [("TX", tx), ("RX", rx)]
+    assert list(branches(duplexer)) == [("TX", tx), ("RX", rx)]
 
 
 def test_apply_assigned_parts_exact_errors_and_control_flow() -> None:

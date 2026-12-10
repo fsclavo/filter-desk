@@ -5,15 +5,16 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from filterdesk.components_std import ESeries, SnapReport, SnapStrategy, snap_circuit
-from filterdesk.services.diplexer import BandDiplexerDesign, DiplexerDesign
-from filterdesk.services.duplexer import DuplexerDesign
-from filterdesk.services.multiplexer import MultiplexerDesign
-from filterdesk.services.system_rebuild import SystemDesign, rebuild_system_design
+from filterdesk.services.system_ops import (
+    SystemDesign,
+    branches,
+    rebuild_system_design,
+)
 
 
 @dataclass(frozen=True, slots=True)
 class SystemSnapResult:
-    design: DiplexerDesign | BandDiplexerDesign | DuplexerDesign | MultiplexerDesign
+    design: SystemDesign
     reports: tuple[SnapReport, ...]
     series: ESeries
     strategy: SnapStrategy
@@ -35,33 +36,12 @@ def snap_system_design(
     """Snap every branch and recompute the combined metrics on the same sweep."""
     series_enum = ESeries(series)
     strategy_enum = SnapStrategy(strategy)
-    if isinstance(design, MultiplexerDesign):
-        circuits = tuple(
-            snap_circuit(circuit, series_enum, strategy_enum)[0]
-            for circuit in design.circuits
-        )
-        reports = tuple(
-            snap_circuit(circuit, series_enum, strategy_enum)[1]
-            for circuit in design.circuits
-        )
-    elif isinstance(design, DuplexerDesign):
-        tx_snapped, tx_report = snap_circuit(
-            design.tx_circuit, series_enum, strategy_enum
-        )
-        rx_snapped, rx_report = snap_circuit(
-            design.rx_circuit, series_enum, strategy_enum
-        )
-        circuits = (tx_snapped, rx_snapped)
-        reports = (tx_report, rx_report)
-    else:
-        low_snapped, low_report = snap_circuit(
-            design.low_circuit, series_enum, strategy_enum
-        )
-        high_snapped, high_report = snap_circuit(
-            design.high_circuit, series_enum, strategy_enum
-        )
-        circuits = (low_snapped, high_snapped)
-        reports = (low_report, high_report)
+    snapped = [
+        snap_circuit(circuit, series_enum, strategy_enum)
+        for _label, circuit in branches(design)
+    ]
+    circuits = tuple(circuit for circuit, _report in snapped)
+    reports = tuple(report for _circuit, report in snapped)
     return SystemSnapResult(
         design=rebuild_system_design(design, circuits),
         reports=reports,

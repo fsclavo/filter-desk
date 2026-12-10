@@ -22,9 +22,11 @@ from filterdesk.domain.circuit import (
     NonIdealInductor,
     physical_components,
 )
-from filterdesk.services.duplexer import DuplexerDesign
-from filterdesk.services.multiplexer import MultiplexerDesign
-from filterdesk.services.system_rebuild import SystemDesign, rebuild_system_design
+from filterdesk.services.system_ops import (
+    SystemDesign,
+    branches,
+    rebuild_system_design,
+)
 
 
 class PartApplicationError(ValueError):
@@ -51,8 +53,7 @@ def apply_assigned_parts(
     """
     if not assignments:
         raise PartApplicationError("no assigned parts to apply")
-    branches = _branches(design)
-    by_label = {label: circuit for label, circuit in branches}
+    by_label = {label: circuit for label, circuit in branches(design)}
     applied: list[str] = []
     warnings: list[str] = []
     changed: dict[str, Circuit] = {}
@@ -75,7 +76,7 @@ def apply_assigned_parts(
         warnings.extend(notes)
     if not applied:
         raise PartApplicationError("no assigned parts could be applied")
-    circuits = tuple(changed.get(label, circuit) for label, circuit in branches)
+    circuits = tuple(changed.get(label, circuit) for label, circuit in branches(design))
     return PartApplicationResult(
         design=rebuild_system_design(design, circuits),
         applied=tuple(applied),
@@ -198,17 +199,6 @@ def _replace_composite_value(
         if suffix == ".Cp" and part.kind == "capacitor":
             return replace(element, parallel_c_f=part.value_si)
     raise ValueError(f"unsupported composite part {suffix}")
-
-
-def _branches(design: SystemDesign) -> list[tuple[str, Circuit]]:
-    if isinstance(design, MultiplexerDesign):
-        return [
-            (band.label.capitalize(), circuit)
-            for band, circuit in zip(design.bands, design.circuits, strict=True)
-        ]
-    if isinstance(design, DuplexerDesign):
-        return [("TX", design.tx_circuit), ("RX", design.rx_circuit)]
-    return [("Low", design.low_circuit), ("High", design.high_circuit)]
 
 
 __all__ = [

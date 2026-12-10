@@ -327,132 +327,36 @@ class DesignSession:
                 continue
             found = True
             if isinstance(el, IdealCapacitor):
-                new_elements.append(
-                    IdealCapacitor(
-                        id=el.id,
-                        value_f=value_si,
-                        node_a=el.node_a,
-                        node_b=el.node_b,
-                        role=el.role,
-                        g=el.g,
-                    )
-                )
+                new_elements.append(replace(el, value_f=value_si))
             elif isinstance(el, IdealInductor):
-                new_elements.append(
-                    IdealInductor(
-                        id=el.id,
-                        value_h=value_si,
-                        node_a=el.node_a,
-                        node_b=el.node_b,
-                        role=el.role,
-                        g=el.g,
-                    )
-                )
-            elif isinstance(el, IdealSeriesLC):
-                l_h = value_si if part == "L" else el.value_h
-                c_f = value_si if part == "C" else el.value_f
-                if part is None:
+                new_elements.append(replace(el, value_h=value_si))
+            elif isinstance(el, IdealResistor):
+                new_elements.append(replace(el, value_ohm=value_si))
+            elif isinstance(el, (IdealSeriesLC, IdealParallelLC)):
+                if part == "L":
+                    new_elements.append(replace(el, value_h=value_si))
+                elif part == "C":
+                    new_elements.append(replace(el, value_f=value_si))
+                else:
                     raise ValueError("edit resonator as Xn.L or Xn.C")
-                new_elements.append(
-                    IdealSeriesLC(
-                        id=el.id,
-                        value_h=l_h,
-                        value_f=c_f,
-                        node_a=el.node_a,
-                        node_b=el.node_b,
-                        role=el.role,
-                        g=el.g,
-                        l_series_resistance_ohm=el.l_series_resistance_ohm,
-                        l_parallel_capacitance_f=el.l_parallel_capacitance_f,
-                        l_srf_hz=el.l_srf_hz,
-                        c_esr_ohm=el.c_esr_ohm,
-                        c_esl_h=el.c_esl_h,
-                    )
-                )
-            elif isinstance(el, IdealParallelLC):
-                l_h = value_si if part == "L" else el.value_h
-                c_f = value_si if part == "C" else el.value_f
-                if part is None:
-                    raise ValueError("edit resonator as Xn.L or Xn.C")
-                new_elements.append(
-                    IdealParallelLC(
-                        id=el.id,
-                        value_h=l_h,
-                        value_f=c_f,
-                        node_a=el.node_a,
-                        node_b=el.node_b,
-                        role=el.role,
-                        g=el.g,
-                        l_series_resistance_ohm=el.l_series_resistance_ohm,
-                        l_parallel_capacitance_f=el.l_parallel_capacitance_f,
-                        l_srf_hz=el.l_srf_hz,
-                        c_esr_ohm=el.c_esr_ohm,
-                        c_esl_h=el.c_esl_h,
-                    )
-                )
             elif isinstance(el, NonIdealCapacitor):
-                new_elements.append(
-                    NonIdealCapacitor(
-                        id=el.id,
-                        value_f=value_si,
-                        node_a=el.node_a,
-                        node_b=el.node_b,
-                        role=el.role,
-                        esr_ohm=el.esr_ohm,
-                        esl_h=el.esl_h,
-                        g=el.g,
-                    )
-                )
+                new_elements.append(replace(el, value_f=value_si))
             elif isinstance(el, NonIdealInductor):
-                new_elements.append(
-                    NonIdealInductor(
-                        id=el.id,
-                        value_h=value_si,
-                        node_a=el.node_a,
-                        node_b=el.node_b,
-                        role=el.role,
-                        series_resistance_ohm=el.series_resistance_ohm,
-                        parallel_capacitance_f=el.parallel_capacitance_f,
-                        g=el.g,
-                    )
-                )
+                new_elements.append(replace(el, value_h=value_si))
             elif isinstance(el, (IdealBruneLC, IdealDualBruneLC)):
-                if part not in {"Ls", "Cs", "Lp", "Cp"}:
+                if part == "Ls":
+                    new_elements.append(replace(el, series_l_h=value_si))
+                elif part == "Cs":
+                    new_elements.append(replace(el, series_c_f=value_si))
+                elif part == "Lp":
+                    new_elements.append(replace(el, parallel_l_h=value_si))
+                elif part == "Cp":
+                    new_elements.append(replace(el, parallel_c_f=value_si))
+                else:
                     raise ValueError("edit Brune arm as Xn.Ls / .Cs / .Lp / .Cp")
-                kwargs = {
-                    "series_l_h": el.series_l_h,
-                    "series_c_f": el.series_c_f,
-                    "parallel_l_h": el.parallel_l_h,
-                    "parallel_c_f": el.parallel_c_f,
-                }
-                key = {
-                    "Ls": "series_l_h",
-                    "Cs": "series_c_f",
-                    "Lp": "parallel_l_h",
-                    "Cp": "parallel_c_f",
-                }[part]
-                kwargs[key] = value_si
-                cls = IdealBruneLC if isinstance(el, IdealBruneLC) else IdealDualBruneLC
-                new_elements.append(
-                    cls(
-                        id=el.id,
-                        node_a=el.node_a,
-                        node_b=el.node_b,
-                        role=el.role,
-                        g=el.g,
-                        **kwargs,
-                    )
-                )
             else:
-                new_elements.append(
-                    IdealResistor(
-                        id=el.id,
-                        value_ohm=value_si,
-                        node_a=el.node_a,
-                        node_b=el.node_b,
-                        role=el.role,
-                        g=el.g,
-                    )
+                raise ValueError(
+                    f"unsupported element type for value update: {type(el).__name__}"
                 )
         if not found:
             raise KeyError(element_id)

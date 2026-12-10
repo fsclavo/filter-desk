@@ -114,14 +114,7 @@ from filterdesk.components_std.toroid import (
     make_custom_core,
     turns_for_inductance,
 )
-from filterdesk.components_std.transformer import (
-    TransformerDesign,
-    TransformerError,
-    TransformerKind,
-    TransformerTopology,
-    design_transformer,
-    design_transformer_options,
-)
+from filterdesk.components_std.transformer_topology import TransformerTopology
 
 __all__ = [
     "AirCoilDesign",
@@ -167,9 +160,6 @@ __all__ = [
     "SnapStrategy",
     "ToroidCore",
     "ToroidDesign",
-    "TransformerDesign",
-    "TransformerError",
-    "TransformerKind",
     "TransformerTopology",
     "ToroidError",
     "WireFit",
@@ -197,8 +187,6 @@ __all__ = [
     "microstrip_width_for_z0",
     "thermal_resistance_c_w",
     "design_toroid",
-    "design_transformer",
-    "design_transformer_options",
     "e_series_values",
     "find_core",
     "inductor_resistance_ohm_from_q",

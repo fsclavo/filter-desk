@@ -10,8 +10,10 @@ count or release changes.
 [v0.90.1](https://github.com/fsclavo/filter-desk/releases/tag/v0.90.1) ·
 **Next:** TBD (backlog-driven).
 
-**Verification:** local suite **1579 passed**, 5 skipped (ngspice/Qucs-S
+**Verification:** local suite **1598 passed**, 5 skipped (ngspice/Qucs-S
 unavailable). CI matrix: Linux/Windows 3.12 + Linux 3.13.
+**Last hardening batch:** ARCH-01…05 and ARCH-06 implemented on 2026-12-09
+(unreleased).
 Main CI: https://github.com/fsclavo/filter-desk/actions/workflows/test.yml
 Release workflow: https://github.com/fsclavo/filter-desk/actions/runs/48422243326
 
@@ -1214,6 +1216,413 @@ Legend: **P0** blocks release/correctness · **P1** completes a shipped feature 
 
 No software P0 items remain open for v0.90.2. Hardware-only validation is
 tracked under P1 so it does not block a software release.
+
+### P1 — Architecture hardening (2026-12-09 review)
+
+**Source:** `docs/ARCHITECTURE_REVIEW_2026-12-09.md`.
+**Scope of this batch:** only the review's “Primero: arreglos baratos” and
+“Después: refactors acotados” items. The review's larger reorganisations
+(`services` split, parser split, build-sheet split, dB/C0 sweep) are explicitly
+parked at the end of this section.
+**Rule:** quick wins first; bounded refactors only after the quick wins are
+merged. Every task must keep `ruff`, `mypy`, `lint-imports` and the full pytest
+suite green, and must follow the §96 maintenance rule.
+**Suggested release shape (not committed):** ARCH-01–05 as a hardening patch
+(v0.90.3); ARCH-06–09 in the next minor (v0.91.0); ARCH-10 only if GUI/CLI
+parity is prioritized.
+**Batch A status:** complete on 2026-12-09 (ARCH-01…05).
+**Batch B status:** ARCH-06 complete; ARCH-07…09 open; ARCH-10 conditional.
+**Definition of done for the batch:** no project save can truncate the only
+copy; unsupported element edits fail loudly; the dead transformer path is gone;
+the SPICE import cycle is gone; the GUI dependency rule matches reality; a new
+system type touches one dispatch module instead of 9–10; export/project/
+measurement changes do not reopen `MainWindow`; dialogs are split by domain;
+stale analysis results cannot overwrite newer ones; GUI/CLI parity is covered
+where both frontends expose the same analysis bundle.
+
+**Baseline measured for this plan (2026-12-09, this machine):** CLI import
+~1.46 s; GUI import ~1.82 s; CLI+GUI ~1.79 s. Lazy CLI imports therefore do not
+produce a meaningful startup win because the GUI already imports the same heavy
+scientific stack. Analysis of a 5-pole ladder × 2048 points: ~2–3 ms (ABCD) and
+~5–7 ms (scikit-rf), well inside NFR-3. These measurements are the reason M9 and
+L2 are not in the execution batch below.
+
+**Execution order**
+
+| Order | ID | Task | Priority | Effort | Depends on |
+|---:|---|---|---|---|---|
+| 1 | ARCH-01 | Atomic project save + backup | P1 | S | — |
+| 2 | ARCH-02 | Explicit element update (no resistor fallback) | P1 | S | — |
+| 3 | ARCH-03 | Remove the dead transformer engine | P1 | S–M | — |
+| 4 | ARCH-04 | Break the `io.spice` import cycle | P1 | S | — |
+| 5 | ARCH-05 | Align the GUI dependency rule with reality | P1 | S | — |
+| 6 | ARCH-06 | `SystemDesign` dispatch registry | P1 | M–L | quick wins |
+| 7 | ARCH-07 | Extract `MainWindow` export/project/measurement controllers | P1 | M–L | quick wins |
+| 8 | ARCH-08 | Split `widgets.py` by dialog domain | P1 | M | ARCH-07 preferably |
+| 9 | ARCH-09 | Generation token for analysis; stop using `QThread.terminate()` | P1 | S–M | ARCH-07 |
+| 10 | ARCH-10 | Shared GUI/CLI analysis pipeline + parity tests | P2 | M–L | ARCH-06, ARCH-07 |
+
+ARCH-06 and ARCH-07 may run in parallel once the quick wins are merged.
+ARCH-08 should be coordinated with ARCH-07 because both touch GUI imports.
+ARCH-09 and ARCH-10 should wait for ARCH-07 to avoid rebasing the same
+`MainWindow` methods.
+
+#### Quick wins (batch A)
+
+- [x] **ARCH-01 — Atomic project save + backup** · P1 · S · order 1
+      **Why:** `save_project()` and `write_system_project()` currently call
+      `Path.write_text()` directly. A crash, power loss or full disk during the
+      only save can leave a truncated `.filterdesk.json`/`.fdsys.json` with no
+      recoverable copy.
+      **Scope:** `src/filterdesk/io/native/project_io.py`,
+      `src/filterdesk/services/system_project.py`, new
+      `src/filterdesk/io/atomic.py` (or `io/native/atomic.py`).
+      **Implementation:** add one helper that writes a UTF-8 temp file in the
+      destination directory, flushes and `os.fsync`s it, copies the existing
+      file to `<name>.bak` when present, then `os.replace`s the temp over the
+      target. On POSIX, best-effort `fsync` the directory after the replace;
+      skip that step on Windows. Clean up the temp file on any exception; never
+      truncate the original. Keep the current indentation/trailing-newline
+      format. Do not add autosave in this task; atomic save is the critical path.
+      **Tests:** extend `tests/unit/test_project_session.py` and
+      `tests/unit/test_system_project.py` with round-trip, `.bak` content and
+      “no `.tmp` left behind” checks; add `tests/unit/test_atomic_io.py` with
+      `monkeypatch`/fault injection for write and `os.replace` failures,
+      asserting the original file is unchanged. Keep
+      `tests/unit/test_properties_io.py` green on Linux and Windows.
+      **Acceptance:** both writers use the helper; a failed save leaves the
+      previous file readable; a successful second save leaves the previous
+      content in `.bak`; no partial JSON is observable; full suite green.
+      **Risk/rollback:** low. `.bak` files add disk usage and may appear in file
+      pickers; document the single-backup policy. The helper is isolated, so a
+      revert is one commit.
+      **Docs:** `CHANGELOG.md`; `docs/user-manual.md` save/backup note.
+      - 2026-12-09: implemented `io/atomic.py` with temp + fsync + `.bak` +
+        `os.replace`; both project writers use it. Added `test_atomic_io.py`
+        (replace/fsync failure, backup, no temp leftovers) and integration
+        tests in `test_project_session.py`/`test_system_project.py`.
+
+- [x] **ARCH-02 — Explicit element update (no resistor fallback)** · P1 · S ·
+      order 2
+      **Why:** `DesignSession.update_element_value()` rebuilds dataclasses by
+      hand and its final `else` silently turns any unsupported element into an
+      `IdealResistor`. A future element type edited through this API can lose
+      fields or change topology without an error.
+      **Scope:** `src/filterdesk/services/session.py` only; tests in
+      `tests/unit/test_session_branches.py`, `tests/unit/test_project_session.py`
+      and the undo/redo coverage in `tests/unit/test_gui_smoke.py`.
+      **Implementation:** use `dataclasses.replace` for every supported type;
+      for series/parallel LC and Brune arms, replace only the field selected by
+      the `.L`/`.C`/`.Ls`/`.Cs`/`.Lp`/`.Cp` suffix. In the final `else`, raise a
+      clear `ValueError` naming `type(el).__name__`; leave the circuit untouched.
+      Preserve the existing `KeyError` for an unknown element id, the
+      `value_si > 0` check, `analysis = None` and `dirty = True`.
+      **Tests:** add NonIdeal capacitor/inductor cases that assert ESR/ESL,
+      parallel capacitance and series resistance survive; add microstrip line,
+      stub and balun cases that assert a raised error and no mutation; keep the
+      existing R/L/C/LC/Brune/undo tests.
+      **Acceptance:** no `IdealResistor(...)` fallback remains in
+      `update_element_value`; every supported dataclass is updated with
+      `replace`; unsupported types fail loudly; field-preservation tests pass.
+      **Risk/rollback:** low. Grep production call sites (`gui/commands.py`,
+      `session.nudge_element`) and make any unsupported caller explicit before
+      changing the fallback.
+      - 2026-12-09: replaced the manual reconstruction with
+        `dataclasses.replace`; unsupported types now raise and leave the
+        circuit untouched. Invalid LC suffixes now raise instead of silently
+        no-oping. Added NonIdeal field-preservation and microstrip rejection
+        tests in `test_session_branches.py`.
+
+- [x] **ARCH-03 — Remove the dead transformer engine** · P1 · S–M · order 3
+      **Why:** `components_std/transformer.py` exposes `design_transformer`/
+      `design_transformer_options` and a duplicate turns/flux/saturation/wire
+      model, but production uses `design_balun` from `components_std/balun.py`.
+      Tests currently validate a path the user never executes. The review says
+      “520 lines”; the actual module is 271 lines and `design_transformer` is
+      ~139 lines, so the removal is smaller than advertised but still removes a
+      second physics source of truth.
+      **Scope:** `src/filterdesk/components_std/transformer.py`, new
+      `src/filterdesk/components_std/transformer_topology.py`,
+      `components_std/__init__.py`, `components_std/balun.py`,
+      `tests/unit/test_transformer_design.py`; docs/changelog.
+      **Implementation:** move `TransformerTopology` to the new module and
+      import it from `balun.py`; keep it re-exported from
+      `filterdesk.components_std` for compatibility. Delete `TransformerError`,
+      `TransformerKind`, `TransformerDesign`, `design_transformer` and
+      `design_transformer_options`, then remove `transformer.py` and the now
+      dead `__init__` exports. Do **not** delete `tests/unit/test_transformer.py`
+      or `tests/unit/test_golden_transformers.py`: they cover the synthesis
+      output transformer, not this calculator.
+      **Tests:** retarget any still-useful assertions from
+      `test_transformer_design.py` to `test_balun.py` (topology, turns, flux,
+      saturation, wire fit, options) before deleting the old file; keep
+      `test_balun.py` and the CLI `filterdesk transformer` tests green; add an
+      import test for `TransformerTopology` from the package and the new module.
+      **Acceptance:** `rg "design_transformer|TransformerKind|TransformerDesign|TransformerError"`
+      has no hits in `src/` or `tests/`; `TransformerTopology` remains public;
+      GUI/CLI transformer output is unchanged; one physics path remains.
+      **Risk/rollback:** low–medium. Move the enum first and run the balun/CLI
+      tests before deleting the module. If an external API guarantee is wanted,
+      add a one-release deprecation wrapper instead of deleting outright; the
+      default plan is removal because the GUI, CLI and docs do not use it.
+      - 2026-12-09: moved `TransformerTopology` to
+        `components_std/transformer_topology.py`; deleted the old module and
+        its direct calculator tests; kept the CLI/dialog coverage in
+        `test_transformer_cli_gui.py` and the output-transformer tests
+        (`test_transformer.py`, `test_golden_transformers.py`). Zero references
+        to the removed API remain in `src/` and `tests/`.
+
+- [x] **ARCH-04 — Break the `io.spice` import cycle** · P1 · S · order 4
+      **Why:** `io/spice/__init__.py` imports `ltspice_asc` at the bottom and
+      `ltspice_asc.py` imports `SpiceExportError` back from the package, leaving
+      a fragile import order and a permanent `noqa: E402`.
+      **Scope:** `src/filterdesk/io/spice/__init__.py`,
+      `src/filterdesk/io/spice/ltspice_asc.py`, new
+      `src/filterdesk/io/spice/errors.py` (or `common.py`).
+      **Implementation:** move `SpiceExportError` to the new module; import it
+      from both sides; keep `SpiceExportError` re-exported from
+      `filterdesk.io.spice`. Remove the late import and the `noqa`.
+      **Tests:** keep `tests/unit/test_spice_export.py`,
+      `test_spice_coverage.py` and `test_spice_mna.py`; add a subprocess-based
+      test that imports `filterdesk.io.spice.ltspice_asc` first successfully, so
+      the old order cannot regress.
+      **Acceptance:** no `noqa: E402` in `io/spice`; both import orders work;
+      the public exception import is unchanged; tests green.
+      **Risk/rollback:** very low.
+      - 2026-12-09: moved `SpiceExportError` to `io/spice/errors.py`, removed
+        the late import/`noqa: E402`, and added a subprocess import-order
+        regression test.
+
+- [x] **ARCH-05 — Align the GUI dependency rule with reality** · P1 · S ·
+      order 5
+      **Why:** the blueprint says “GUI → services/plotting only”, but
+      `main_window.py` and `widgets.py` import `analysis`, `io`, `montecarlo`,
+      `optimization` and `synthesis` directly (26 import lines between the two,
+      40+ across `gui/`). The rule is documented but neither true nor enforced,
+      so it cannot guide future work.
+      **Scope:** `docs/DEVELOPMENT_BLUEPRINT.md` dependency rules;
+      `pyproject.toml` `[tool.importlinter]`; new
+      `docs/adr/ADR-056-gui-dependency-boundary.md` (next free ADR number).
+      **Implementation:** record the real desktop boundary: GUI is the
+      composition root and may import `domain`, `analysis`, `synthesis`, `io`,
+      `montecarlo`, `optimization`, `services` and `plotting`; it must not
+      import `cli`. Core layers must not import GUI/services/CLI, as already
+      enforced. Keep the existing core contracts; add or adjust a contract only
+      where it expresses a real rule. Add a short ADR explaining why a facade/
+      use-case layer is deliberately not introduced until a web/API consumer
+      exists.
+      **Tests:** `uv run lint-imports`; run
+      `pytest tests/unit/test_docs_consistency.py`; link/anchor checks.
+      **Acceptance:** no documented dependency rule is contradicted by the
+      code; the allowed GUI edges are explicit; the ADR is indexed; CI green.
+      **Risk/rollback:** low; documentation/contracts only. If a future web/API
+      frontend appears, revisit and introduce the facade then.
+      - 2026-12-09: updated blueprint §12, added ADR-056 and the
+        `services`-not-GUI/CLI import-linter contract; `lint-imports` passes
+        with 7 kept contracts.
+
+#### Bounded refactors (batch B)
+
+- [x] **ARCH-06 — `SystemDesign` dispatch registry** · P1 · M–L · order 6
+      **Why:** `SystemDesign` is a union of four dataclasses and dispatch is
+      repeated as `isinstance` in 10 modules (41 call sites). Triplexer,
+      duplexer and multiplexer were added recently, so the next topology will
+      require touching rebuild, snap, parasitics, Monte-Carlo, sensitivity,
+      compare, report, BOM/part application and GUI again.
+      **Scope:** `src/filterdesk/services/system_rebuild.py`, new
+      `services/system_ops.py`; then `system_snap.py`, `system_parasitics.py`,
+      `system_montecarlo.py`, `system_sensitivity.py`, `system_compare.py`,
+      `system_report.py`, `report.py`, `part_application.py`,
+      `gui/widgets.py`.
+      **Implementation:** use `functools.singledispatch` (or an explicit
+      type→operations registry), not a bare `typing.Protocol`: a Protocol does
+      not remove `isinstance` dispatch. Centralise `branches(design)`,
+      `replace_branches(design, circuits)`, `design_kind(design)` and, where
+      useful, `specs(design)`/`labels(design)`. Preserve branch labels and order
+      because BOM/report rows depend on them. Migrate in two phases:
+      (a) `system_rebuild`, `system_snap`, `system_parasitics`;
+      (b) MC, sensitivity, compare, report, part application and GUI.
+      Do not change dataclasses, project JSON or public function signatures.
+      **Tests:** new `tests/unit/test_system_ops.py` with a parameterised matrix
+      over `DiplexerDesign`, `BandDiplexerDesign`, `DuplexerDesign` and
+      `MultiplexerDesign`: branch count/order/labels, replace round-trip,
+      unsupported type error. Keep `test_system_snap.py`,
+      `test_system_parasitics.py`, `test_system_montecarlo.py`,
+      `test_system_sensitivity.py`, `test_system_compare.py`,
+      `test_system_report*.py` and the system GUI smoke tests green. Add a
+      meta-test asserting every member of the `SystemDesign` union is
+      registered, so a new type fails fast.
+      **Acceptance:** migrated modules no longer branch on concrete system
+      types outside the dispatch module; a new system type only needs a new
+      dataclass plus its registrations in `system_ops.py`; branch labels/
+      metrics/BOM output are unchanged; full suite green.
+      **Risk/rollback:** medium. `BandDiplexerDesign` is a separate dataclass,
+      not a `DiplexerDesign` subclass, so registration order must be explicit.
+      Snapshot the current system report/BOM output before migrating and compare
+      after. Roll back phase by phase if a consumer still needs local dispatch.
+      **Docs:** `CHANGELOG.md`; short `ADR-057-system-design-dispatch.md`
+      documenting the registry and the “no OO hierarchy” decision.
+      - 2026-12-09: implemented `services/system_ops.py` with `kind`,
+        `branches`, `specs`, `branch_analyses`, `port_labels`,
+        `with_branches`, `metrics_snapshot`, `default_isolation_target`,
+        `isolation_curve` and both rebuild helpers. `system_rebuild.py` is now
+        a compatibility façade. Migrated snap, parasitics, Monte-Carlo,
+        sensitivity, compare, report, BOM/part application and the system
+        dialogs. Added `test_system_ops.py` (21 matrix/edge cases); all system
+        tests remain green.
+
+- [ ] **ARCH-07 — Extract `MainWindow` export/project/measurement
+      controllers** · P1 · M–L · order 7
+      **Why:** `MainWindow` is 2,985 lines/137 methods and changed 105 times in
+      the last 12 months. Export, project and measurement actions are
+      self-contained blocks that reopen the same file for unrelated changes;
+      extracting them reduces the per-feature blast radius without rewriting
+      the analysis/undo core.
+      **Scope:** `src/filterdesk/gui/main_window.py`; new
+      `src/filterdesk/gui/controllers/export_controller.py`,
+      `project_controller.py`, `measurement_controller.py` (or an `actions/`
+      package).
+      **Implementation:** phase 1, export: move `_export_title`,
+      `_export_smith_chart`, `_export_csv`, `_export_touchstone`,
+      `_export_spice`, `_export_asc`, `_export_qucs` and `_export_build_sheet`
+      into `ExportController(session, parent, …)`; `MainWindow` keeps the menu
+      actions as thin delegates. Phase 2, project: `_open_project*`, recent
+      projects, new/rename, save/save-as/write. Phase 3, measurements:
+      `_import_*`, `_store_measurement`, `_use_measurement`, details, export,
+      tune, delete, clear. Controllers receive explicit callbacks for UI
+      refresh, undo reset, status text and re-analysis; they must never import
+      `MainWindow` or reach back into its widgets. Do **not** move
+      `_run_analyze`, `_run_synthesize*`, undo/redo, plot panels or spec/sweep
+      UI in this task.
+      **Tests:** existing `tests/unit/test_gui_smoke.py`,
+      `test_gui_qtbot.py`, `test_project_session.py` and import/export tests;
+      add focused controller tests with a stub session/window and `tmp_path`:
+      export calls the right IO function, project save/load round-trips,
+      measurement add/use/delete updates the session, and menu `QAction`
+      triggers still reach the controller. Mock dialogs and file pickers.
+      **Acceptance:** `MainWindow` no longer owns the moved method bodies
+      (delegates only); at least ~500 lines leave `main_window.py` across the
+      three phases; no behavior change in menus, undo stack or session state;
+      all GUI tests green on offscreen Qt.
+      **Risk/rollback:** medium. Qt signal/slot ownership and dialog parent
+      lifetimes are the main hazards; migrate one phase per PR and keep thin
+      wrappers until tests pass. Do not extract analysis/undo at the same time.
+
+- [ ] **ARCH-08 — Split `widgets.py` by dialog domain** · P1 · M · order 8
+      **Why:** `gui/widgets.py` is 6,021 lines and holds 30 `QDialog` classes,
+      with 89 changes in the last 12 months. It is a navigation and merge hotspot.
+      **Scope:** `src/filterdesk/gui/widgets.py` and new
+      `gui/dialogs/{systems_design,systems_analysis,magnetics,measurements,calculators,reports}.py`
+      (exact grouping may be adjusted; keep shared helpers in
+      `gui/dialogs/common.py`).
+      **Implementation:** move dialog classes by domain, keeping behavior and
+      imports unchanged. Leave `widgets.py` as a re-export shim for at least one
+      release so every existing `from filterdesk.gui.widgets import …` keeps
+      working; update `main_window.py` imports gradually. Avoid moving
+      `QDialog` base/helper code into a module that imports the dialogs
+      (no cycles).
+      **Tests:** `tests/unit/test_gui_smoke.py`, `test_gui_qtbot.py`,
+      `test_gui_selectors.py`, dialog-specific tests (cavity, four-port,
+      distributed, coupled-line, VNA); add an import-compatibility test that
+      every previously public dialog is still importable from
+      `filterdesk.gui.widgets`.
+      **Acceptance:** no behavioral diff; each new dialog module stays below
+      ~2,000 lines; the shim works; no new import cycles; offscreen GUI tests
+      pass.
+      **Risk/rollback:** low–medium (mechanical but import-heavy). Do it after
+      or in coordination with ARCH-07 to avoid rebasing the same imports.
+
+- [ ] **ARCH-09 — Generation token for analysis; stop using
+      `QThread.terminate()`** · P1 · S–M · order 9
+      **Why:** `_stop_thread()` calls `terminate()` after 500 ms for the
+      analysis thread. `terminate()` can leave Python/Qt locks or state
+      inconsistent; a late result can also overwrite a newer analysis.
+      **Scope:** `src/filterdesk/gui/main_window.py`,
+      `src/filterdesk/gui/workers.py`; tests in
+      `tests/unit/test_worker_lifecycle.py` and GUI smoke tests.
+      **Implementation:** increment an `_analysis_generation` counter whenever
+      a new analysis starts, a project loads or the window closes; carry the
+      generation through the worker/finished callback and ignore stale
+      results/errors. On a new analysis, request interruption and let the old
+      worker finish instead of terminating it; split `_stop_thread` or add an
+      `allow_terminate=False` parameter for the analysis path so the generic
+      helper does not terminate other workers by accident. Ensure the `QThread`
+      reference and `deleteLater()` cleanup remain correct. Keep Monte-Carlo/
+      optimizer cooperative cancellation as-is (they already check interruption).
+      **Tests:** a slow fake worker followed by a second request; assert the
+      first result is ignored and only the latest updates the session/plots.
+      Monkeypatch `QThread.terminate` and assert it is not called on the
+      analysis path. Keep `test_worker_lifecycle.py` coverage for close/cleanup
+      and exceptions.
+      **Acceptance:** no `terminate()` when superseding an analysis; stale
+      results never mutate session/plots; no orphaned `QThread`; a last-resort
+      terminate may remain only in the final application-exit path; GUI tests
+      green.
+      **Risk/rollback:** medium. Ensure the window keeps a reference until
+      `finished` and that closing does not destroy a running thread. If a
+      platform-specific hang appears, keep `terminate()` only in the final
+      application-exit path, never when starting a new analysis.
+
+- [ ] **ARCH-10 — Shared GUI/CLI analysis pipeline + parity tests** · P2 ·
+      M–L · order 10
+      **Why:** the CLI reimplements the synthesis → non-ideal → sweep →
+      analysis → stress/harmonics/compliance/export sequence instead of using
+      `DesignSession` (which is GUI state). Both frontends call the same engine
+      functions, so the duplication is orchestration/option mapping, not
+      physics; the risk is silent option drift, not a second numerical model.
+      **Scope:** new `src/filterdesk/services/analysis_pipeline.py` (or
+      `application/analysis.py`); `src/filterdesk/cli/commands/core.py`;
+      `src/filterdesk/gui/main_window.py` after ARCH-07.
+      **Implementation:** extract pure, Qt-free/argparse-free functions:
+      `prepare_analysis(spec, options)` and `run_analysis_pipeline(...)`
+      returning the circuit, sweep, `AnalysisResult`, stress, harmonics,
+      compliance and the data needed by exporters. CLI maps argparse → options
+      and formats; GUI calls the same pipeline in its worker and stores the
+      result in `DesignSession`. Do not force the CLI through `DesignSession`
+      and do not introduce `AnalyzeDesign`/`ExportDesign` classes solely for
+      ceremony. Start with the `analyze` path; leave export formatting for a
+      follow-up.
+      **Tests:** new `tests/unit/test_analysis_pipeline.py` for spec/options,
+      non-ideal, stress, harmonics and compliance; a parity test that runs the
+      same spec/options through the pipeline and `main(["analyze", …,
+      "--json"])` and compares S-parameters/metrics within tolerance. Keep
+      `test_cli_coverage.py`, `test_analysis.py`, `test_compliance.py`,
+      `test_stress.py` and `test_harmonics.py` green.
+      **Acceptance:** the migrated analysis path has one orchestration function
+      used by GUI and CLI; a parity test fails if either frontend changes a
+      default; no stateful session is imposed on the CLI.
+      **Risk/rollback:** medium–high because it touches both frontends. Do it
+      last, behind the parity test, and keep the old CLI path until the new one
+      is green. If parity is not a product requirement, close this item as
+      “not planned” rather than building a speculative use-case layer.
+      **Docs:** `CHANGELOG.md`; `docs/DEVELOPMENT_BLUEPRINT.md` if the new
+      pipeline becomes the documented entry point.
+
+#### Not in this batch (parked from the review)
+
+These are real findings but are deliberately not scheduled now; do them
+opportunistically when touching the area, not as a dedicated refactor.
+
+- **M2 — dB/C0/`ABCD→S` centralisation (P2, S/M):** use the canonical
+  `abcd_to_s` when the coupled-line path is touched; move `C0` to one constants
+  module; add explicit `amplitude_db`/`attenuation_db` helpers. Do not blindly
+  replace every `20*log10`: some sites are attenuation and have different sign
+  semantics.
+- **M3 — `cli/parser.py` split (P2, M):** 1,371-line `build_parser`, but only
+  ~9 changes in the last year. Split by command group when adding commands.
+- **M5 — `build_sheet` split (P2, M):** 1,069 lines and three HTML shells;
+  reporting only. Extract rows/CSV/Markdown/HTML and the shared shell when the
+  report layout next changes.
+- **A4 — `services` subdivision (P2, L):** low cohesion, but no GUI imports,
+  no cycles and no runtime risk. Prefer creating boundaries for new code and
+  moving old modules opportunistically; a mass move is churn without user value.
+- **L2 — NFR-3 benchmark (P2, S):** the 2026-12-09 spot check measured 2–3 ms
+  (ABCD) / 5–7 ms (scikit-rf) for 5 poles × 2048 points. Add a benchmark only
+  as a regression guard, not a gate.
+- **M9 — lazy CLI imports (not scheduled):** measured no meaningful GUI startup
+  gain (GUI already imports the same scientific stack). Keep the import graph
+  clean if touching `__main__.py`, but do not treat it as a performance task.
+- **i18n migration, autosave and `.lct`:** unchanged; not part of this batch.
 
 ### P1 — hardware validation (not a software-release gate)
 

@@ -6,12 +6,12 @@ import json
 from pathlib import Path
 
 from filterdesk.domain.project import Project, project_from_mapping, project_to_mapping
+from filterdesk.io.atomic import atomic_write_text
 
 
 def save_project(project: Project, path: Path | str) -> None:
-    out = Path(path)
     payload = project_to_mapping(project)
-    out.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+    atomic_write_text(Path(path), json.dumps(payload, indent=2) + "\n")
 
 
 def load_project(path: Path | str) -> Project:

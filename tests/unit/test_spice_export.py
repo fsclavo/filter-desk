@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import os
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -34,6 +37,22 @@ from filterdesk.io.spice import (
     write_spice_netlist,
 )
 from filterdesk.synthesis import synthesize
+
+
+def test_importing_ltspice_module_first_has_no_cycle() -> None:
+    source_root = Path(__file__).resolve().parents[2] / "src"
+    env = os.environ.copy()
+    env["PYTHONPATH"] = os.pathsep.join(
+        part for part in (str(source_root), env.get("PYTHONPATH")) if part
+    )
+    result = subprocess.run(
+        [sys.executable, "-c", "import filterdesk.io.spice.ltspice_asc"],
+        check=False,
+        capture_output=True,
+        text=True,
+        env=env,
+    )
+    assert result.returncode == 0, result.stderr
 
 
 def _ports() -> tuple[Port, Port]:

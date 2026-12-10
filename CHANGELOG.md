@@ -3,6 +3,33 @@
 All notable changes to FilterDesk. The project follows a `0.x` versioning
 scheme while the public CLI/GUI stabilizes.
 
+## Unreleased
+
+### Changed
+
+- Project saves (`.filterdesk.json` and `.fdsys.json`) are now atomic and keep
+  a single `<file>.bak` copy of the previous content. A failed write no longer
+  truncates the original project.
+- Removed the unused duplicate transformer calculator. `TransformerTopology`
+  remains available for the balun designer; the CLI/GUI transformer workflow
+  and its `design_balun`-backed results are unchanged.
+- The GUI dependency documentation now reflects the desktop composition-root
+  model (ADR-056), and import-linter enforces that `services` stay independent
+  of `gui`/`cli`.
+- System-design dispatch is centralised in `services/system_ops.py` (ADR-057):
+  rebuild, snap, parasitics, Monte-Carlo, sensitivity, comparison, reports,
+  BOM assignment and the system dialogs share one branch/spec/metrics API
+  instead of repeating concrete-type checks.
+
+### Fixed
+
+- Editing a component through `DesignSession.update_element_value()` no longer
+  silently converts unsupported element types (for example microstrip lines or
+  stubs) into resistors. Unsupported types raise an explicit error and leave
+  the circuit unchanged.
+- Removed the `io.spice` import cycle by moving `SpiceExportError` to
+  `io/spice/errors.py`; both import orders are covered by a regression test.
+
 ## v0.90.2 — 2026-12-09
 
 Patch release applying the Ruff formatter baseline and enforcing the

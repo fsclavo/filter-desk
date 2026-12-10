@@ -10,6 +10,7 @@ from typing import Any
 from filterdesk.analysis.types import SweepConfig, SweepSpacing
 from filterdesk.components_std import ESeries
 from filterdesk.domain.enums import ApproximationFamily
+from filterdesk.io.atomic import atomic_write_text
 from filterdesk.services.system_parasitics import SystemParasiticsConfig
 
 _FORMAT = "filterdesk.system"
@@ -197,12 +198,10 @@ def read_system_project(path: Path | str) -> SystemProject:
 
 def write_system_project(project: SystemProject, path: Path | str) -> Path:
     """Write a ``.fdsys.json`` system project."""
-    target = Path(path)
-    target.write_text(
+    return atomic_write_text(
+        Path(path),
         json.dumps(system_project_to_mapping(project), indent=2) + "\n",
-        encoding="utf-8",
     )
-    return target
 
 
 def _parasitics_to_mapping(

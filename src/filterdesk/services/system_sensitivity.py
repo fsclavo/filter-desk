@@ -17,10 +17,11 @@ from filterdesk.domain.circuit import (
     NonIdealInductor,
     physical_components,
 )
-from filterdesk.services.duplexer import DuplexerDesign
-from filterdesk.services.multiplexer import MultiplexerDesign
-from filterdesk.services.system_rebuild import (
+from filterdesk.services.system_ops import (
     SystemDesign,
+    SystemMetricsSnapshot,
+    branches,
+    metrics_snapshot,
     rebuild_system_with_circuit,
 )
 
@@ -57,13 +58,6 @@ class SystemSensitivityReport:
         )
 
 
-@dataclass(frozen=True, slots=True)
-class _Snapshot:
-    isolation_db: float | None
-    insertion_db: float | None
-    out_of_band_db: float | None
-
-
 def analyze_system_sensitivity(
     design: SystemDesign,
     delta_pct: float = 5.0,
@@ -71,10 +65,10 @@ def analyze_system_sensitivity(
     """Perturb every physical L/C/R by ±delta and rank the metric impact."""
     if not 0.0 < delta_pct <= 50.0:
         raise SystemSensitivityError("delta_pct must be in (0, 50]")
-    baseline = _snapshot(design)
-    branches = _branches(design)
+    baseline = metrics_snapshot(design)
+    branch_list = branches(design)
     rows: list[SensitivityRow] = []
-    for index, (label, circuit) in enumerate(branches):
+    for index, (label, circuit) in enumerate(branch_list):
         for part in physical_components(circuit):
             if part.kind not in {"inductor", "capacitor", "resistor"}:
                 continue
@@ -85,7 +79,7 @@ def analyze_system_sensitivity(
             ):
                 perturbed = _perturb_circuit(circuit, part.ref, factor)
                 variant = rebuild_system_with_circuit(design, index, perturbed)
-                snapshot = _snapshot(variant)
+                snapshot = metrics_snapshot(variant)
                 row = _row(
                     label,
                     part.ref,
@@ -102,59 +96,13 @@ def analyze_system_sensitivity(
     return SystemSensitivityReport(delta_pct=delta_pct, rows=tuple(rows))
 
 
-def _branches(design: SystemDesign) -> list[tuple[str, Circuit]]:
-    if isinstance(design, MultiplexerDesign):
-        return [
-            (band.label.capitalize(), circuit)
-            for band, circuit in zip(design.bands, design.circuits, strict=True)
-        ]
-    if isinstance(design, DuplexerDesign):
-        return [("TX", design.tx_circuit), ("RX", design.rx_circuit)]
-    return [("Low", design.low_circuit), ("High", design.high_circuit)]
-
-
-def _snapshot(design: SystemDesign) -> _Snapshot:
-    if isinstance(design, DuplexerDesign):
-        metrics = design.metrics
-        insertion = _max_optional(
-            metrics.tx_insertion_loss_db, metrics.rx_insertion_loss_db
-        )
-        return _Snapshot(
-            isolation_db=metrics.worst_isolation_db,
-            insertion_db=insertion,
-            out_of_band_db=None,
-        )
-    if isinstance(design, MultiplexerDesign):
-        return _Snapshot(
-            isolation_db=None,
-            insertion_db=_max_optional(
-                *(band.insertion_loss_db for band in design.metrics.bands)
-            ),
-            out_of_band_db=_max_optional(
-                *(band.out_of_band_db for band in design.metrics.bands)
-            ),
-        )
-    diplexer_metrics = design.metrics
-    return _Snapshot(
-        isolation_db=None,
-        insertion_db=_max_optional(
-            diplexer_metrics.low_insertion_loss_db,
-            diplexer_metrics.high_insertion_loss_db,
-        ),
-        out_of_band_db=_max_optional(
-            diplexer_metrics.low_out_of_band_db,
-            diplexer_metrics.high_out_of_band_db,
-        ),
-    )
-
-
 def _row(
     branch: str,
     ref: str,
     kind: str,
     direction: str,
-    baseline: _Snapshot,
-    variant: _Snapshot,
+    baseline: SystemMetricsSnapshot,
+    variant: SystemMetricsSnapshot,
 ) -> SensitivityRow:
     isolation_delta = _delta(variant.isolation_db, baseline.isolation_db)
     insertion_delta = _delta(variant.insertion_db, baseline.insertion_db)
@@ -185,11 +133,6 @@ def _delta(variant: float | None, baseline: float | None) -> float | None:
     if variant is None or baseline is None:
         return None
     return variant - baseline
-
-
-def _max_optional(*values: float | None) -> float | None:
-    present = [value for value in values if value is not None]
-    return max(present) if present else None
 
 
 def _perturb_circuit(circuit: Circuit, ref: str, factor: float) -> Circuit:

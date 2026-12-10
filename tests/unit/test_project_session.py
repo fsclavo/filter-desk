@@ -58,6 +58,23 @@ def test_project_roundtrip(tmp_path: Path) -> None:
     assert session2.circuit.elements[0].id == session.circuit.elements[0].id
 
 
+def test_save_project_keeps_previous_copy_as_backup(tmp_path: Path) -> None:
+    session = DesignSession()
+    session.synthesize()
+    session.title = "First"
+    path = tmp_path / "backup.filterdesk.json"
+    save_project(session.to_project(), path)
+    first = path.read_text(encoding="utf-8")
+
+    session.title = "Second"
+    save_project(session.to_project(), path)
+
+    assert path.read_text(encoding="utf-8") != first
+    backup = tmp_path / "backup.filterdesk.json.bak"
+    assert backup.read_text(encoding="utf-8") == first
+    assert not any(item.suffix == ".tmp" for item in tmp_path.iterdir())
+
+
 def test_save_project_writes_indented_json_with_trailing_newline(
     tmp_path: Path,
 ) -> None:

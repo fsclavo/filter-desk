@@ -15,6 +15,7 @@ from filterdesk.domain.circuit import (
     IdealParallelLC,
     IdealResistor,
     IdealSeriesLC,
+    MicrostripLineElement,
     NonIdealCapacitor,
     NonIdealInductor,
     Port,
@@ -129,12 +130,32 @@ def test_session_element_lookup_and_updates() -> None:
 
     with pytest.raises(ValueError, match="edit resonator"):
         session.update_element_value("X1", 3e-6)
+    with pytest.raises(ValueError, match="edit resonator"):
+        session.update_element_value("X1.Ls", 3e-6)
     with pytest.raises(ValueError, match="edit Brune"):
         session.update_element_value("X3", 3e-6)
     with pytest.raises(ValueError, match="component value"):
         session.update_element_value("R1", 0.0)
     with pytest.raises(KeyError):
         session.update_element_value("missing", 1.0)
+
+
+def test_session_update_rejects_unsupported_element() -> None:
+    session = DesignSession()
+    line = MicrostripLineElement("TL1", 50.0, 0.01, 2.0, "in", "out")
+    session.circuit = Circuit(
+        elements=[line],
+        port_in=PORTS[0],
+        port_out=PORTS[1],
+    )
+    with pytest.raises(
+        ValueError, match="unsupported element type.*MicrostripLineElement"
+    ):
+        session.update_element_value("TL1", 75.0)
+
+    assert session.circuit.elements[0] is line
+    assert session.analysis is None
+    assert session.dirty is False
 
 
 def test_session_tune_steps_and_tolerances() -> None:

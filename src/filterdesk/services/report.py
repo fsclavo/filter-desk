@@ -3,12 +3,19 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import cast
 
 from filterdesk.domain.circuit import Circuit
 from filterdesk.domain.units import format_engineering
 from filterdesk.services.diplexer import BandDiplexerDesign, DiplexerDesign
 from filterdesk.services.duplexer import DuplexerDesign
 from filterdesk.services.multiplexer import MultiplexerDesign
+from filterdesk.services.system_ops import (
+    SystemDesign,
+    SystemKind,
+    branches,
+    kind,
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -25,25 +32,26 @@ class SystemReport:
     notes: tuple[str, ...]
 
 
-def system_report(
-    design: DiplexerDesign | BandDiplexerDesign | DuplexerDesign | MultiplexerDesign,
-) -> SystemReport:
+def system_report(design: SystemDesign) -> SystemReport:
     """Build the common report header/branches for any supported system."""
-    if isinstance(design, MultiplexerDesign):
-        return _multiplexer_report(design)
-    if isinstance(design, DuplexerDesign):
-        return _duplexer_report(design)
-    return _diplexer_report(design)
+    match kind(design):
+        case SystemKind.MULTIPLEXER:
+            return _multiplexer_report(cast(MultiplexerDesign, design))
+        case SystemKind.DUPLEXER:
+            return _duplexer_report(cast(DuplexerDesign, design))
+        case _:
+            return _diplexer_report(cast(DiplexerDesign | BandDiplexerDesign, design))
 
 
 def _diplexer_report(
     design: DiplexerDesign | BandDiplexerDesign,
 ) -> SystemReport:
     metrics = design.metrics
-    if isinstance(design, BandDiplexerDesign):
-        title = "BPF + BPF diplexer"
-    else:
-        title = "LPF + HPF diplexer"
+    title = (
+        "BPF + BPF diplexer"
+        if kind(design) is SystemKind.BAND_DIPLEXER
+        else "LPF + HPF diplexer"
+    )
     summary: list[tuple[str, str]] = [
         ("Ports", "1 = common, 2 = low, 3 = high"),
         ("Order", str(design.low_spec.order)),
@@ -61,9 +69,8 @@ def _diplexer_report(
     ]
     return SystemReport(
         title=title,
-        branches=(
-            SystemBranch("Low", design.low_circuit),
-            SystemBranch("High", design.high_circuit),
+        branches=tuple(
+            SystemBranch(label, circuit) for label, circuit in branches(design)
         ),
         summary=tuple(summary),
         notes=_common_notes("1 = common, 2 = low, 3 = high"),
@@ -91,9 +98,8 @@ def _duplexer_report(design: DuplexerDesign) -> SystemReport:
     ]
     return SystemReport(
         title="LC TX/RX duplexer",
-        branches=(
-            SystemBranch("TX", design.tx_circuit),
-            SystemBranch("RX", design.rx_circuit),
+        branches=tuple(
+            SystemBranch(label, circuit) for label, circuit in branches(design)
         ),
         summary=tuple(summary),
         notes=_common_notes("1 = antenna, 2 = TX, 3 = RX")
@@ -135,8 +141,7 @@ def _multiplexer_report(design: MultiplexerDesign) -> SystemReport:
     return SystemReport(
         title=f"{len(design.bands)}-band BPF multiplexer",
         branches=tuple(
-            SystemBranch(band.label.capitalize(), circuit)
-            for band, circuit in zip(design.bands, design.circuits, strict=True)
+            SystemBranch(label, circuit) for label, circuit in branches(design)
         ),
         summary=tuple(summary),
         notes=_common_notes(ports),

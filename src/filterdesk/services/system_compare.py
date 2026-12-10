@@ -10,10 +10,7 @@ import numpy as np
 from filterdesk.analysis.multiport import SParameters
 from filterdesk.analysis.types import AnalysisResult
 from filterdesk.services.compare import CompareResult, compare_results
-from filterdesk.services.diplexer import BandDiplexerDesign, DiplexerDesign
-from filterdesk.services.duplexer import DuplexerDesign
-from filterdesk.services.multiplexer import MultiplexerDesign
-from filterdesk.services.system_rebuild import SystemDesign
+from filterdesk.services.system_ops import SystemDesign, branches
 
 
 class SystemCompareError(ValueError):
@@ -35,40 +32,28 @@ class PathComparison:
 
 def default_measurement_paths(design: SystemDesign) -> tuple[MeasurementPath, ...]:
     """Return the useful 2-port paths for the current system."""
-    if isinstance(design, MultiplexerDesign):
-        paths = [
-            MeasurementPath(f"Common → {band.label.capitalize()}", 0, index + 1)
-            for index, band in enumerate(design.bands)
-        ]
-        paths += [
+    try:
+        labels = [label for label, _circuit in branches(design)]
+    except TypeError as exc:
+        raise SystemCompareError("unsupported system design") from exc
+    if len(labels) < 2:
+        raise SystemCompareError("unsupported system design")
+    paths = [
+        MeasurementPath(f"Common → {label}", 0, index + 1)
+        for index, label in enumerate(labels)
+    ]
+    if len(labels) == 2:
+        paths.append(MeasurementPath(f"{labels[0]} ↔ {labels[1]}", 1, 2))
+    else:
+        paths.extend(
             MeasurementPath(
-                f"{design.bands[index].label.capitalize()} ↔ "
-                f"{design.bands[index + 1].label.capitalize()}",
+                f"{labels[index]} ↔ {labels[index + 1]}",
                 index + 1,
                 index + 2,
             )
-            for index in range(len(design.bands) - 1)
-        ]
-        return tuple(paths)
-    if isinstance(design, DuplexerDesign):
-        return (
-            MeasurementPath("Common → TX", 0, 1),
-            MeasurementPath("Common → RX", 0, 2),
-            MeasurementPath("TX ↔ RX", 1, 2),
+            for index in range(len(labels) - 1)
         )
-    if isinstance(design, BandDiplexerDesign):
-        return (
-            MeasurementPath("Common → Low", 0, 1),
-            MeasurementPath("Common → High", 0, 2),
-            MeasurementPath("Low ↔ High", 1, 2),
-        )
-    if isinstance(design, DiplexerDesign):
-        return (
-            MeasurementPath("Common → Low", 0, 1),
-            MeasurementPath("Common → High", 0, 2),
-            MeasurementPath("Low ↔ High", 1, 2),
-        )
-    raise SystemCompareError("unsupported system design")
+    return tuple(paths)
 
 
 def compare_system_paths(

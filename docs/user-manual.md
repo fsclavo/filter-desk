@@ -562,7 +562,10 @@ calibration/reference-plane provenance can be archived or shared. **Tune…**
 activates the capture and opens the existing VNA tuning workflow for the
 current circuit.
 Closing with unsaved changes asks **Save / Discard / Cancel**; cancelling the
-save dialog leaves the application open.
+save dialog leaves the application open. Saves are atomic: FilterDesk writes a
+temporary file, fsyncs it and replaces the project, so a crash or full disk
+during a save cannot truncate the previous file. A single backup with the
+previous content is kept next to the project as `<name>.bak`.
 
 **File → Recent projects** lists the last ten projects opened or saved, most
 recent first. Missing files are removed automatically; **Clear recent projects**
@@ -917,7 +920,8 @@ A versioned JSON document (`format_version: 2`; v1 still loads) with
 `metadata`, `specification`,
 `circuit`, `analysis.sweep`, and an `extensions` bag that stores `markers` and
 `limits`. It is written and read by the GUI and is lossless across a save/open
-cycle.
+cycle. Saves are atomic and keep one `<name>.bak` backup of the previous
+content; the system project (`.fdsys.json`) follows the same policy.
 
 ### System project (`.fdsys.json`)
 

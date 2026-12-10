@@ -5,6 +5,7 @@ from __future__ import annotations
 import math
 from dataclasses import replace
 from pathlib import Path
+from typing import cast
 
 import numpy as np
 import pyqtgraph as pg
@@ -98,9 +99,7 @@ from filterdesk.components_std.toroid import (
     ToroidError,
     awg_diameter_mm,
 )
-from filterdesk.components_std.transformer import (
-    TransformerTopology,
-)
+from filterdesk.components_std.transformer_topology import TransformerTopology
 from filterdesk.confidence import ITEMS, ConfidenceItem, confidence_for
 from filterdesk.domain.circuit import (
     BalunSpec,
@@ -198,6 +197,14 @@ from filterdesk.services.system_montecarlo import (
     SystemMonteCarloError,
     analyze_system_montecarlo,
 )
+from filterdesk.services.system_ops import (
+    SystemDesign,
+    SystemKind,
+    branch_analyses,
+    branches,
+    isolation_curve,
+    kind,
+)
 from filterdesk.services.system_parasitics import (
     SystemParasiticsConfig,
     SystemParasiticsResult,
@@ -210,7 +217,6 @@ from filterdesk.services.system_project import (
     read_system_project,
     write_system_project,
 )
-from filterdesk.services.system_rebuild import SystemDesign
 from filterdesk.services.system_report import render_system_report_html
 from filterdesk.services.system_sensitivity import (
     SystemSensitivityError,
@@ -5549,24 +5555,17 @@ class DiplexerDialog(QDialog):
     def export_branch(self, branch: str, path: str | Path) -> bool:
         if self._design is None:
             return False
-        if isinstance(self._design, MultiplexerDesign):
-            analysis = self._design.analysis_for(branch)
-            if analysis is None:
-                return False
-        elif branch not in {"low", "high", "tx", "rx"}:
+        target = branch.strip().lower()
+        analysis = next(
+            (
+                analysis
+                for label, analysis in branch_analyses(self._design)
+                if label.lower() == target
+            ),
+            None,
+        )
+        if analysis is None:
             return False
-        elif isinstance(self._design, DuplexerDesign):
-            analysis = (
-                self._design.tx_analysis
-                if branch in {"low", "tx"}
-                else self._design.rx_analysis
-            )
-        else:
-            analysis = (
-                self._design.low_analysis
-                if branch == "low"
-                else self._design.high_analysis
-            )
         try:
             write_sparameters(SParameters.from_analysis(analysis), path)
         except OSError as exc:
@@ -5581,13 +5580,15 @@ class DiplexerDialog(QDialog):
             DiplexerDesign | BandDiplexerDesign | DuplexerDesign | MultiplexerDesign
         ),
     ) -> None:
-        if isinstance(design, MultiplexerDesign):
-            self._populate_multiplexer(design)
+        design_kind = kind(design)
+        if design_kind is SystemKind.MULTIPLEXER:
+            self._populate_multiplexer(cast(MultiplexerDesign, design))
             return
-        if isinstance(design, DuplexerDesign):
-            self._populate_duplexer(design)
+        if design_kind is SystemKind.DUPLEXER:
+            self._populate_duplexer(cast(DuplexerDesign, design))
             return
-        metrics = design.metrics
+        diplexer = cast(DiplexerDesign | BandDiplexerDesign, design)
+        metrics = diplexer.metrics
         rows = (
             (
                 tr("Low band"),
@@ -5624,11 +5625,11 @@ class DiplexerDialog(QDialog):
         self._branch_summary.setText(
             tr(
                 "Low branch: {low} components; high branch: {high} components.",
-                low=len(design.low_circuit.elements),
-                high=len(design.high_circuit.elements),
+                low=len(diplexer.low_circuit.elements),
+                high=len(diplexer.high_circuit.elements),
             )
         )
-        network = design.network
+        network = diplexer.network
         indices = np.linspace(
             0, network.n_points - 1, min(21, network.n_points), dtype=int
         )
@@ -5817,25 +5818,15 @@ class DiplexerDialog(QDialog):
     ) -> None:
         network = design.network
         frequencies = network.frequency_hz
-        if isinstance(design, MultiplexerDesign):
-            outputs = [network.s[:, index + 1, 0] for index in range(len(design.bands))]
-            labels = [
-                tr(f"S{index + 2}1 ({band.label})")
-                for index, band in enumerate(design.bands)
-            ]
-            pairs = [
-                np.abs(network.s[:, column, row])
-                for row in range(1, network.n_ports)
-                for column in range(row + 1, network.n_ports)
-            ]
-            isolation = np.maximum.reduce(pairs) if pairs else np.array([], dtype=float)
-        else:
-            outputs = [network.s[:, 1, 0], network.s[:, 2, 0]]
-            if isinstance(design, DuplexerDesign):
-                labels = [tr("S21 (TX)"), tr("S31 (RX)")]
-            else:
-                labels = [tr("S21 (low)"), tr("S31 (high)")]
-            isolation = np.abs(network.s[:, 2, 1])
+        branch_list = branches(design)
+        outputs = [network.s[:, index + 1, 0] for index in range(len(branch_list))]
+        labels = [
+            tr(f"S{index + 2}1 ({label})")
+            for index, (label, _circuit) in enumerate(branch_list)
+        ]
+        isolation = isolation_curve(design)
+        if isolation is None:
+            isolation = np.array([], dtype=float)
         self._ensure_output_curves(len(outputs))
         for index, curve in enumerate(self._output_curves):
             if index < len(outputs):
@@ -5872,15 +5863,9 @@ class DiplexerDialog(QDialog):
             DiplexerDesign | BandDiplexerDesign | DuplexerDesign | MultiplexerDesign
         ),
     ) -> None:
-        if isinstance(design, MultiplexerDesign):
-            circuits = list(design.circuits)
-            labels = [band.label.capitalize() for band in design.bands]
-        elif isinstance(design, DuplexerDesign):
-            circuits = [design.tx_circuit, design.rx_circuit]
-            labels = [tr("TX"), tr("RX")]
-        else:
-            circuits = [design.low_circuit, design.high_circuit]
-            labels = [tr("Low"), tr("High")]
+        branch_list = branches(design)
+        circuits = [circuit for _label, circuit in branch_list]
+        labels = [tr(label) for label, _circuit in branch_list]
         for panel in self._schematic_panels:
             panel.set_circuit(None)
         self._schematic_tabs.clear()

@@ -7,9 +7,12 @@ from dataclasses import dataclass
 from filterdesk.components_std import nonidealize_circuit
 from filterdesk.domain.circuit import Circuit
 from filterdesk.domain.specs import FilterSpec
-from filterdesk.services.duplexer import DuplexerDesign
-from filterdesk.services.multiplexer import MultiplexerDesign
-from filterdesk.services.system_rebuild import SystemDesign, rebuild_system_design
+from filterdesk.services.system_ops import (
+    SystemDesign,
+    branches,
+    rebuild_system_design,
+    specs,
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -64,21 +67,10 @@ def apply_system_parasitics(
     """Apply the same parasitic assumptions to every branch and reanalyze."""
     if config.is_identity:
         return SystemParasiticsResult(design=design, config=config)
-    if isinstance(design, MultiplexerDesign):
-        circuits = tuple(
-            _parasitic_circuit(circuit, spec, config)
-            for circuit, spec in zip(design.circuits, design.specs, strict=True)
-        )
-    elif isinstance(design, DuplexerDesign):
-        circuits = (
-            _parasitic_circuit(design.tx_circuit, design.tx_spec, config),
-            _parasitic_circuit(design.rx_circuit, design.rx_spec, config),
-        )
-    else:
-        circuits = (
-            _parasitic_circuit(design.low_circuit, design.low_spec, config),
-            _parasitic_circuit(design.high_circuit, design.high_spec, config),
-        )
+    circuits = tuple(
+        _parasitic_circuit(circuit, spec, config)
+        for (_label, circuit), spec in zip(branches(design), specs(design), strict=True)
+    )
     return SystemParasiticsResult(
         design=rebuild_system_design(design, circuits),
         config=config,
@@ -97,9 +89,9 @@ def _parasitic_circuit(
         q_frequency_hz=reference_hz if config.inductor_q is not None else None,
         inductor_dcr_ohm=config.inductor_dcr_ohm,
         inductor_parallel_capacitance_f=config.inductor_parallel_capacitance_f,
+        inductor_srf_hz=config.inductor_srf_hz,
         capacitor_esr_ohm=config.capacitor_esr_ohm,
         capacitor_esl_h=config.capacitor_esl_h,
-        inductor_srf_hz=config.inductor_srf_hz,
         inductor_loss_model=config.inductor_loss_model,
     )
 

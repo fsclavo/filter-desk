@@ -14,9 +14,15 @@ from filterdesk.montecarlo import (
     ToleranceDistribution,
     perturb_circuit,
 )
-from filterdesk.services.duplexer import DuplexerDesign
-from filterdesk.services.multiplexer import MultiplexerDesign
-from filterdesk.services.system_rebuild import SystemDesign, rebuild_system_design
+from filterdesk.services.system_ops import (
+    SystemDesign,
+    SystemKind,
+    branches,
+    default_isolation_target,
+    kind,
+    metrics_snapshot,
+    rebuild_system_design,
+)
 
 
 class SystemMonteCarloError(ValueError):
@@ -94,10 +100,14 @@ def analyze_system_montecarlo(
     config: SystemMonteCarloConfig,
 ) -> SystemMonteCarloResult:
     """Run tolerance trials and estimate yield for the configured criteria."""
-    branches = _branches(design)
-    isolation_target = _isolation_target(design, config)
+    branch_list = branches(design)
+    isolation_target = (
+        config.min_isolation_db
+        if config.min_isolation_db is not None
+        else default_isolation_target(design)
+    )
     oob_target = (
-        None if isinstance(design, DuplexerDesign) else config.max_out_of_band_db
+        None if kind(design) is SystemKind.DUPLEXER else config.max_out_of_band_db
     )
     rng = np.random.default_rng(config.seed)
     isolation_values: list[float] = []
@@ -109,7 +119,7 @@ def analyze_system_montecarlo(
     oob_failures = 0
     for _ in range(config.n_trials):
         perturbed: list[Circuit] = []
-        for label, circuit in branches:
+        for label, circuit in branch_list:
             branch_config = MonteCarloConfig(
                 n_trials=1,
                 tolerance_pct=config.tolerance_pct,
@@ -119,7 +129,7 @@ def analyze_system_montecarlo(
             )
             perturbed.append(perturb_circuit(circuit, rng, branch_config))
         variant = rebuild_system_design(design, tuple(perturbed))
-        snapshot = _snapshot(variant)
+        snapshot = metrics_snapshot(variant)
         if snapshot.isolation_db is not None:
             isolation_values.append(snapshot.isolation_db)
         if snapshot.insertion_db is not None:
@@ -168,27 +178,6 @@ def analyze_system_montecarlo(
     )
 
 
-def _branches(design: SystemDesign) -> list[tuple[str, Circuit]]:
-    if isinstance(design, MultiplexerDesign):
-        return [
-            (band.label.capitalize(), circuit)
-            for band, circuit in zip(design.bands, design.circuits, strict=True)
-        ]
-    if isinstance(design, DuplexerDesign):
-        return [("TX", design.tx_circuit), ("RX", design.rx_circuit)]
-    return [("Low", design.low_circuit), ("High", design.high_circuit)]
-
-
-def _isolation_target(
-    design: SystemDesign, config: SystemMonteCarloConfig
-) -> float | None:
-    if config.min_isolation_db is not None:
-        return config.min_isolation_db
-    if isinstance(design, DuplexerDesign):
-        return design.config.min_isolation_db
-    return None
-
-
 def _branch_overrides(
     overrides: dict[str, ElementTolerance], label: str
 ) -> dict[str, ElementTolerance]:
@@ -198,52 +187,6 @@ def _branch_overrides(
         for key, value in overrides.items()
         if key.startswith(prefix)
     }
-
-
-@dataclass(frozen=True, slots=True)
-class _Snapshot:
-    isolation_db: float | None
-    insertion_db: float | None
-    out_of_band_db: float | None
-
-
-def _snapshot(design: SystemDesign) -> _Snapshot:
-    if isinstance(design, DuplexerDesign):
-        metrics = design.metrics
-        return _Snapshot(
-            isolation_db=metrics.worst_isolation_db,
-            insertion_db=_max_optional(
-                metrics.tx_insertion_loss_db, metrics.rx_insertion_loss_db
-            ),
-            out_of_band_db=None,
-        )
-    if isinstance(design, MultiplexerDesign):
-        return _Snapshot(
-            isolation_db=None,
-            insertion_db=_max_optional(
-                *(band.insertion_loss_db for band in design.metrics.bands)
-            ),
-            out_of_band_db=_max_optional(
-                *(band.out_of_band_db for band in design.metrics.bands)
-            ),
-        )
-    diplexer_metrics = design.metrics
-    return _Snapshot(
-        isolation_db=None,
-        insertion_db=_max_optional(
-            diplexer_metrics.low_insertion_loss_db,
-            diplexer_metrics.high_insertion_loss_db,
-        ),
-        out_of_band_db=_max_optional(
-            diplexer_metrics.low_out_of_band_db,
-            diplexer_metrics.high_out_of_band_db,
-        ),
-    )
-
-
-def _max_optional(*values: float | None) -> float | None:
-    present = [value for value in values if value is not None]
-    return max(present) if present else None
 
 
 def _stat(values: list[float], function: Callable[[np.ndarray], float]) -> float | None:

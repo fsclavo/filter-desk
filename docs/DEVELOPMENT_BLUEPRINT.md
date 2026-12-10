@@ -327,6 +327,11 @@ flowchart TB
     IO[io: native / lct / touchstone / spice]
   end
   GUI --> Svcs
+  GUI -.-> AnaIF
+  GUI -.-> Syn
+  GUI -.-> IO
+  GUI -.-> Opt
+  GUI -.-> MC
   Plot --> Res
   Svcs --> Spec
   Svcs --> Circ
@@ -343,13 +348,24 @@ flowchart TB
   IO --> Res
 ```
 
+`GUI` is the **desktop composition root**: it may compose the engine APIs
+(`analysis`, `synthesis`, `io`, `montecarlo`, `optimization`) directly in
+addition to `services` and `plotting`. The older “GUI → services/plotting
+only” rule was superseded by ADR-056; the enforced constraint is that GUI must
+not import `cli`, and that core/engine packages never import GUI/services/CLI.
+
 ### Dependency rules (enforced by import-linter or similar)
 
-1. `gui` → `services`, `plotting` only (not `synthesis` math internals).
-2. `services` → `domain`, engine APIs.
+1. `gui` is the composition root: it may import `services`, `plotting`,
+   `analysis`, `synthesis`, `io`, `montecarlo`, `optimization`,
+   `components_std` and `domain`, but **not** `cli`.
+2. `services` → `domain`, engine APIs and I/O; it must **not** import `gui` or
+   `cli`.
 3. `synthesis`, `circuit`, `domain` → **no** `PySide6`, **no** `skrf` types in public APIs.
 4. `analysis.adapters.skrf` may import scikit-rf.
 5. `io.lct` may know LCT DTOs; mapping to domain is one-way adapters.
+6. `io` may use small service helpers (for example build-guide notes) but must
+   not import `gui` or `cli`.
 
 ---
 

@@ -97,6 +97,20 @@ def test_round_trip_all_kinds(tmp_path: Path) -> None:
         )
 
 
+def test_write_system_project_keeps_previous_copy_as_backup(tmp_path: Path) -> None:
+    path = tmp_path / "backup.fdsys.json"
+    first_project = _base()
+    write_system_project(first_project, path)
+    first = path.read_text(encoding="utf-8")
+
+    write_system_project(_base(order=7), path)
+
+    assert path.read_text(encoding="utf-8") != first
+    backup = tmp_path / "backup.fdsys.json.bak"
+    assert backup.read_text(encoding="utf-8") == first
+    assert not any(item.suffix == ".tmp" for item in tmp_path.iterdir())
+
+
 def test_project_rejects_invalid_format_and_kind(tmp_path: Path) -> None:
     path = tmp_path / "bad.json"
     path.write_text(json.dumps({"format": "wrong", "version": 1}), encoding="utf-8")

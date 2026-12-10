@@ -29,7 +29,7 @@ from filterdesk.components_std.toroid import (
     awg_diameter_mm,
     wire_fit,
 )
-from filterdesk.components_std.transformer import TransformerTopology
+from filterdesk.components_std.transformer_topology import TransformerTopology
 from filterdesk.domain.circuit import BalunSpec
 
 _C0 = 299_792_458.0

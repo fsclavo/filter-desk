@@ -15,11 +15,8 @@ from matplotlib.figure import Figure
 from filterdesk import __version__
 from filterdesk.components_std import LibraryPart
 from filterdesk.io.build_sheet import render_multiplexer_bom_table_html
-from filterdesk.services.diplexer import BandDiplexerDesign, DiplexerDesign
-from filterdesk.services.duplexer import DuplexerDesign
-from filterdesk.services.multiplexer import MultiplexerDesign
 from filterdesk.services.report import system_report
-from filterdesk.services.system_rebuild import SystemDesign
+from filterdesk.services.system_ops import SystemDesign, branches, isolation_curve
 
 
 def render_magnitude_png(
@@ -134,34 +131,12 @@ def _output_curves(
     design: SystemDesign,
 ) -> tuple[list[str], list[np.ndarray]]:
     network = design.network
-    if isinstance(design, MultiplexerDesign):
-        return (
-            [band.label.capitalize() for band in design.bands],
-            [network.s[:, index + 1, 0] for index in range(len(design.bands))],
-        )
-    if isinstance(design, DuplexerDesign):
-        return (
-            ["TX", "RX"],
-            [network.s[:, 1, 0], network.s[:, 2, 0]],
-        )
-    return (
-        ["Low", "High"],
-        [network.s[:, 1, 0], network.s[:, 2, 0]],
-    )
+    labels = [label for label, _circuit in branches(design)]
+    return labels, [network.s[:, index + 1, 0] for index in range(len(labels))]
 
 
 def _isolation_curve(design: SystemDesign) -> np.ndarray | None:
-    network = design.network
-    if isinstance(design, MultiplexerDesign):
-        pairs = [
-            np.abs(network.s[:, column, row])
-            for row in range(1, network.n_ports)
-            for column in range(row + 1, network.n_ports)
-        ]
-        return np.maximum.reduce(pairs) if pairs else None
-    if isinstance(design, (DiplexerDesign, BandDiplexerDesign, DuplexerDesign)):
-        return np.abs(network.s[:, 2, 1])
-    return None
+    return isolation_curve(design)
 
 
 def _db(values: np.ndarray) -> np.ndarray:

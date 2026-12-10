@@ -21,7 +21,7 @@ from filterdesk.domain.circuit import (
     NonIdealCapacitor,
     NonIdealInductor,
 )
-from filterdesk.io.spice import SpiceExportError
+from filterdesk.io.spice.errors import SpiceExportError
 
 #: Pin offsets (local, R0) from the standard LTspice symbols.
 _PINS: dict[str, tuple[tuple[int, int], tuple[int, int]]] = {

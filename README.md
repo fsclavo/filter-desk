@@ -169,7 +169,8 @@ comunidad de homebrew y RF.
   comparison table, with one-click load of a chosen variant.
 - **Interactive tuning**: tune components, retune by dragging markers, and scale
   the whole response.
-- **Recent projects** menu for the last ten opened/saved filter files.
+- **Recent projects** menu for the last ten opened/saved filter files; project
+  saves are atomic and keep a `.bak` backup of the previous content.
 - **Multiport file tools**: inspect, renumber, terminate, parallel-combine,
   cascade and connect arbitrary port pairs in Touchstone `.sNp` networks.
 - **4-port mixed-mode and asymmetry**: import `.s4p`, view
