@@ -4,10 +4,10 @@
 decisions. It is the first document to update when a feature, menu path, test
 count or release changes.  
 **Status:** living document.  
-**Last verified:** 2026-12-09 · **App version:** 0.90.2 · **Released:**
-[v0.90.2](https://github.com/fsclavo/filter-desk/releases/tag/v0.90.2) ·
+**Last verified:** 2026-12-10 · **App version:** 0.90.3 · **Released:**
+[v0.90.3](https://github.com/fsclavo/filter-desk/releases/tag/v0.90.3) ·
 **Previous:**
-[v0.90.1](https://github.com/fsclavo/filter-desk/releases/tag/v0.90.1) ·
+[v0.90.2](https://github.com/fsclavo/filter-desk/releases/tag/v0.90.2) ·
 **Next:** TBD (backlog-driven).
 
 **Verification:** local suite **1603 passed**, 5 skipped (ngspice/Qucs-S
@@ -1214,7 +1214,7 @@ Legend: **P0** blocks release/correctness · **P1** completes a shipped feature 
       Touchstone import/export, BOM, project round-trip). Physical-desktop
       visual check remains the only manual residue. (S)
 
-No software P0 items remain open for v0.90.2. Hardware-only validation is
+No software P0 items remain open for v0.90.3. Hardware-only validation is
 tracked under P1 so it does not block a software release.
 
 ### P1 — Architecture hardening (2026-12-09 review)

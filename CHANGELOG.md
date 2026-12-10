@@ -3,7 +3,10 @@
 All notable changes to FilterDesk. The project follows a `0.x` versioning
 scheme while the public CLI/GUI stabilizes.
 
-## Unreleased
+## v0.90.3 — 2026-12-10
+
+Patch hardening release focused on data safety, GUI responsiveness and internal
+architecture. No new filter-design features or project-format changes.
 
 ### Changed
 
@@ -41,8 +44,6 @@ scheme while the public CLI/GUI stabilizes.
 - Fixed the startup hang introduced by the first generation-token change:
   analysis callbacks now use a `QObject` slot receiver, so Qt delivers results
   in the GUI thread instead of executing a lambda in the worker thread.
-
-### Fixed
 
 - Editing a component through `DesignSession.update_element_value()` no longer
   silently converts unsupported element types (for example microstrip lines or
