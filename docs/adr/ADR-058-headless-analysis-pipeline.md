@@ -24,8 +24,9 @@ functions, but their option mapping and defaults could drift independently.
   the CLI layer.
 - The GUI analysis worker uses `analyze_prepared`; GUI synthesis remains
   undo-command-driven through `DesignSession`.
-- The pipeline has no Qt, argparse or `DesignSession` dependency. The CLI is
-  not forced through mutable GUI state.
+- The pipeline does not import Qt or argparse, does not require a
+  `DesignSession` instance and never mutates GUI state. The CLI is not forced
+  through mutable GUI state.
 - Add a CLI JSON ↔ pipeline parity test comparing spec, samples, derived
   metrics, non-ideal options, stress, harmonics and compliance.
 

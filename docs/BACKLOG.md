@@ -1203,10 +1203,11 @@ Legend: **P0** blocks release/correctness · **P1** completes a shipped feature 
 
 ### P0 — release quality
 
-- [x] **Mutation-testing baseline:** `mutmut` covers five modules; latest full
-      run (2026-12-01) **1621/1682 killed (96.4 %)**, 61 survivors, 0 without
-      tests, all triaged as equivalent. Weekly report-only workflow uploads
-      stats; no gate by design. (M)
+- [x] **Mutation-testing baseline:** the initial five-module baseline
+      (2026-12-01) killed **1621/1682 (96.4 %)** with 61 survivors, all
+      triaged as equivalent. The configured scope later expanded to twelve
+      modules: **94.0 %** (2026-12-02), see P1 QA depth. Weekly report-only
+      workflow uploads stats; no gate by design. (M)
 
 - [x] **Clean-machine package acceptance:** AppImage and Windows installer run a
       headless `--self-test` on clean CI runners (GUI construction, synthesize,
@@ -1215,6 +1216,21 @@ Legend: **P0** blocks release/correctness · **P1** completes a shipped feature 
 
 No software P0 items remain open for v0.90.3. Hardware-only validation is
 tracked under P1 so it does not block a software release.
+
+### QA / debt snapshot (2026-12-10)
+
+- **QA green:** 1603 passed / 5 skipped; coverage 84.14 %; mypy clean;
+  ruff check/format clean; import-linter 7/7; `uv build` produces sdist/wheel;
+  AppStream and desktop-file validation pass.
+- **Current structure:** `main_window.py` 2,584 lines; `widgets.py` is a
+  ~90-line re-export shim; system dispatch lives in `services/system_ops.py`;
+  analysis orchestration lives in `services/analysis_pipeline.py`.
+- **Remaining known debt (parked, not release blockers):** M2 (`ABCD→S`, dB and
+  `C0` centralisation), M3 (`cli/parser.py` split), M5 (`build_sheet` split),
+  A4 (`services` subdivision), dead `DesignSession` wrappers and the NFR-3
+  benchmark.
+- **No software P0 items.** The highest-value remaining work is hardware/EM
+  validation, not another architectural refactor.
 
 ### P1 — Architecture hardening (2026-12-09 review)
 
@@ -1226,9 +1242,9 @@ parked at the end of this section.
 **Rule:** quick wins first; bounded refactors only after the quick wins are
 merged. Every task must keep `ruff`, `mypy`, `lint-imports` and the full pytest
 suite green, and must follow the §96 maintenance rule.
-**Suggested release shape (not committed):** ARCH-01–05 as a hardening patch
-(v0.90.3); ARCH-06–09 in the next minor (v0.91.0); ARCH-10 only if GUI/CLI
-parity is prioritized.
+**Release outcome:** all ARCH-01…10 items shipped in **v0.90.3** on
+2026-12-10 (hardening patch). The earlier split into v0.90.3/v0.91.0 was not
+needed once the batch landed together.
 **Batch A status:** complete on 2026-12-09 (ARCH-01…05).
 **Batch B status:** ARCH-06…10 complete.
 **Definition of done for the batch:** no project save can truncate the only
@@ -1509,8 +1525,9 @@ ARCH-09 and ARCH-10 should wait for ARCH-07 to avoid rebasing the same
       - 2026-12-10: implemented `ExportController`, `ProjectController` and
         `MeasurementController`; `MainWindow` keeps thin delegates for the
         existing API. Export title/build-sheet helpers moved with the export
-        controller. `main_window.py` 2,985 → 2,517 lines; GUI smoke, project,
-        export, build-sheet and NanoVNA tests remain green.
+        controller. `main_window.py` 2,985 → 2,517 lines at extraction
+        (2,584 after the later analysis fixes); GUI smoke, project, export,
+        build-sheet and NanoVNA tests remain green.
 
 - [x] **ARCH-08 — Split `widgets.py` by dialog domain** · P1 · M · order 8
       **Why:** `gui/widgets.py` is 6,021 lines and holds 30 `QDialog` classes,
@@ -1537,7 +1554,7 @@ ARCH-09 and ARCH-10 should wait for ARCH-07 to avoid rebasing the same
       or in coordination with ARCH-07 to avoid rebasing the same imports.
       - 2026-12-10: split into `gui/dialogs/{common,calculators,magnetics,
         measurements,reports,systems_analysis,systems_design}.py`; `widgets.py`
-        is a 97-line re-export shim. All dialog modules stay below ~2,000
+        is a ~90-line re-export shim. All dialog modules stay below ~2,000
         lines. Two tests that monkeypatched `widgets.QFileDialog`/`QInputDialog`
         now patch the reports module directly. Full GUI suite green.
 

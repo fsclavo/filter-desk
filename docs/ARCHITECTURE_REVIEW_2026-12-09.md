@@ -5,6 +5,10 @@
 **Commit revisado:** `0bef5e0` (v0.90.2)  
 **Tipo:** revisión estática de solo lectura
 
+> **Estado:** documento histórico. Describe el estado de v0.90.2; la mayoría de
+> sus hallazgos de aplicación (A1–A5, M6–M9) se implementaron en v0.90.3. Los
+> ítems parkeados y el estado vivo se mantienen en `docs/BACKLOG.md`.
+
 **Alcance y método.** Revisión estática sobre 50.560 líneas Python en `src/filterdesk`, 27.849 en tests, 55 ADR y documentación de blueprint/QA. Se hizo inventario completo, grafo de imports con AST, lectura dirigida de módulos clave, docs y configuración de CI. **No se modificó código fuente durante el análisis; este informe se añade como documento.** Las cifras de tests y mutación son las declaradas por la configuración y la documentación, no una ejecución local.
 
 **Etiquetas:** `[SPEC]` documentación · `[CÓDIGO]` verificado · `[INFERENCIA]` deducción · `[FALTA INFO]` sin evidencia suficiente.

@@ -25,8 +25,8 @@ architecture. No new filter-design features or project-format changes.
   instead of repeating concrete-type checks.
 - `MainWindow` export, project and measurement actions now live in focused
   controllers under `gui/controllers/`; menu behaviour, dialogs and tests are
-  unchanged. `main_window.py` dropped from 2,985 to 2,517 lines.
-- `gui/widgets.py` is now a re-export shim; the 30 dialogs live in
+  unchanged. `main_window.py` dropped from 2,985 to 2,584 lines.
+- `gui/widgets.py` is now a ~90-line re-export shim; the 30 dialogs live in
   `gui/dialogs/` by domain (calculators, magnetics, measurements, reports,
   systems analysis/design), with shared widgets/helpers in
   `gui/dialogs/common.py`. Behaviour and public imports are unchanged.
@@ -44,7 +44,6 @@ architecture. No new filter-design features or project-format changes.
 - Fixed the startup hang introduced by the first generation-token change:
   analysis callbacks now use a `QObject` slot receiver, so Qt delivers results
   in the GUI thread instead of executing a lambda in the worker thread.
-
 - Editing a component through `DesignSession.update_element_value()` no longer
   silently converts unsupported element types (for example microstrip lines or
   stubs) into resistors. Unsupported types raise an explicit error and leave
