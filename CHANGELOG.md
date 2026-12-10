@@ -26,6 +26,13 @@ scheme while the public CLI/GUI stabilizes.
 
 ### Fixed
 
+- Re-running an analysis no longer terminates the previous worker thread.
+  Results and errors carry a generation token, so a late result cannot
+  overwrite a newer analysis; `QThread.terminate()` remains only as a
+  last-resort close path.
+
+### Fixed
+
 - Editing a component through `DesignSession.update_element_value()` no longer
   silently converts unsupported element types (for example microstrip lines or
   stubs) into resistors. Unsupported types raise an explicit error and leave

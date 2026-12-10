@@ -232,6 +232,8 @@ class MainWindow(QMainWindow):
         set_language(self._language)
         self._selected_element: str | None = None
         self._analyze_thread: QThread | None = None
+        self._analysis_threads: set[QThread] = set()
+        self._analysis_generation = 0
         self._mc_thread: QThread | None = None
         self._optimize_thread: QThread | None = None
         self._debounce = QTimer(self)
@@ -1708,18 +1710,36 @@ class MainWindow(QMainWindow):
             return
         assert self._session.sweep is not None
         self._status.setText(tr("Analyzing…"))
-        self._stop_thread(self._analyze_thread, 500)
+        self._analysis_generation += 1
+        generation = self._analysis_generation
+        if self._analyze_thread is not None and self._analyze_thread.isRunning():
+            # Do not terminate a Python worker: let it finish and discard its
+            # result through the generation check below.
+            self._analyze_thread.requestInterruption()
         thread, _worker = start_analyze_thread(
             self._session.circuit,
             self._session.sweep,
             self._session.backend,
-            self._on_analyze_finished,
-            self._on_analyze_failed,
+            lambda result: self._on_analyze_finished(result, generation),
+            lambda message: self._on_analyze_failed(message, generation),
         )
         self._analyze_thread = thread
+        self._analysis_threads.add(thread)
+        thread.finished.connect(
+            lambda thread=thread: self._cleanup_analysis_thread(thread)
+        )
         thread.start()
 
-    def _on_analyze_finished(self, result: object) -> None:
+    def _cleanup_analysis_thread(self, thread: QThread) -> None:
+        self._analysis_threads.discard(thread)
+        if self._analyze_thread is thread:
+            self._analyze_thread = None
+
+    def _on_analyze_finished(
+        self, result: object, generation: int | None = None
+    ) -> None:
+        if generation is not None and generation != self._analysis_generation:
+            return
         assert isinstance(result, AnalysisResult)
         self._session.analysis = result
         old_range = self._plots.frequency_range()
@@ -1764,7 +1784,9 @@ class MainWindow(QMainWindow):
                 parts.append(f"{lim.id}:—")
         self._limits_panel.set_pass_fail_text("  ".join(parts))
 
-    def _on_analyze_failed(self, message: str) -> None:
+    def _on_analyze_failed(self, message: str, generation: int | None = None) -> None:
+        if generation is not None and generation != self._analysis_generation:
+            return
         self._fit_plots_after_analysis = False
         self._status.setText(tr("Analysis failed"))
         text = message.strip() or "Unknown analysis error"
@@ -2509,7 +2531,11 @@ class MainWindow(QMainWindow):
             event.ignore()
             return
         self._save_window_state()
-        self._stop_thread(self._analyze_thread, 500)
+        self._analysis_generation += 1
+        for thread in list(self._analysis_threads):
+            self._stop_thread(thread, 500)
+        self._analysis_threads.clear()
+        self._analyze_thread = None
         self._measurement_actions.stop_pending_import()
         self._stop_thread(self._mc_thread, 2000)
         self._stop_thread(self._optimize_thread, 2000)

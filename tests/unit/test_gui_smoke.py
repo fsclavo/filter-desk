@@ -2376,6 +2376,30 @@ def test_main_window_fits_plots_after_synthesis(
     assert app is not None
 
 
+def test_stale_analysis_result_is_ignored() -> None:
+    from dataclasses import replace
+
+    from PySide6.QtWidgets import QApplication
+
+    from filterdesk.gui import main_window as mw
+    from filterdesk.services.session import DesignSession
+
+    app = QApplication.instance() or QApplication([])
+    session = DesignSession()
+    current = session.synthesize_and_analyze()
+    window = mw.MainWindow(session, auto_run=False)
+    window._plots.set_result(current)
+    stale = replace(current, backend="stale")
+
+    window._analysis_generation = 5
+    window._on_analyze_finished(stale, 4)
+
+    assert session.analysis is current
+    assert window._plots is not None
+    window.close()
+    assert app is not None
+
+
 def test_main_window_power_stress() -> None:
     from PySide6.QtWidgets import QApplication
 

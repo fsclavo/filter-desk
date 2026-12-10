@@ -10,9 +10,9 @@ count or release changes.
 [v0.90.1](https://github.com/fsclavo/filter-desk/releases/tag/v0.90.1) ·
 **Next:** TBD (backlog-driven).
 
-**Verification:** local suite **1598 passed**, 5 skipped (ngspice/Qucs-S
+**Verification:** local suite **1599 passed**, 5 skipped (ngspice/Qucs-S
 unavailable). CI matrix: Linux/Windows 3.12 + Linux 3.13.
-**Last hardening batch:** ARCH-01…07 implemented on 2026-12-09/10
+**Last hardening batch:** ARCH-01…07 and ARCH-09 implemented on 2026-12-09/10
 (unreleased).
 Main CI: https://github.com/fsclavo/filter-desk/actions/workflows/test.yml
 Release workflow: https://github.com/fsclavo/filter-desk/actions/runs/48422243326
@@ -1231,7 +1231,8 @@ suite green, and must follow the §96 maintenance rule.
 (v0.90.3); ARCH-06–09 in the next minor (v0.91.0); ARCH-10 only if GUI/CLI
 parity is prioritized.
 **Batch A status:** complete on 2026-12-09 (ARCH-01…05).
-**Batch B status:** ARCH-06…07 complete; ARCH-08…09 open; ARCH-10 conditional.
+**Batch B status:** ARCH-06, ARCH-07 and ARCH-09 complete; ARCH-08 open;
+ARCH-10 conditional.
 **Definition of done for the batch:** no project save can truncate the only
 copy; unsupported element edits fail loudly; the dead transformer path is gone;
 the SPICE import cycle is gone; the GUI dependency rule matches reality; a new
@@ -1537,7 +1538,7 @@ ARCH-09 and ARCH-10 should wait for ARCH-07 to avoid rebasing the same
       **Risk/rollback:** low–medium (mechanical but import-heavy). Do it after
       or in coordination with ARCH-07 to avoid rebasing the same imports.
 
-- [ ] **ARCH-09 — Generation token for analysis; stop using
+- [x] **ARCH-09 — Generation token for analysis; stop using
       `QThread.terminate()`** · P1 · S–M · order 9
       **Why:** `_stop_thread()` calls `terminate()` after 500 ms for the
       analysis thread. `terminate()` can leave Python/Qt locks or state
@@ -1567,6 +1568,11 @@ ARCH-09 and ARCH-10 should wait for ARCH-07 to avoid rebasing the same
       `finished` and that closing does not destroy a running thread. If a
       platform-specific hang appears, keep `terminate()` only in the final
       application-exit path, never when starting a new analysis.
+      - 2026-12-10: added `_analysis_generation` and an active-thread set.
+        Starting a new analysis requests interruption but never terminates the
+        old worker; late results/errors are discarded. Close still uses the
+        last-resort terminate for outstanding analysis threads. Added the
+        stale-result regression test.
 
 - [ ] **ARCH-10 — Shared GUI/CLI analysis pipeline + parity tests** · P2 ·
       M–L · order 10
