@@ -12,8 +12,8 @@ count or release changes.
 
 **Verification:** local suite **1599 passed**, 5 skipped (ngspice/Qucs-S
 unavailable). CI matrix: Linux/Windows 3.12 + Linux 3.13.
-**Last hardening batch:** ARCH-01…07 and ARCH-09 implemented on 2026-12-09/10
-(unreleased).
+**Last hardening batch:** ARCH-01…09 implemented on 2026-12-09/10
+(unreleased); only conditional ARCH-10 remains.
 Main CI: https://github.com/fsclavo/filter-desk/actions/workflows/test.yml
 Release workflow: https://github.com/fsclavo/filter-desk/actions/runs/48422243326
 
@@ -1231,8 +1231,7 @@ suite green, and must follow the §96 maintenance rule.
 (v0.90.3); ARCH-06–09 in the next minor (v0.91.0); ARCH-10 only if GUI/CLI
 parity is prioritized.
 **Batch A status:** complete on 2026-12-09 (ARCH-01…05).
-**Batch B status:** ARCH-06, ARCH-07 and ARCH-09 complete; ARCH-08 open;
-ARCH-10 conditional.
+**Batch B status:** ARCH-06…09 complete; ARCH-10 conditional.
 **Definition of done for the batch:** no project save can truncate the only
 copy; unsupported element edits fail loudly; the dead transformer path is gone;
 the SPICE import cycle is gone; the GUI dependency rule matches reality; a new
@@ -1514,7 +1513,7 @@ ARCH-09 and ARCH-10 should wait for ARCH-07 to avoid rebasing the same
         controller. `main_window.py` 2,985 → 2,517 lines; GUI smoke, project,
         export, build-sheet and NanoVNA tests remain green.
 
-- [ ] **ARCH-08 — Split `widgets.py` by dialog domain** · P1 · M · order 8
+- [x] **ARCH-08 — Split `widgets.py` by dialog domain** · P1 · M · order 8
       **Why:** `gui/widgets.py` is 6,021 lines and holds 30 `QDialog` classes,
       with 89 changes in the last 12 months. It is a navigation and merge hotspot.
       **Scope:** `src/filterdesk/gui/widgets.py` and new
@@ -1537,6 +1536,11 @@ ARCH-09 and ARCH-10 should wait for ARCH-07 to avoid rebasing the same
       pass.
       **Risk/rollback:** low–medium (mechanical but import-heavy). Do it after
       or in coordination with ARCH-07 to avoid rebasing the same imports.
+      - 2026-12-10: split into `gui/dialogs/{common,calculators,magnetics,
+        measurements,reports,systems_analysis,systems_design}.py`; `widgets.py`
+        is a 97-line re-export shim. All dialog modules stay below ~2,000
+        lines. Two tests that monkeypatched `widgets.QFileDialog`/`QInputDialog`
+        now patch the reports module directly. Full GUI suite green.
 
 - [x] **ARCH-09 — Generation token for analysis; stop using
       `QThread.terminate()`** · P1 · S–M · order 9

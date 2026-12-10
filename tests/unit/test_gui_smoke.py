@@ -1722,6 +1722,7 @@ def test_component_library_dialog_imports_q_curve(
     from PySide6.QtWidgets import QApplication
 
     from filterdesk.gui import widgets
+    from filterdesk.gui.dialogs import reports
 
     app = QApplication.instance() or QApplication([])
     path = tmp_path / "q_curve.csv"
@@ -1733,12 +1734,12 @@ def test_component_library_dialog_imports_q_curve(
     assert part is not None
     mpn = part.mpn
     monkeypatch.setattr(
-        widgets.QFileDialog,
+        reports.QFileDialog,
         "getOpenFileName",
         lambda *args, **kwargs: (str(path), ""),
     )
     monkeypatch.setattr(
-        widgets.QInputDialog,
+        reports.QInputDialog,
         "getItem",
         lambda *args, **kwargs: ("measured", True),
     )
@@ -1758,6 +1759,7 @@ def test_component_library_dialog_compares_model_to_measurement(
     from PySide6.QtWidgets import QApplication
 
     from filterdesk.gui import widgets
+    from filterdesk.gui.dialogs import reports
 
     app = QApplication.instance() or QApplication([])
     path = tmp_path / "measured_q.csv"
@@ -1769,7 +1771,7 @@ def test_component_library_dialog_compares_model_to_measurement(
     assert part is not None
     assert part.mpn == "0603CS-10NXJRW"
     monkeypatch.setattr(
-        widgets.QFileDialog,
+        reports.QFileDialog,
         "getOpenFileName",
         lambda *args, **kwargs: (str(path), ""),
     )
@@ -1782,7 +1784,7 @@ def test_component_library_dialog_compares_model_to_measurement(
         def exec(self) -> int:
             return 0
 
-    monkeypatch.setattr(widgets, "ModelComparisonDialog", FakeDialog)
+    monkeypatch.setattr(reports, "ModelComparisonDialog", FakeDialog)
     dialog._compare_model()
     comparison = captured["comparison"]
     assert comparison.part_mpn == "0603CS-10NXJRW"  # type: ignore[union-attr]

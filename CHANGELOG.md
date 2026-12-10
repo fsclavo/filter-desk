@@ -23,6 +23,10 @@ scheme while the public CLI/GUI stabilizes.
 - `MainWindow` export, project and measurement actions now live in focused
   controllers under `gui/controllers/`; menu behaviour, dialogs and tests are
   unchanged. `main_window.py` dropped from 2,985 to 2,517 lines.
+- `gui/widgets.py` is now a re-export shim; the 30 dialogs live in
+  `gui/dialogs/` by domain (calculators, magnetics, measurements, reports,
+  systems analysis/design), with shared widgets/helpers in
+  `gui/dialogs/common.py`. Behaviour and public imports are unchanged.
 
 ### Fixed
 
