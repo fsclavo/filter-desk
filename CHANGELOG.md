@@ -3,6 +3,23 @@
 All notable changes to FilterDesk. The project follows a `0.x` versioning
 scheme while the public CLI/GUI stabilizes.
 
+## v0.90.4 — 2026-12-10
+
+Maintenance patch with internal numerical cleanup, dead-code removal and module
+splits. No user-facing behavior or project-format changes.
+
+### Changed
+
+- Shared `C0` and explicit `amplitude_db`/`attenuation_db`/`power_db` helpers;
+  the coupled-line network now uses the canonical `abcd_to_s`.
+- Removed the unused `DesignSession` retune/scale/arm-editing convenience
+  wrappers; callers use the `retune` and `circuit_edit` module APIs.
+- Added the reproducible NFR-3 benchmark under `benchmarks/` (no CI gate).
+- Split the 45-command CLI parser into a 41-line composer plus per-domain
+  registration modules and shared argparse helpers.
+- Split the build-sheet/BOM implementation into models, rows, CSV, Markdown,
+  HTML and writer modules; the HTML shell is shared with the system report.
+
 ## v0.90.3 — 2026-12-10
 
 Patch hardening release focused on data safety, GUI responsiveness and internal
@@ -34,15 +51,6 @@ architecture. No new filter-design features or project-format changes.
   `services/analysis_pipeline.py` (ADR-058): the CLI uses the full pipeline,
   the GUI worker uses its analysis entry, and a parity test compares CLI JSON
   against the pipeline. Exports and presentation remain frontend-specific.
-- Shared `C0` and explicit `amplitude_db`/`attenuation_db`/`power_db` helpers;
-  the coupled-line network now uses the canonical `abcd_to_s`.
-- Removed the unused `DesignSession` retune/scale/arm-editing convenience
-  wrappers; callers use the `retune` and `circuit_edit` module APIs.
-- Added the reproducible NFR-3 benchmark under `benchmarks/` (no CI gate).
-- Split the 45-command CLI parser into a 41-line composer plus per-domain
-  registration modules and shared argparse helpers.
-- Split the build-sheet/BOM implementation into models, rows, CSV, Markdown,
-  HTML and writer modules; the HTML shell is shared with the system report.
 
 ### Fixed
 

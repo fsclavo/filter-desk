@@ -4,10 +4,10 @@
 decisions. It is the first document to update when a feature, menu path, test
 count or release changes.  
 **Status:** living document.  
-**Last verified:** 2026-12-10 · **App version:** 0.90.3 · **Released:**
-[v0.90.3](https://github.com/fsclavo/filter-desk/releases/tag/v0.90.3) ·
+**Last verified:** 2026-12-10 · **App version:** 0.90.4 · **Released:**
+[v0.90.4](https://github.com/fsclavo/filter-desk/releases/tag/v0.90.4) ·
 **Previous:**
-[v0.90.2](https://github.com/fsclavo/filter-desk/releases/tag/v0.90.2) ·
+[v0.90.3](https://github.com/fsclavo/filter-desk/releases/tag/v0.90.3) ·
 **Next:** TBD (backlog-driven).
 
 **Verification:** local suite **1605 passed**, 5 skipped (ngspice/Qucs-S
@@ -1214,12 +1214,12 @@ Legend: **P0** blocks release/correctness · **P1** completes a shipped feature 
       Touchstone import/export, BOM, project round-trip). Physical-desktop
       visual check remains the only manual residue. (S)
 
-No software P0 items remain open for v0.90.3. Hardware-only validation is
+No software P0 items remain open for v0.90.4. Hardware-only validation is
 tracked under P1 so it does not block a software release.
 
 ### QA / debt snapshot (2026-12-10)
 
-- **QA green:** 1605 passed / 5 skipped; coverage 84.18 %; mypy clean;
+- **QA green:** 1605 passed / 5 skipped; coverage 84.19 %; mypy clean;
   ruff check/format clean; import-linter 7/7; `uv build` produces sdist/wheel;
   AppStream and desktop-file validation pass.
 - **Current structure:** `main_window.py` 2,584 lines; `widgets.py` is a
